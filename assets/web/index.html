@@ -305,9 +305,22 @@
         }
 
 
-        /* Возвращаем модальным окнам стандартный темный вид без размытия */
-        .modal { background: rgba(0, 0, 0, 0.98) !important; backdrop-filter: none !important; }
-        .modal-content { background: transparent; padding: 20px; width: 100%; color: white !important; }
+                /* Возвращаем модальным окнам плотный непрозрачный фон с аппаратным ускорением (без просвечивания) */
+        .modal { 
+            background: #050507 !important; 
+            backdrop-filter: none !important; 
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            transform: translateZ(0);
+            will-change: scroll-position;
+        }
+        .modal-content { 
+            background: transparent; 
+            padding: 20px; 
+            width: 100%; 
+            color: white !important; 
+        }
+
 
                 /* Подсветка названий кейсов и заголовков коллекций на цветных фонах */
         body.bg-yellow #cases-grid h3,
@@ -389,8 +402,14 @@
         .border-red { border: 2px solid #e74c3c !important; box-shadow: 0 0 15px rgba(231, 76, 60, 0.6) !important; }
         .border-gold { border: 2px solid #f1c40f !important; box-shadow: 0 0 15px rgba(241, 196, 15, 0.7) !important; }
 
-        /* Профиль теперь является полноценным отдельным окном со своим фоном */
-        #profile-modal { background: #0a0a0a; }
+                /* Профиль теперь является полноценным отдельным окном со своим фоном */
+        #profile-modal { 
+            background: #0a0a0a; 
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
+            transform: translateZ(0);
+        }
+
         
         /* Защитные темные контейнеры внутри профиля, чтобы данные не сливались с фонами */
         #prof-data {
@@ -1762,8 +1781,17 @@ function onDailyCaseResult(success, remainingSeconds) {
 
 
 
-                function selectCase(k) {
+        function selectCase(k) {
             curCase = k;
+            qty = 1; // Всегда сбрасываем количество кейсов на 1 при открытии любого кейса
+
+            // Возвращаем активную подсветку на кнопку "1"
+            const qtyBtns = document.querySelectorAll('#qty-selector .btn-select');
+            qtyBtns.forEach((btn, idx) => {
+                if (idx === 0) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
             const titleEl = document.getElementById('case-title');
             if (k === 'medal') {
                 titleEl.innerText = "MEDALS";
@@ -1776,12 +1804,13 @@ function onDailyCaseResult(success, remainingSeconds) {
             const ch = config[k].skins.map(s => `<span style="color:var(--${s.c})">${s.n} (${s.w}%)</span>`).join(' | ');
             document.getElementById('chance-info').innerHTML = "<b>ШАНСЫ:</b><br>" + ch;
             document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal') ? 'none' : 'block';
-            if (k === 'daily' || k === 'medal') qty = 1;
             showScreen('case-screen');
         }
 
 
+
         function showScreen(id) {
+            if (id === 'main-menu') qty = 1;
             if(document.getElementById('result-summary').style.display === 'flex') resetUI();
             document.getElementById('main-menu').style.display = id === 'main-menu' ? 'block' : 'none';
             document.getElementById('case-screen').style.display = id === 'case-screen' ? 'block' : 'none';
@@ -2202,10 +2231,15 @@ function processPromoLogic(p) {
     }
 }
 
-        function toggleModal(id) {
+             function toggleModal(id) {
             if(document.getElementById('result-summary').style.display === 'flex') resetUI();
-            let m = document.getElementById(id); m.style.display = m.style.display === 'flex' ? 'none' : 'flex';
-            if(id === 'inventory-modal') renderInv(); if(id === 'profile-modal') renderCollection();
+            let m = document.getElementById(id); 
+            const isOpening = m.style.display !== 'flex';
+            m.style.display = isOpening ? 'flex' : 'none';
+            document.body.style.overflow = isOpening ? 'hidden' : '';
+
+            if(id === 'inventory-modal') renderInv(); 
+            if(id === 'profile-modal') { m.scrollTop = 0; renderCollection(); }
             if(id === 'contract-modal') { sel = []; renderCraft(); }
             if(id === 'custom-modal') renderCustomization();
             if(id === 'games-modal' && document.getElementById('upgrade-game').style.display === 'block') renderUpgrade();
