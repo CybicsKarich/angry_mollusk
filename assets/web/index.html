@@ -1853,9 +1853,23 @@ function onDailyCaseResult(success, remainingSeconds) {
             if(cells[idx].classList.contains('open')) return;
             cells[idx].classList.add('open');
             if(mineBombs.includes(idx)) {
-                cells[idx].innerText = "💣"; cells[idx].style.background = "red"; mineActive = false;
-                document.body.classList.add('explosion-effect'); playSnd(100, 'sawtooth', 0.8, 0.2);
-                setTimeout(() => { document.body.classList.remove('explosion-effect'); alert("БАБАХ!"); switchGame('menu'); }, 600);
+                cells[idx].innerText = "💣"; 
+                cells[idx].style.background = "red"; 
+                mineActive = false;
+                // Подсвечиваем остальные бомбы на поле, чтобы игрок видел расклад
+                mineBombs.forEach(bIdx => {
+                    if (bIdx !== idx && cells[bIdx]) {
+                        cells[bIdx].innerText = "💣";
+                        cells[bIdx].style.background = "#7a1d1d";
+                    }
+                });
+                document.body.classList.add('explosion-effect'); 
+                playSnd(100, 'sawtooth', 0.8, 0.2);
+                setTimeout(() => { 
+                    document.body.classList.remove('explosion-effect'); 
+                    alert("БАБАХ!"); 
+                    resetMinesUI(); 
+                }, 600);
             } else {
                 cells[idx].innerText = "💎"; cells[idx].style.background = "green"; mineSteps++;
                 const takeBtn = document.getElementById('mine-take-btn');
@@ -2711,7 +2725,6 @@ function processPromoLogic(p) {
             const cells = currentRow.querySelectorAll('.tower-cell');
             const clickedCell = cells[cellIdx];
 
-            // Проверяем, не нажал ли игрок на бомбу
             if (towerBombs[rowIdx] === cellIdx) {
                 // БУМ! Проигрыш
                 clickedCell.innerText = "💣";
@@ -2724,7 +2737,7 @@ function processPromoLogic(p) {
                 setTimeout(() => {
                     document.body.classList.remove('explosion-effect');
                     alert("БОМБА! Вы потеряли ставку.");
-                    switchGame('menu');
+                    resetTowerUI();
                 }, 600);
             } else {
                 // Успешный подъем!
