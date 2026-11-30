@@ -1870,14 +1870,36 @@ function onDailyCaseResult(success, remainingSeconds) {
 
 
         function sellLast() {
-            wins.forEach(s => {
-                if(!s.isMedal) {
-                                        if(["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull"].includes(s.n)) { if(!confirm(`Вы уверены, что хотите продать РЕДКИЙ предмет: ${s.n}?`)) return; }
-                    bal += s.p;
-                    const idx = inv.findLastIndex(x => x.n === s.n); if(idx > -1) inv.splice(idx, 1);
-                }
-            });
-            wins = []; updateUI(); resetUI();
+            const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
+            const hasRare = wins.some(s => !s.isMedal && rareList.includes(s.n));
+            const doSell = () => {
+                let totalSold = 0;
+                wins.forEach(s => {
+                    if (!s.isMedal) {
+                        bal += s.p;
+                        totalSold += s.p;
+                        const idx = inv.findLastIndex(x => x.n === s.n);
+                        if (idx > -1) inv.splice(idx, 1);
+                    }
+                });
+                wins = [];
+                updateUI();
+                resetUI();
+                if (totalSold > 0) showToast(`💰 Продано на +${totalSold.toFixed(2)}$`, "win");
+            };
+
+            if (hasRare) {
+                showDialog({
+                    title: "⚠️ РЕДКИЙ ДРОП",
+                    text: "Среди выпавших предметов есть редкий скин! Точно продать всё?",
+                    type: "warn",
+                    confirmText: "ПРОДАТЬ ВСЁ",
+                    cancelText: "ОТМЕНА",
+                    onConfirm: doSell
+                });
+            } else {
+                doSell();
+            }
         }
 
         // --- КЛИКЕР ---
@@ -2067,7 +2089,7 @@ function onPromoResult(success, remainingSeconds) {
         let minutes = Math.floor((remainingSeconds % 3600) / 60).toString().padStart(2, '0');
         let seconds = (remainingSeconds % 60).toString().padStart(2, '0');
         
-        showToast("Ждите! Следующий промокод будет доступен через: ${hours}:${minutes}:${seconds}", "warn");
+       showToast(`Ждите! Следующий промокод будет доступен через: ${hours}:${minutes}:${seconds}`, "warn");
     }
 }
 
@@ -2151,12 +2173,33 @@ function processPromoLogic(p) {
 
 
         function sellAll() {
-            inv = inv.filter(s => {
-                if(s.isMedal) return true;
-                if(["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull"].includes(s.n)) { if(!confirm(`Вы точно хотите продать РЕДКИЙ предмет: ${s.n}?`)) return true; }
-                bal += s.p; return false;
-            });
-            renderInv(); updateUI();
+            const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
+            const hasRare = inv.some(s => !s.isMedal && rareList.includes(s.n));
+            const doSellAll = () => {
+                let totalSold = 0;
+                inv = inv.filter(s => {
+                    if (s.isMedal) return true;
+                    bal += s.p;
+                    totalSold += s.p;
+                    return false;
+                });
+                renderInv();
+                updateUI();
+                if (totalSold > 0) showToast(`💰 Инвентарь продан (+${totalSold.toFixed(2)}$)`, "win");
+            };
+
+            if (hasRare) {
+                showDialog({
+                    title: "⚠️ ВНИМАНИЕ",
+                    text: "В инвентаре есть редкие скины! Вы точно хотите продать ВСЁ?",
+                    type: "warn",
+                    confirmText: "ПРОДАТЬ ВСЁ",
+                    cancelText: "ОТМЕНА",
+                    onConfirm: doSellAll
+                });
+            } else {
+                doSellAll();
+            }
         }
 
                 let isCrafting = false; // Флаг полной блокировки цеха крафта на время анимации
@@ -2643,7 +2686,7 @@ function processPromoLogic(p) {
                 if (ownedBackgrounds.length === bgStore.length && !allBgMedalUnlocked) {
                     allBgMedalUnlocked = true;
                     updateUI(); 
-                    alert("ПОЗДРАВЛЯЕМ! Вы открыли все фоны и разблокировали медаль 'All Backgrounds'!");
+                    showToast("🎨 Вы открыли все фоны!", "win");
                 }
             }
             currentBackground = id;
