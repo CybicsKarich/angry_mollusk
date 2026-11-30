@@ -567,6 +567,61 @@
             pointer-events: none;
         }
 
+                /* ВЕРХНИЕ ПЛАВАЮЩИЕ УВЕДОМЛЕНИЯ (ТОСТЫ) */
+        #custom-toast {
+            position: fixed;
+            top: -120px;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 260px;
+            max-width: 90%;
+            background: rgba(14, 14, 18, 0.96);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 20000;
+            transition: top 0.35s cubic-bezier(0.17, 0.89, 0.32, 1.27);
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+        #custom-toast.show { top: 20px; }
+        .toast-win { border: 2px solid #2ecc71; box-shadow: 0 0 20px rgba(46, 204, 113, 0.55); }
+        .toast-lose { border: 2px solid #e74c3c; box-shadow: 0 0 20px rgba(231, 76, 60, 0.55); }
+        .toast-warn { border: 2px solid #ff8c00; box-shadow: 0 0 20px rgba(255, 140, 0, 0.55); }
+
+        /* ЦЕНТРАЛЬНЫЕ МОДАЛЬНЫЕ ПЛАШКИ (НАГРАДЫ И ПОДТВЕРЖДЕНИЯ) */
+        #custom-dialog-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 25000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        #custom-dialog-box {
+            background: #121216;
+            color: #fff;
+            max-width: 380px;
+            width: 100%;
+            padding: 24px 20px;
+            border-radius: 16px;
+            text-align: center;
+            animation: dialogPop 0.25s ease-out;
+        }
+        @keyframes dialogPop {
+            0% { transform: scale(0.82); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .dialog-gold { border: 3px solid #f1c40f; box-shadow: 0 0 30px rgba(241, 196, 15, 0.65); }
+        .dialog-warn { border: 3px solid #ff8c00; box-shadow: 0 0 28px rgba(255, 140, 0, 0.55); }
+
 </style>
 </head>
 <body>
@@ -943,6 +998,16 @@
         </div>
     </div>
 
+        <!-- КАСТОМНЫЕ УВЕДОМЛЕНИЯ -->
+    <div id="custom-toast" onclick="this.classList.remove('show')"></div>
+    <div id="custom-dialog-overlay">
+        <div id="custom-dialog-box" onclick="event.stopPropagation()">
+            <div id="custom-dialog-title" style="font-size: 18px; font-weight: 900; margin-bottom: 10px; text-transform: uppercase;"></div>
+            <div id="custom-dialog-text" style="font-size: 14px; color: #ddd; line-height: 1.4; margin-bottom: 20px;"></div>
+            <div id="custom-dialog-btns" style="display: flex; justify-content: center; gap: 12px;"></div>
+        </div>
+    </div>
+
     <script>
         let sdk = null;
         let bal = 10.00, inv = [], totalC = 0, bestDrop = {n: "Нет", p: 0}, curCase = 'noob', qty = 1, wins = [], sel = [];
@@ -1082,6 +1147,54 @@
 
         const audio = new (window.AudioContext || window.webkitAudioContext)();
         function playSnd(f, t, d, v=0.05) { try { const o = audio.createOscillator(), g = audio.createGain(); o.type = t; o.frequency.setValueAtTime(f, audio.currentTime); g.gain.setValueAtTime(v, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + d); o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + d); } catch(e){}}
+
+                let toastTimer = null;
+        function showToast(text, type = 'warn') {
+            const el = document.getElementById('custom-toast');
+            if (!el) return;
+            el.className = `toast-${type} show`;
+            el.innerText = text;
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        function showDialog({ title, text, type = 'gold', confirmText = 'ОТЛИЧНО', cancelText = null, onConfirm = null }) {
+            const overlay = document.getElementById('custom-dialog-overlay');
+            const box = document.getElementById('custom-dialog-box');
+            const titleEl = document.getElementById('custom-dialog-title');
+            const textEl = document.getElementById('custom-dialog-text');
+            const btnsEl = document.getElementById('custom-dialog-btns');
+
+            box.className = `dialog-${type}`;
+            titleEl.style.color = type === 'gold' ? '#f1c40f' : '#ff8c00';
+            titleEl.innerText = title;
+            textEl.innerText = text;
+            btnsEl.innerHTML = '';
+
+            // Если это просто награда (без отмены), закрывается и по клику на фон, и по кнопке
+            overlay.onclick = cancelText ? null : () => { overlay.style.display = 'none'; if (onConfirm) onConfirm(); };
+
+            const okBtn = document.createElement('button');
+            okBtn.className = 'btn';
+            okBtn.style.background = type === 'gold' ? '#f1c40f' : '#e74c3c';
+            okBtn.style.color = type === 'gold' ? '#000' : '#fff';
+            okBtn.style.padding = '10px 24px';
+            okBtn.innerText = confirmText;
+            okBtn.onclick = () => { overlay.style.display = 'none'; if (onConfirm) onConfirm(); };
+            btnsEl.appendChild(okBtn);
+
+            if (cancelText) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'btn';
+                cancelBtn.style.background = '#444';
+                cancelBtn.style.padding = '10px 24px';
+                cancelBtn.innerText = cancelText;
+                cancelBtn.onclick = () => { overlay.style.display = 'none'; };
+                btnsEl.appendChild(cancelBtn);
+            }
+
+            overlay.style.display = 'flex';
+        }
 
         function spawnCoin(x, y) { const el = document.createElement('div'); el.className = 'coin-fx'; el.innerText = '+0.02$'; el.style.left = x + 'px'; el.style.top = y + 'px'; document.body.appendChild(el); setTimeout(() => el.remove(), 800);}
         function getSTBadge(name) { return (name.includes("StatTrack") || name.includes(" ST")) ? `<div class="st-badge">ST</div>` : ""; }
@@ -1444,7 +1557,7 @@ function loadGame() {
         async function startBattle(k) {
             const c = config[k];
             const totalCost = c.price * battleRounds;
-            if(bal < totalCost) return alert("Недостаточно денег!");
+            if(bal < totalCost) return showToast("Мало денег!", "warn");
             bal -= totalCost;
             updateUI();
             document.getElementById('battle-menu').style.display = 'none';
@@ -1514,7 +1627,7 @@ function loadGame() {
                         document.getElementById('battle-res-items').innerHTML = (battleUserSum === battleBotSum ? battleItemsUser : [...battleItemsUser, ...battleItemsBot]).map(s => `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)}">${s.n}${getSTBadge(s.n)}<br>${s.p}$</div>`).join('');
                         document.getElementById('battle-res-total').innerText = "СТОИМОСТЬ: " + (battleUserSum >= battleBotSum ? (battleUserSum + (battleUserSum > battleBotSum ? battleBotSum : 0)) : 0).toFixed(2) + "$";
                         pop.style.display = 'flex';
-                    } else { alert("Бот выиграл баттл!"); closeBattleResult(); }
+                    } else { showToast("🤖 Бот выиграл баттл!", "lose"); closeBattleResult(); }
                 }, 1000);
                 updateUI();
             }, 4500);
@@ -1660,7 +1773,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 dailyLastOpen = Date.now(); 
             } else if (!isFreeHacker && bal < c.price * qty) {
                 // Если это не бесплатный хакер и денег не хватает — выдаем ошибку
-                return alert("Мало денег!");
+                return showToast("Мало денег!", "warn");
             }
             
             // Списание платы за открытие
@@ -1838,7 +1951,7 @@ function onDailyCaseResult(success, remainingSeconds) {
         }
 
         function startMines() {
-            let val = parseFloat(document.getElementById('mine-bet').value); if(isNaN(val) || val < 1 || bal < val) return alert("Мало денег!");
+            let val = parseFloat(document.getElementById('mine-bet').value); if(isNaN(val) || val < 1 || bal < val) return showToast("Мало денег!", "warn");
             bal -= val; mineBet = val; mineSteps = 0; mineBombs = [];
             while(mineBombs.length < mineCount) { let r = Math.floor(Math.random()*25); if(!mineBombs.includes(r)) mineBombs.push(r); }
             resetMinesUI(); mineActive = true;
@@ -1867,7 +1980,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 playSnd(100, 'sawtooth', 0.8, 0.2);
                 setTimeout(() => { 
                     document.body.classList.remove('explosion-effect'); 
-                    alert("БАБАХ!"); 
+                    showToast("💣 БАБАХ!", "lose");
                     resetMinesUI(); 
                 }, 600);
             } else {
@@ -1885,7 +1998,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             let currentMult = mineMults[mineCount][mineSteps-1] || 1;
             if(currentMult >= 12.0) minesMedalUnlocked = true;
             let win = (mineBet || 0) * currentMult; bal += win; mineActive = false;
-            playSnd(880, 'sine', 0.5, 0.2); alert(`Выигрыш: ${win.toFixed(2)}$`); resetMinesUI(); updateUI();
+            playSnd(880, 'sine', 0.5, 0.2); showToast(`💎 Выигрыш: ${win.toFixed(2)}$`, "win"); resetMinesUI(); updateUI();
         }
 
         function drawCrash() {
@@ -1897,7 +2010,7 @@ function onDailyCaseResult(success, remainingSeconds) {
 
         function startCrash() {
             let val = parseFloat(document.getElementById('crash-bet').value); crashLimit = parseFloat(document.getElementById('crash-auto').value);
-            if(isNaN(val) || val < 1 || bal < val) return alert("Мало денег!");
+            if(isNaN(val) || val < 1 || bal < val) return showToast("Мало денег!", "warn");
             bal -= val; crashBet = val; crashActive = true; crashCurMult = 1.00; crashPoints = [1.00];
             crashPoint = (Math.random() < 0.5) ? (1.01 + Math.random()*0.9) : (2.0 + Math.pow(Math.random(), 2)*15);
             const takeBtn = document.getElementById('crash-take-btn');
@@ -1913,7 +2026,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                     clearInterval(crashInterval); crashActive = false;
                     takeBtn.disabled = true; // Блокируем кнопку СРАЗУ
                     document.getElementById('crash-mult-display').style.color = 'red'; playSnd(100, 'sawtooth', 0.5, 0.1);
-                    setTimeout(() => { alert("КРАШ!"); resetCrashUI(); }, 500);
+                    setTimeout(() => { showToast("📈 КРАШ!", "lose"); resetCrashUI(); }, 500);
                 }
             }, 60);
         }
@@ -1954,7 +2067,7 @@ function onPromoResult(success, remainingSeconds) {
         let minutes = Math.floor((remainingSeconds % 3600) / 60).toString().padStart(2, '0');
         let seconds = (remainingSeconds % 60).toString().padStart(2, '0');
         
-        alert(`Ждите! Следующий промокод будет доступен через: ${hours}:${minutes}:${seconds}`);
+        showToast("Ждите! Следующий промокод будет доступен через: ${hours}:${minutes}:${seconds}", "warn");
     }
 }
 
@@ -1977,7 +2090,7 @@ function processPromoLogic(p) {
             promoLastTime = Date.now();
         }
         updateUI();
-        alert("Промокод активирован! Ваше следующее открытие кейса HACKER будет бесплатным.");
+        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
         return;
     }
 
@@ -1989,9 +2102,9 @@ function processPromoLogic(p) {
             promoLastTime = Date.now();
         }
         updateUI(); 
-        alert(`+${r}$`); 
+        showToast(`💰 +${r}$`, "win");
     } else {
-        alert("Неверно!");
+        showToast("Неверно!", "warn");
     }
 }
 
@@ -2010,10 +2123,32 @@ function processPromoLogic(p) {
         }
 
         function sellOne(i) {
-            if(inv[i].isMedal) return; const name = inv[i].n;
-            if(["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull"].includes(name)) { if(!confirm(`Вы точно хотите продать этот предмет: ${name}?`)) return; }
-            bal += inv[i].p; inv.splice(i, 1); renderInv(); updateUI();
-        }
+    if(inv[i].isMedal) return;
+    const item = inv[i];
+    const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
+    if (rareList.includes(item.n)) {
+        showDialog({
+            title: "⚠️ РЕДКИЙ ПРЕДМЕТ",
+            text: `Вы точно хотите продать ${item.n} за ${item.p}$?`,
+            type: "warn",
+            confirmText: "ПРОДАТЬ",
+            cancelText: "ОТМЕНА",
+            onConfirm: () => {
+                const realIdx = inv.indexOf(item);
+                if (realIdx > -1) {
+                    bal += item.p;
+                    inv.splice(realIdx, 1);
+                    renderInv();
+                    updateUI();
+                    showToast(`💰 Продано: ${item.n} (+${item.p}$)`, "win");
+                }
+            }
+        });
+        return;
+    }
+    bal += item.p; inv.splice(i, 1); renderInv(); updateUI();
+}
+
 
         function sellAll() {
             inv = inv.filter(s => {
@@ -2155,7 +2290,16 @@ function processPromoLogic(p) {
                     playSnd(880, 'sine', 0.8, 0.2);
 
                     setTimeout(() => {
-                        alert(`КРАФТ ЗАВЕРШЕН: ${res.n}` + (isRisky ? "\nОТКРЫТО ДОСТИЖЕНИЕ: RISKY GUY!" : ""));
+                        if (isRisky) {
+    showDialog({
+        title: "🏆 ОТКРЫТО ДОСТИЖЕНИЕ!",
+        text: `КРАФТ ЗАВЕРШЕН: ${res.n}\nРазблокирована медаль: RISKY GUY!`,
+        type: "gold",
+        confirmText: "КРУТО"
+    });
+} else {
+    showToast(`📜 КРАФТ ЗАВЕРШЕН: ${res.n}`, "win");
+}
                         inv.push({...res, scp: cost / 10});
                         addToHistory(res.n);
 
@@ -2244,7 +2388,7 @@ function processPromoLogic(p) {
                 if (actualIdx === -1) {
                     // Если игрок успел продать или скрафтить скин во время анимации — отменяем апгрейд!
                     playSnd(150, 'sawtooth', 0.5, 0.1);
-                    alert("ОШИБКА: Предмет для апгрейда исчез из инвентаря!");
+                    showToast("⚠️ Предмет для апгрейда исчез из инвентаря!", "lose");
                 } else {
                     // Удаляем именно тот самый скин, который был выбран для апгрейда
                     inv.splice(actualIdx, 1);
@@ -2255,10 +2399,10 @@ function processPromoLogic(p) {
                         addToHistory(upRightSkin.n);
                         if (upRightSkin.p > bestUp) bestUp = upRightSkin.p;
                         playSnd(880, 'sine', 0.5, 0.1);
-                        alert("УСПЕХ!");
+                        showToast("⚡ УСПЕХ!", "win");
                     } else {
                         playSnd(150, 'sawtooth', 0.5, 0.1);
-                        alert("ПРОВАЛ!");
+                        showToast("❌ ПРОВАЛ!", "lose");
                     }
                 }
 
@@ -2491,11 +2635,11 @@ function processPromoLogic(p) {
         function handleBgAction(id, price) {
             const isOwned = ownedBackgrounds.includes(id);
             if (!isOwned) {
-                if (bal < price) return alert("Недостаточно денег для покупки фона!");
+                if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
                 ownedBackgrounds.push(id);
-                alert("Фон успешно куплен!");
+                showToast("✅ Успешно куплено!", "win");
                 if (ownedBackgrounds.length === bgStore.length && !allBgMedalUnlocked) {
                     allBgMedalUnlocked = true;
                     updateUI(); 
@@ -2511,11 +2655,11 @@ function processPromoLogic(p) {
         function handleSoundAction(id, price) {
             const isOwned = ownedSounds.includes(id);
             if (!isOwned) {
-                if (bal < price) return alert("Недостаточно денег для покупки звукового пака!");
+                if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
                 ownedSounds.push(id);
-                alert("Звуковой пак успешно куплен!");
+                showToast("✅ Успешно куплено!", "win");
             }
             currentSoundPack = id;
             renderCustomization();
@@ -2526,11 +2670,11 @@ function processPromoLogic(p) {
         function handleMusicAction(id, price) {
             const isOwned = ownedMusic.includes(id);
             if (!isOwned) {
-                if (bal < price) return alert("Недостаточно денег для покупки музыкального трека!");
+                if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
                 ownedMusic.push(id);
-                alert("Музыкальный трек успешно куплен!");
+                showToast("✅ Успешно куплено!", "win");
             }
             currentMusicTrack = id;
             playBackgroundMusic(); // Запуск нового плеера
@@ -2542,11 +2686,11 @@ function processPromoLogic(p) {
         function handleBorderAction(id, price) {
             const isOwned = ownedBorders.includes(id);
             if (!isOwned) {
-                if (bal < price) return alert("Недостаточно денег для покупки рамки!");
+                if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
                 ownedBorders.push(id);
-                alert("Рамка статистики успешно куплена!");
+                showToast("✅ Успешно куплено!", "win");
             }
             currentBorder = id;
             renderCustomization();
@@ -2557,11 +2701,11 @@ function processPromoLogic(p) {
         function handleBalColorAction(id, price) {
             const isOwned = ownedBalColors.includes(id);
             if (!isOwned) {
-                if (bal < price) return alert("Недостаточно денег для покупки этого цвета баланса!");
+                if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
                 ownedBalColors.push(id);
-                alert("Цвет баланса успешно куплен!");
+                showToast("✅ Успешно куплено!", "win");
             }
             currentBalColor = id;
             renderCustomization();
@@ -2692,7 +2836,7 @@ function processPromoLogic(p) {
         function startTower() {
             let val = parseFloat(document.getElementById('tower-bet').value);
             if (isNaN(val) || val <= 1 || bal < val) {
-                return alert("Ставка должна быть строго БОЛЬШЕ 1$ и не превышать ваш баланс!");
+                return showToast("Ставка должна быть строго БОЛЬШЕ 1$ и не превышать ваш баланс!", "warn");
             }
 
             bal -= val;
@@ -2736,7 +2880,7 @@ function processPromoLogic(p) {
                 
                 setTimeout(() => {
                     document.body.classList.remove('explosion-effect');
-                    alert("БОМБА! Вы потеряли ставку.");
+                    showToast("💣 БОМБА! Вы потеряли ставку.", "lose");
                     resetTowerUI();
                 }, 600);
             } else {
@@ -2761,7 +2905,12 @@ function processPromoLogic(p) {
                     towerActive = false;
                     kingMountainMedalUnlocked = true; // Разблокируем медаль за прохождение!
                     playSnd(880, 'sine', 0.6, 0.2);
-                    alert(`ПОЗДРАВЛЯЕМ! Вы прошли всю башню удачи и забираете максимальный куш: ${currentWin.toFixed(2)}$!`);
+                    showDialog({
+    title: "👑 ПОЗДРАВЛЯЕМ!",
+    text: `Вы прошли всю башню удачи и забираете максимальный куш: ${currentWin.toFixed(2)}$!`,
+    type: "gold",
+    confirmText: "ЗАБРАТЬ"
+});
                     resetTowerUI();
                     updateUI();
                 }
@@ -2788,7 +2937,7 @@ function processPromoLogic(p) {
             towerActive = false;
 
             playSnd(880, 'sine', 0.5, 0.2);
-            alert(`Вы забрали деньги! Выигрыш: ${win.toFixed(2)}$ (${currentMult}x)`);
+            showToast(`🏰 Вы забрали деньги! Выигрыш: ${win.toFixed(2)}$ (${currentMult}x)`, "win");
             resetTowerUI();
             updateUI();
         }
