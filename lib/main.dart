@@ -1001,18 +1001,20 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
       ..addJavaScriptChannel(
         'FlutterIvanDrop',
         onMessageReceived: (JavaScriptMessage message) async {
-          // Если JS запросил активацию промокода
+           // Если JS запросил проверку доступа к вводу промокода (3 часа КД)
           if (message.message == 'try_activate_promo') {
             bool canActivate = await MainMenuScreen.canActivatePromo();
             if (canActivate) {
-              await MainMenuScreen.savePromoActivationTime();
-              // Передаем в JS команду: "успех, зачислить баланс"
+              // Только разрешаем ввод! Время на диск пока НЕ пишем
               _controller.runJavaScript('onPromoResult(true, 0);');
             } else {
               final remaining = await MainMenuScreen.getRemainingPromoTime();
-              // Передаем в JS команду: "отказ, осталось столько-то секунд КД"
               _controller.runJavaScript('onPromoResult(false, ${remaining.inSeconds});');
             }
+          }
+          // Фиксируем старт 3-часового таймера ТОЛЬКО при успешном вводе рабочего промокода
+          if (message.message == 'save_promo_activation') {
+            await MainMenuScreen.savePromoActivationTime();
           }
           
           // ТОЧЕЧНО ПРОПИСАТЬ ВНУТРИ КАНАЛА addJavaScriptChannel В LIB/MAIN.DART:
