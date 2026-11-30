@@ -1217,6 +1217,8 @@ function saveGame() {
         battleMedalUnlocked: battleMedalUnlocked,
         upgradeMedalUnlocked: upgradeMedalUnlocked,
         bossIvanMedalUnlocked: bossIvanMedalUnlocked,
+        clickEarnedThisHour: clickEarnedThisHour,
+        clickResetTime: clickResetTime,
         kingMountainMedalUnlocked: kingMountainMedalUnlocked,
         totalCustomSpend: totalCustomSpend,
         sheikhCustomMedalUnlocked: sheikhCustomMedalUnlocked,
@@ -1240,6 +1242,8 @@ function loadGame() {
         if(s.bestDrop !== undefined) bestDrop = s.bestDrop;
         if(s.totalClicks !== undefined) totalClicks = s.totalClicks;
         if(s.bestUp !== undefined) bestUp = s.bestUp;
+        if(s.clickEarnedThisHour !== undefined) clickEarnedThisHour = s.clickEarnedThisHour;
+        if(s.clickResetTime !== undefined) clickResetTime = s.clickResetTime;
         if(s.bestCraft !== undefined) bestCraft = s.bestCraft;
         if(s.bestCrash !== undefined) bestCrash = s.bestCrash;
         if(s.ownedBackgrounds !== undefined) ownedBackgrounds = s.ownedBackgrounds;
@@ -1771,9 +1775,13 @@ function onDailyCaseResult(success, remainingSeconds) {
             if (clickEarnedThisHour >= clickLimit) return;
             const touches = e.changedTouches ? e.changedTouches : [e];
             for(let t of touches) {
-                if (clickEarnedThisHour < clickLimit) {
-                    bal += 0.02; clickEarnedThisHour += 0.02; totalClicks++; updateUI();
-                    spawnCoin(t.clientX, t.clientY); playSnd(600, 'sine', 0.05, 0.05);
+                    if (clickEarnedThisHour < clickLimit) {
+                    bal = Number((bal + 0.02).toFixed(2));
+                    clickEarnedThisHour = Number((clickEarnedThisHour + 0.02).toFixed(2));
+                    totalClicks++;
+                    updateUI();
+                    spawnCoin(t.clientX, t.clientY);
+                    playSnd(600, 'sine', 0.05, 0.05);
                 }
             }
             checkClickLimit();
@@ -1936,18 +1944,24 @@ function onPromoResult(success, remainingSeconds) {
     }
 }
 
-// ВСЯ ТВОЯ ОРИГИНАЛЬНАЯ ЛОГИКА НАЧИСЛЕНИЙ БАЛАНСА ВЫНЕСЕНА СЮДА
 function processPromoLogic(p) {
+    if (!p) return; // Если игрок нажал отмену или оставил поле пустым — ничего не запускаем
+    const code = p.trim().toUpperCase();
     let r = 0;
     
-    if (p === "START") r = 100; 
-    if (p === "BETA") r = 4444; 
-    if (p === "KNIFE") r = 10000;
-    if (p === "SECRET") r = 100000;
+    if (code === "START") r = 100; 
+    if (code === "BETA") r = 4444; 
+    if (code === "KNIFE") r = 10000;
+    if (code === "SECRET") r = 100000;
     
-    // Твой промокод Вани Лихого
-    if (p === "VANYALYCHIY") {
-        freeHackerOpens += qty; // Начисляем бесплатное открытие (учитываем qty)
+    // Промокод Вани Лихого
+    if (code === "VANYALYCHIY") {
+        freeHackerOpens += qty;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
         updateUI();
         alert("Промокод активирован! Ваше следующее открытие кейса HACKER будет бесплатным.");
         return;
@@ -1955,6 +1969,11 @@ function processPromoLogic(p) {
 
     if (r > 0) { 
         bal += r; 
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
         updateUI(); 
         alert(`+${r}$`); 
     } else {
@@ -2802,6 +2821,7 @@ function processPromoLogic(p) {
       
                 window.onload = () => {
             loadGame();         
+            checkClickLimit();
             applyBackground();  
             playBackgroundMusic(); // АВТОСТАРТ МУЗЫКАЛЬНОГО ПЛЕЕРА!
             updateUI();         
