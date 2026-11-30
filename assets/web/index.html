@@ -1662,14 +1662,19 @@ function loadGame() {
                 const uTape = document.getElementById(`bt-u-${r}`);
                 const bTape = document.getElementById(`bt-b-${r}`);
                 [uTape, bTape].forEach((t, idx) => {
-                    for(let j=0; j<60; j++) {
-                        let sk, rnd = Math.random()*100, s=0;
-                        for(let item of c.skins) { s += item.w; if(rnd <= s) { sk = item; break; } }
-                        if(!sk) sk = c.skins[c.skins.length-1];
+               for(let j=0; j<60; j++) {
+                        let sk;
+                        if (j === 55) {
+                            let rnd = Math.random() * 100, s = 0;
+                            for (let item of c.skins) { s += item.w; if (rnd <= s) { sk = item; break; } }
+                            if (!sk) sk = c.skins[c.skins.length - 1];
+                        } else {
+                            sk = c.skins[Math.floor(Math.random() * c.skins.length)];
+                        }
                         let finalSkin = {...sk, scp: c.price};
                         if(idx === 0 && j === 55) { battleItemsUser.push(finalSkin); addToHistory(finalSkin.n); }
                         if(idx === 1 && j === 55) { battleItemsBot.push(finalSkin); addToHistory(finalSkin.n); }
-                        t.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)}">${finalSkin.n}${getSTBadge(finalSkin.n)}</div>`;
+                        t.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
                     }
                 });
                 setTimeout(() => {
@@ -1881,11 +1886,18 @@ function onDailyCaseResult(success, remainingSeconds) {
             for(let i=0; i<qty; i++) {
                 const tape = document.getElementById(`t-${i}`);
                 tape.style.transition = 'none'; tape.style.transform = 'translateX(0)'; tape.innerHTML = "";
-                let pool = [];
+                 let pool = [];
                 for(let j=0; j<60; j++) {
-                    let sk, r = Math.random()*100, s=0;
-                    for(let k of c.skins) { s += k.w; if(r <= s) { sk = k; break; } }
-                    if(!sk) sk = c.skins[c.skins.length - 1];
+                    let sk;
+                    if (j === 55) {
+                        // ВЫИГРЫШНАЯ ЯЧЕЙКА (№55): крутим строго по честным шансам (w)
+                        let r = Math.random() * 100, s = 0;
+                        for (let k of c.skins) { s += k.w; if (r <= s) { sk = k; break; } }
+                        if (!sk) sk = c.skins[c.skins.length - 1];
+                    } else {
+                        // ДЕКОРАТИВНЫЕ ЯЧЕЙКИ ЛЕНТЫ: равный шанс для всех скинов кейса!
+                        sk = c.skins[Math.floor(Math.random() * c.skins.length)];
+                    }
                     let finalSkin = {...sk, scp: c.price};
                     pool.push(finalSkin);
                     tape.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
