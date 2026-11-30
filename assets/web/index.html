@@ -1885,7 +1885,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             let currentMult = mineMults[mineCount][mineSteps-1] || 1;
             if(currentMult >= 12.0) minesMedalUnlocked = true;
             let win = (mineBet || 0) * currentMult; bal += win; mineActive = false;
-            playSnd(880, 'sine', 0.5, 0.2); alert(`Выигрыш: ${win.toFixed(2)}$`); switchGame('menu'); updateUI();
+            playSnd(880, 'sine', 0.5, 0.2); alert(`Выигрыш: ${win.toFixed(2)}$`); resetMinesUI(); updateUI();
         }
 
         function drawCrash() {
@@ -2762,7 +2762,7 @@ function processPromoLogic(p) {
                     kingMountainMedalUnlocked = true; // Разблокируем медаль за прохождение!
                     playSnd(880, 'sine', 0.6, 0.2);
                     alert(`ПОЗДРАВЛЯЕМ! Вы прошли всю башню удачи и забираете максимальный куш: ${currentWin.toFixed(2)}$!`);
-                    switchGame('menu');
+                    resetTowerUI();
                     updateUI();
                 }
                     else {
@@ -2789,7 +2789,7 @@ function processPromoLogic(p) {
 
             playSnd(880, 'sine', 0.5, 0.2);
             alert(`Вы забрали деньги! Выигрыш: ${win.toFixed(2)}$ (${currentMult}x)`);
-            switchGame('menu');
+            resetTowerUI();
             updateUI();
         }
 
