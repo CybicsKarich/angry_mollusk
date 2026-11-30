@@ -622,7 +622,81 @@
         .dialog-gold { border: 3px solid #f1c40f; box-shadow: 0 0 30px rgba(241, 196, 15, 0.65); }
         .dialog-warn { border: 3px solid #ff8c00; box-shadow: 0 0 28px rgba(255, 140, 0, 0.55); }
 
-</style>
+               /* АДАПТАЦИЯ МОДАЛЬНЫХ ОКОН И МИНИ-ИГР ПОД ГОРИЗОНТАЛЬНЫЙ ЭКРАН */
+        .modal {
+            padding-top: 12px !important;
+        }
+        .modal-content {
+            padding-top: 8px !important;
+            padding-bottom: 30px !important;
+        }
+        .modal-content h1 {
+            font-size: 22px !important;
+            margin: 4px 0 10px 0 !important;
+        }
+
+        /* Ужимаем вертикальные отступы в мини-играх, чтобы всё влезало без прокрутки */
+        .click-btn {
+            width: 125px !important;
+            height: 125px !important;
+            font-size: 50px !important;
+            margin: 10px 0 !important;
+        }
+        #mines-grid {
+            margin: 8px auto !important;
+            gap: 5px !important;
+            width: 260px !important;
+        }
+        .mine-cell {
+            width: 46px !important;
+            height: 46px !important;
+            font-size: 20px !important;
+        }
+        #crash-area {
+            height: 155px !important;
+            margin: 8px auto !important;
+        }
+        #tower-grid {
+            gap: 6px !important;
+            margin: 8px auto !important;
+        }
+        .tower-cell {
+            height: 38px !important;
+            font-size: 16px !important;
+        }
+        .upgrade-container {
+            margin: 8px 0 !important;
+        }
+        .upgrade-circle-wrap {
+            width: 150px !important;
+            height: 150px !important;
+        }
+        .upgrade-footer {
+            height: 140px !important;
+            margin-top: 8px !important;
+        }
+        .craft-container {
+            height: 68vh !important;
+        }
+
+        /* ФИКСИРОВАННАЯ КНОПКА НАЗАД/ЗАКРЫТЬ В ПРАВОМ ВЕРХНЕМ УГЛУ */
+        .fixed-back-btn {
+            position: fixed !important;
+            top: 12px !important;
+            right: 14px !important;
+            background: #e74c3c !important;
+            color: #fff !important;
+            border: 2px solid #fff !important;
+            padding: 8px 16px !important;
+            border-radius: 10px !important;
+            font-size: 12px !important;
+            font-weight: 900 !important;
+            z-index: 5000 !important;
+            margin: 0 !important;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7) !important;
+        }
+
+ </style>
 </head>
 <body>
     <!-- НАЧАЛЬНЫЙ ЭКРАН -->
@@ -750,7 +824,7 @@
                 <h1 id="click-bal" style="font-size:45px; color:var(--green)">0.00$</h1>
                 <button class="click-btn" id="clicker-target">💵</button>
                 <div id="clicker-timer"></div><br>
-                <button class="btn" onclick="switchGame('menu')">НАЗАД</button>
+                <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
             <div id="mines-game" style="display:none; text-align:center;">
@@ -762,7 +836,7 @@
                     <button id="mine-start-btn" class="btn" style="width: 200px;" onclick="startMines()">ИГРАТЬ</button>
                     <button id="mine-take-btn" class="btn" style="display:none; background:var(--green); width: 220px;" onclick="takeMines()">ЗАБРАТЬ 0.00$</button>
                 </div>
-                <button class="btn" onclick="switchGame('menu')">НАЗАД</button>
+                <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
             <div id="crash-game" style="display:none; text-align:center;">
@@ -776,7 +850,7 @@
                     <button id="crash-start-btn" class="btn" style="width: 200px;" onclick="startCrash()">ИГРАТЬ</button>
                     <button id="crash-take-btn" class="btn" style="display:none; background:var(--green); width: 200px;" onclick="takeCrash()">ЗАБРАТЬ 0.00$</button>
                 </div>
-                <button class="btn" onclick="switchGame('menu')">НАЗАД</button>
+                <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
                         <!-- ОКНО ИГРЫ БАШНЯ УДАЧИ -->
@@ -793,7 +867,7 @@
                     <button id="tower-start-btn" class="btn" style="width: 220px; padding: 12px;" onclick="startTower()">ИГРАТЬ</button>
                     <button id="tower-take-btn" class="btn" style="display:none; background:var(--green); width: 220px; padding: 12px;" onclick="takeTower()">ЗАБРАТЬ 0.00$</button>
                 </div>
-                <button class="btn" style="background:#444;" onclick="switchGame('menu')">НАЗАД</button>
+                <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
                <div id="upgrade-game" style="display:none; text-align:center; width:100%;">
@@ -808,7 +882,7 @@
                     <button id="up-fast-btn" class="btn" style="width:120px; padding:15px; background:#e74c3c;" disabled onclick="doUpgrade(true)">БЫСТРО</button>
                 </div>
                 <div class="upgrade-footer"><div class="upgrade-list" id="up-list-inv"></div><div class="upgrade-list" id="up-list-all"></div></div>
-                <button class="btn" style="background:#444; margin-top:10px;" onclick="resetUpgradeUI(); renderUpgrade(); switchGame('menu')">НАЗАД</button>
+                <button class="btn fixed-back-btn" onclick="resetUpgradeUI(); renderUpgrade(); switchGame('menu')">НАЗАД</button>
             </div>
         </div>
     </div>
@@ -878,7 +952,7 @@
                 </div>
             </div>
             <div class="coll-section"><h2 class="coll-title">📁 КОЛЛЕКЦИЯ</h2><div id="collection-grid"></div></div>
-            <button class="btn" style="background:#444; margin-top:30px;" onclick="toggleModal('profile-modal')">ЗАКРЫТЬ</button>
+            <button class="btn fixed-back-btn" onclick="toggleModal('profile-modal')">НАЗАД</button>
         </div>
     </div>
 
@@ -899,7 +973,7 @@
             </div>
             <div id="inv-grid" class="inv-grid"></div>
             <button class="btn" style="background:var(--green);" onclick="sellAll()">ПРОДАТЬ ВСЁ</button>
-            <button class="btn" style="background:#444;" onclick="toggleModal('inventory-modal')">ЗАКРЫТЬ</button>
+            <button class="btn fixed-back-btn" onclick="toggleModal('inventory-modal')">ЗАКРЫТЬ</button>
         </div>
     </div>
 
@@ -930,7 +1004,7 @@
             <div id="custom-bal-colors-grid" class="inv-grid" style="grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); width: 90%; margin-bottom: 30px;">
                 <!-- Цвета баланса создаются автоматически -->
             </div>
-           <button class="btn" style="background:#444; margin-top:30px;" onclick="toggleModal('custom-modal')">ЗАКРЫТЬ</button>
+           <button class="btn fixed-back-btn" onclick="toggleModal('custom-modal')">НАЗАД</button>
         </div>
     </div>
 
@@ -958,7 +1032,7 @@
                     <button id="contract-btn" class="btn" disabled onclick="startCraftAnimation()" style="width: 85%; padding: 10px; font-size: 14px; margin-top: 15px;">ВЫБЕРИТЕ 10 ПРЕДМЕТОВ</button>
                 </div>
             </div>
-            <button class="btn" style="background:#444; margin-top:10px;" onclick="toggleModal('contract-modal')">ЗАКРЫТЬ</button>
+            <button class="btn fixed-back-btn" onclick="toggleModal('contract-modal')">ЗАКРЫТЬ</button>
         </div>
     </div>
 
@@ -971,7 +1045,7 @@
             <button class="btn-select" onclick="setBattleRounds(2, this)">2</button>
             <button class="btn-select" onclick="setBattleRounds(3, this)">3</button>
         </div>
-        <button class="btn" style="background:#444; margin-top:20px;" onclick="toggleModal('battle-menu')">ЗАКРЫТЬ</button>
+        <button class="btn fixed-back-btn" onclick="toggleModal('battle-menu')">ЗАКРЫТЬ</button>
     </div></div>
 
     <div id="battle-screen" style="display:none; text-align:center; width:100%; padding-top:20px;">
