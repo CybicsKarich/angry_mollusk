@@ -1095,7 +1095,7 @@
         <button class="btn fixed-back-btn" onclick="toggleModal('battle-menu')">ЗАКРЫТЬ</button>
     </div></div>
 
-    <div id="battle-screen" style="display:none; text-align:center; width:100%; padding-top:20px;">
+        <div id="battle-screen" style="display:none; text-align:center; width:100%; padding-top:20px; padding-bottom:60px; box-sizing:border-box;">
         <div id="battle-status-overlay"></div>
         <div class="battle-area">
             <div class="battle-column">
@@ -1695,6 +1695,7 @@ function loadGame() {
             updateUI();
             document.getElementById('battle-menu').style.display = 'none';
             document.getElementById('games-modal').style.display = 'none';
+            document.body.style.overflow = ''; // Возвращаем прокрутку страницы во время баттла
             document.getElementById('case-screen').style.display = 'none';
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('promo-btn').style.display = 'none';
