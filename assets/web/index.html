@@ -290,6 +290,21 @@
         .craft-container { display: flex; width: 100%; gap: 10px; height: 75vh; flex-direction: row; }
         @media (max-width: 768px) { .craft-container { flex-direction: column; height: 85vh; } .machine-area { min-height: 350px; } }
         .battle-area { display: flex; width: 100%; justify-content: space-around; padding: 20px; }
+        #battle-screen .roulette-container {
+            width: 310px !important;
+            height: 115px !important;
+            margin: 6px auto !important;
+        }
+        #battle-screen .item {
+            height: 95px !important;
+            font-size: 9px !important;
+            line-height: 1.1 !important;
+        }
+        #battle-screen .skin-thumb {
+            width: 42px !important;
+            height: 42px !important;
+            margin-bottom: 3px !important;
+        }
         .battle-column { display: flex; flex-direction: column; align-items: center; width: 48%; }
         .battle-header { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
         .battle-sum { color: var(--gold); font-size: 20px; margin-top: 10px; }
@@ -1691,9 +1706,9 @@ function loadGame() {
             const uArea = document.getElementById('battle-area-user');
             const bArea = document.getElementById('battle-area-bot');
             uArea.innerHTML = ""; bArea.innerHTML = "";
-            for(let r=0; r<battleRounds; r++) {
-                uArea.innerHTML += `<div class="roulette-container" style="width:280px; height:80px; margin:5px;"><div class="line"></div><div class="tape" id="bt-u-${r}"></div></div>`;
-                bArea.innerHTML += `<div class="roulette-container" style="width:280px; height:80px; margin:5px;"><div class="line"></div><div class="tape" id="bt-b-${r}"></div></div>`;
+           for(let r=0; r<battleRounds; r++) {
+                uArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-u-${r}"></div></div>`;
+                bArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-b-${r}"></div></div>`;
             }
             for(let r=0; r<battleRounds; r++) {
                 const uTape = document.getElementById(`bt-u-${r}`);
@@ -1716,7 +1731,7 @@ function loadGame() {
                 });
                 setTimeout(() => {
                     uTape.style.transition = bTape.style.transition = 'transform 4s cubic-bezier(0.1, 0, 0.1, 1)';
-                    let shift = 55 * 110 - 90;
+                    let shift = 55 * 110 + 55 - 155;
                     uTape.style.transform = bTape.style.transform = `translateX(-${shift}px)`;
                     for(let i=0; i<30; i++) setTimeout(() => playSnd(400, 'sine', 0.05, 0.01), i*130);
                 }, 100);
@@ -1747,7 +1762,7 @@ function loadGame() {
                     if(battleUserSum >= battleBotSum) {
                         const pop = document.getElementById('battle-result-popup');
                         document.getElementById('battle-res-title').innerText = battleUserSum === battleBotSum ? "НИЧЬЯ: ЗАБРАЛИ СВОЁ" : "ВЫ ЗАБРАЛИ ВСЁ!";
-                        document.getElementById('battle-res-items').innerHTML = (battleUserSum === battleBotSum ? battleItemsUser : [...battleItemsUser, ...battleItemsBot]).map(s => `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)}">${s.n}${getSTBadge(s.n)}<br>${s.p}$</div>`).join('');
+                        document.getElementById('battle-res-items').innerHTML = (battleUserSum === battleBotSum ? battleItemsUser : [...battleItemsUser, ...battleItemsBot]).map(s => `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)}">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}<br>${s.p}$</div>`).join('');
                         document.getElementById('battle-res-total').innerText = "СТОИМОСТЬ: " + (battleUserSum >= battleBotSum ? (battleUserSum + (battleUserSum > battleBotSum ? battleBotSum : 0)) : 0).toFixed(2) + "$";
                         pop.style.display = 'flex';
                     } else { showToast("🤖 Бот выиграл баттл!", "lose"); closeBattleResult(); }
