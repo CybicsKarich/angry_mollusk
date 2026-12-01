@@ -1912,15 +1912,17 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
         }
 
-        function playRoulettePattern(tape, targetX, dur, fast, onTick) {
+                function playRoulettePattern(tape, mode, targetX, dur, fast, onTick) {
             if (fast) {
                 tape.style.transition = `transform ${dur}ms cubic-bezier(0.1, 0, 0.1, 1)`;
                 tape.style.transform = `translateX(-${targetX}px)`;
                 return;
             }
 
-            const patterns = ['classic', 'bait1', 'bait2', 'nobait1', 'nobait2', 'tension'];
-            const mode = patterns[Math.floor(Math.random() * patterns.length)];
+            // Базовый центр 55-й карточки = 5805px. Шаг карточки = 110px.
+            const base55 = 5805;
+            const seamFront = base55 - 55; // 5750px — точная граница между 54-м и 55-м скином
+            const seamBack  = base55 + 55; // 5860px — точная граница между 55-м и 56-м скином
 
             let keyframes = [];
             if (mode === 'classic') {
@@ -1928,48 +1930,22 @@ function onDailyCaseResult(success, remainingSeconds) {
                     { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.12, 0.85, 0.25, 1)' },
                     { transform: `translateX(-${targetX}px)`, offset: 1 }
                 ];
-            } else if (mode === 'bait1') {
-                // Стрелка еле-еле заезжает на край скина впереди (№54), замирает, затем докручивает на №55
-                const baitPos = targetX - 62;
+            } else if (mode === 'bait1' || mode === 'nobait1') {
+                // Идентичный разгон и остановка ровно на границе (5750px) между 54-м и 55-м скином
+                // В конце: bait1 уходит на 55-й (5805px), nobait1 возвращается на 54-й (5695px)
                 keyframes = [
                     { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
-                    { transform: `translateX(-${baitPos}px)`, offset: 0.72, easing: 'ease-in-out' },
-                    { transform: `translateX(-${baitPos + 4}px)`, offset: 0.84, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: `translateX(-${seamFront}px)`, offset: 0.72, easing: 'ease-in-out' },
+                    { transform: `translateX(-${seamFront + 1}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
                     { transform: `translateX(-${targetX}px)`, offset: 1 }
                 ];
-            } else if (mode === 'bait2') {
-                // Пролетает победный скин и задевает край следующего (№56), затем откатывается на №55
-                const overPos = targetX + 64;
+            } else if (mode === 'bait2' || mode === 'nobait2') {
+                // Идентичный разгон и остановка ровно на границе (5860px) между 55-м и 56-м скином
+                // В конце: bait2 откатывается на 55-й (5805px), nobait2 дожимает на 56-й (5915px)
                 keyframes = [
                     { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
-                    { transform: `translateX(-${overPos}px)`, offset: 0.74, easing: 'ease-in-out' },
-                    { transform: `translateX(-${overPos - 3}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
-                ];
-            } else if (mode === 'nobait1') {
-                // Стрелка еле-еле цепляет самый край победного скина (№55), замирает и дожимает в центр №55
-                const edgePos = targetX - 46;
-                keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
-                    { transform: `translateX(-${edgePos}px)`, offset: 0.72, easing: 'ease-in-out' },
-                    { transform: `translateX(-${edgePos + 3}px)`, offset: 0.84, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
-                ];
-            } else if (mode === 'nobait2') {
-                // Заходит глубоко к задней границе победного скина (№55), но возвращается и центрируется на нём
-                const deepPos = targetX + 46;
-                keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
-                    { transform: `translateX(-${deepPos}px)`, offset: 0.74, easing: 'ease-in-out' },
-                    { transform: `translateX(-${deepPos - 3}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
-                ];
-            } else if (mode === 'tension') {
-                // Долгое напряжение: быстрый разгон в начале, а потом долгое медленное ползание по последним скинам
-                const slowStart = targetX - 440; // Последние 4 карточки
-                keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.25, 0.9, 0.4, 1)' },
-                    { transform: `translateX(-${slowStart}px)`, offset: 0.34, easing: 'cubic-bezier(0.08, 0.4, 0.2, 1)' },
+                    { transform: `translateX(-${seamBack}px)`, offset: 0.72, easing: 'ease-in-out' },
+                    { transform: `translateX(-${seamBack - 1}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
                     { transform: `translateX(-${targetX}px)`, offset: 1 }
                 ];
             }
@@ -1979,7 +1955,6 @@ function onDailyCaseResult(success, remainingSeconds) {
                 fill: 'forwards'
             });
 
-            // Реалистичный звук щелчка при каждом пересечении границы карточки (шаг 110px)
             let lastCardIdx = 0;
             const trackSound = () => {
                 if (document.getElementById('case-screen').style.display === 'none') return;
@@ -1999,7 +1974,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             };
         }
 
-                function spin(fast) {
+        function spin(fast) {
             const c = config[curCase];
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
 
@@ -2023,6 +1998,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             document.getElementById('action-btns').style.display = 'none';
 
             const dur = fast ? 100 : 5600;
+            const patterns = ['classic', 'bait1', 'nobait1', 'bait2', 'nobait2'];
 
             for(let i=0; i<qty; i++) {
                 const tape = document.getElementById(`t-${i}`);
@@ -2031,10 +2007,18 @@ function onDailyCaseResult(success, remainingSeconds) {
                 tape.style.transform = 'translateX(0)'; 
                 tape.innerHTML = "";
 
+                // Выбираем паттерн и определяем, на какой карточке (54, 55 или 56) остановится стрелка
+                const mode = fast ? 'classic' : patterns[Math.floor(Math.random() * patterns.length)];
+                let winIdx = 55;
+                if (mode === 'nobait1') winIdx = 54;
+                if (mode === 'nobait2') winIdx = 56;
+                const targetX = winIdx * 110 + 55 - 300; // Точный центр выбранной победной карточки
+
                 let pool = [];
                 for(let j=0; j<60; j++) {
                     let sk;
-                    if (j === 55) {
+                    if (j === winIdx) {
+                        // Победная карточка определяется строго по честным шансам (w)
                         let r = Math.random() * 100, s = 0;
                         for (let k of c.skins) { s += k.w; if (r <= s) { sk = k; break; } }
                         if (!sk) sk = c.skins[c.skins.length - 1];
@@ -2045,7 +2029,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                     pool.push(finalSkin);
                     tape.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
                 }
-                const winS = pool[55]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
+                const winS = pool[winIdx]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
                 const playTickSound = () => {
@@ -2063,7 +2047,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 };
 
                 setTimeout(() => {
-                    playRoulettePattern(tape, 5805, dur, fast, playTickSound);
+                    playRoulettePattern(tape, mode, targetX, dur, fast, playTickSound);
                 }, 40);
             }
 
@@ -2097,6 +2081,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 updateUI(); if(curCase === 'daily') checkDailyTimer();
             }, fast ? 200 : dur + 200);
         }
+
 
 
         function sellLast() {
