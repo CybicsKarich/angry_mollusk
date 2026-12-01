@@ -219,26 +219,23 @@
             position: absolute;
             left: 50%;
             top: 0;
-            width: 0;
-            height: 0;
-            border-left: 11px solid transparent;
-            border-right: 11px solid transparent;
-            border-top: 13px solid #ffffff;
+            width: 22px;
+            height: 13px;
+            margin-left: -11px; /* Ровно половина от 22px — идеальный центр */
+            background: #ffffff;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
             z-index: 20;
-            transform: translateX(-50%);
-            background: transparent;
             pointer-events: none;
         }
         .line::after {
             content: '';
             position: absolute;
-            top: -13px;
-            left: -8px;
-            width: 0;
-            height: 0;
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-top: 10px solid #111;
+            top: 0;
+            left: 3px;
+            width: 16px;
+            height: 10px;
+            background: #111;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
         }
         .tape { display: flex; position: absolute; left: 0; top: 10px; transition: none; }
         .item { width: 100px; height: 100px; margin: 0 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; border-radius: 5px; font-size: 10px; font-weight: bold; text-align: center; color: white; text-shadow: 1px 1px 2px black; padding: 5px; box-sizing: border-box; overflow: hidden; }
@@ -1900,42 +1897,133 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
         }
 
-        function spin(fast) {
-                        const c = config[curCase];
+        function playRoulettePattern(tape, targetX, dur, fast, onTick) {
+            if (fast) {
+                tape.style.transition = `transform ${dur}ms cubic-bezier(0.1, 0, 0.1, 1)`;
+                tape.style.transform = `translateX(-${targetX}px)`;
+                return;
+            }
+
+            const patterns = ['classic', 'bait1', 'bait2', 'nobait1', 'nobait2', 'tension'];
+            const mode = patterns[Math.floor(Math.random() * patterns.length)];
+
+            let keyframes = [];
+            if (mode === 'classic') {
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.12, 0.85, 0.25, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            } else if (mode === 'bait1') {
+                // Стрелка еле-еле заезжает на край скина впереди (№54), замирает, затем докручивает на №55
+                const baitPos = targetX - 62;
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
+                    { transform: `translateX(-${baitPos}px)`, offset: 0.72, easing: 'ease-in-out' },
+                    { transform: `translateX(-${baitPos + 4}px)`, offset: 0.84, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            } else if (mode === 'bait2') {
+                // Пролетает победный скин и задевает край следующего (№56), затем откатывается на №55
+                const overPos = targetX + 64;
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
+                    { transform: `translateX(-${overPos}px)`, offset: 0.74, easing: 'ease-in-out' },
+                    { transform: `translateX(-${overPos - 3}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            } else if (mode === 'nobait1') {
+                // Стрелка еле-еле цепляет самый край победного скина (№55), замирает и дожимает в центр №55
+                const edgePos = targetX - 46;
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
+                    { transform: `translateX(-${edgePos}px)`, offset: 0.72, easing: 'ease-in-out' },
+                    { transform: `translateX(-${edgePos + 3}px)`, offset: 0.84, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            } else if (mode === 'nobait2') {
+                // Заходит глубоко к задней границе победного скина (№55), но возвращается и центрируется на нём
+                const deepPos = targetX + 46;
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
+                    { transform: `translateX(-${deepPos}px)`, offset: 0.74, easing: 'ease-in-out' },
+                    { transform: `translateX(-${deepPos - 3}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            } else if (mode === 'tension') {
+                // Долгое напряжение: быстрый разгон в начале, а потом долгое медленное ползание по последним скинам
+                const slowStart = targetX - 440; // Последние 4 карточки
+                keyframes = [
+                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.25, 0.9, 0.4, 1)' },
+                    { transform: `translateX(-${slowStart}px)`, offset: 0.34, easing: 'cubic-bezier(0.08, 0.4, 0.2, 1)' },
+                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                ];
+            }
+
+            const anim = tape.animate(keyframes, {
+                duration: dur,
+                fill: 'forwards'
+            });
+
+            // Реалистичный звук щелчка при каждом пересечении границы карточки (шаг 110px)
+            let lastCardIdx = 0;
+            const trackSound = () => {
+                if (document.getElementById('case-screen').style.display === 'none') return;
+                const matrix = new WebKitCSSMatrix(getComputedStyle(tape).transform);
+                const curX = Math.abs(matrix.m41);
+                const curCardIdx = Math.floor((curX + 300) / 110);
+                if (curCardIdx !== lastCardIdx) {
+                    lastCardIdx = curCardIdx;
+                    onTick();
+                }
+                if (anim.playState === 'running') requestAnimationFrame(trackSound);
+            };
+            requestAnimationFrame(trackSound);
+
+            anim.onfinish = () => {
+                tape.style.transform = `translateX(-${targetX}px)`;
+            };
+        }
+
+                function spin(fast) {
+            const c = config[curCase];
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
 
             if (curCase === 'daily') { 
                 if (Date.now() < dailyLastOpen + 36000000) return; 
                 dailyLastOpen = Date.now(); 
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_daily_click');
             } else if (!isFreeHacker && bal < c.price * qty) {
-                // Если это не бесплатный хакер и денег не хватает — выдаем ошибку
                 return showToast("Мало денег!", "warn");
             }
             
-            // Списание платы за открытие
             if (curCase !== 'daily') {
                 if (isFreeHacker) {
-                    freeHackerOpens -= qty; // Тратим бесплатное открытие вместо денег
+                    freeHackerOpens -= qty;
                 } else {
-                    bal -= c.price * qty; // Списываем доллары, если промокода нет
+                    bal -= c.price * qty;
                 }
             }
             if (curCase === 'medal') medalCaseOpened = true;
             totalC += qty; updateUI();
             document.getElementById('action-btns').style.display = 'none';
+
+            const dur = fast ? 100 : 5600;
+
             for(let i=0; i<qty; i++) {
                 const tape = document.getElementById(`t-${i}`);
-                tape.style.transition = 'none'; tape.style.transform = 'translateX(0)'; tape.innerHTML = "";
-                 let pool = [];
+                tape.getAnimations().forEach(a => a.cancel());
+                tape.style.transition = 'none'; 
+                tape.style.transform = 'translateX(0)'; 
+                tape.innerHTML = "";
+
+                let pool = [];
                 for(let j=0; j<60; j++) {
                     let sk;
                     if (j === 55) {
-                        // ВЫИГРЫШНАЯ ЯЧЕЙКА (№55): крутим строго по честным шансам (w)
                         let r = Math.random() * 100, s = 0;
                         for (let k of c.skins) { s += k.w; if (r <= s) { sk = k; break; } }
                         if (!sk) sk = c.skins[c.skins.length - 1];
                     } else {
-                        // ДЕКОРАТИВНЫЕ ЯЧЕЙКИ ЛЕНТЫ: равный шанс для всех скинов кейса!
                         sk = c.skins[Math.floor(Math.random() * c.skins.length)];
                     }
                     let finalSkin = {...sk, scp: c.price};
@@ -1944,36 +2032,27 @@ function onDailyCaseResult(success, remainingSeconds) {
                 }
                 const winS = pool[55]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
-                const dur = fast ? 100 : 5000;
-                                if(!fast) { 
-                    for(let j=0; j<25; j++) { 
-                        setTimeout(() => { 
-                            if(document.getElementById('case-screen').style.display !== 'none') {
-                                // Проверяем, какой звуковой пак активен
-                                if (currentSoundPack === 'stealth') {
-                                    // Стелс: мягкий лазерный импульс на высоких частотах
-                                    playSnd(800 - (j*10), 'sine', 0.02, 0.003); 
-                                } else if (currentSoundPack === 'retro') {
-                                    // Ретро: прыгающий пиксельный звук пиу-пиу
-                                    playSnd(600 - (j*12), 'triangle', 0.04, 0.02);
-                                } else if (currentSoundPack === 'casino') {
-                                    // Казино: звонкие металлические щелчки монет
-                                    playSnd(1200 - (j*20), 'square', 0.02, 0.015);
-                                } else if (currentSoundPack === 'standoff') {
-                                    // Щелчковый звук (Классика Standoff): низкие, механические щелчки трещотки
-                                    playSnd(120 - (j*2), 'sawtooth', 0.03, 0.03);                                                                      
-                                } else {   
-                                    // Стандартный классический синус по умолчанию
-                                    playSnd(400 - (j*5), 'sine', 0.05, 0.02); 
-                                }
-                            }
-                        }, Math.pow(j/25, 2) * dur); 
-                    } 
-                }
 
-                setTimeout(() => { tape.style.transition = `transform ${dur}ms cubic-bezier(0.1, 0, 0.1, 1)`; tape.style.transform = `translateX(-${55 * 110 - 250}px)`; }, 50);
+                const playTickSound = () => {
+                    if (currentSoundPack === 'stealth') {
+                        playSnd(750, 'sine', 0.02, 0.004); 
+                    } else if (currentSoundPack === 'retro') {
+                        playSnd(520, 'triangle', 0.035, 0.02);
+                    } else if (currentSoundPack === 'casino') {
+                        playSnd(1100, 'square', 0.02, 0.015);
+                    } else if (currentSoundPack === 'standoff') {
+                        playSnd(115, 'sawtooth', 0.03, 0.03);
+                    } else {   
+                        playSnd(380, 'sine', 0.04, 0.02); 
+                    }
+                };
+
+                setTimeout(() => {
+                    playRoulettePattern(tape, 5805, dur, fast, playTickSound);
+                }, 40);
             }
-                        setTimeout(() => {
+
+            setTimeout(() => {
                 document.getElementById('result-summary').style.display = 'flex';
                 const area = document.getElementById('win-items'); area.innerHTML = "";
                 let t = 0;
@@ -1985,31 +2064,24 @@ function onDailyCaseResult(success, remainingSeconds) {
                     t += (s.p || 0);
                 });
 
-                // Стоимость открытия ОДНОГО кейса
                 const singleCasePrice = c.price;
-
-                // Проверяем: есть ли среди выпавших скинов ХОТЯ БЫ ОДИН, который дороже одного кейса в 2 раза
-                // (При этом исключаем медали и бесплатные кейсы с ценой 0)
                 const hasSuperLuckySkin = wins.some(s => !s.isMedal && singleCasePrice > 0 && s.p >= singleCasePrice * 2);
 
                 if (containsMedals || singleCasePrice === 0) {
-                    // Если выпала медаль или кейс бесплатный (Daily / Промо-Хакер)
                     playSnd(440, 'triangle', 0.4, 0.1);
                 } else if (hasSuperLuckySkin) {
-                    // ЗВУК СУПЕР-ОКУПА: Радостное мажорное арпеджио (До-Ми-Соль-До), если хоть один скин окупил кейс в 2+ раза
-                    setTimeout(() => playSnd(523.25, 'triangle', 0.15, 0.08), 0);   // Нота До (C5)
-                    setTimeout(() => playSnd(659.25, 'triangle', 0.15, 0.08), 80);  // Нота Ми (E5)
-                    setTimeout(() => playSnd(783.99, 'triangle', 0.15, 0.08), 160); // Нота Соль (G5)
-                    setTimeout(() => playSnd(1046.50, 'sine', 0.4, 0.1), 240);     // Нота До (C6)
+                    setTimeout(() => playSnd(523.25, 'triangle', 0.15, 0.08), 0);
+                    setTimeout(() => playSnd(659.25, 'triangle', 0.15, 0.08), 80);
+                    setTimeout(() => playSnd(783.99, 'triangle', 0.15, 0.08), 160);
+                    setTimeout(() => playSnd(1046.50, 'sine', 0.4, 0.1), 240);
                 } else {
-                    // Обычный звук, если ни один скин не окупил стоимость кейса в 2 раза
                     playSnd(440, 'triangle', 0.4, 0.1);
                 }
 
                 document.getElementById('win-total').innerText = containsMedals ? "ВЫПАЛА МЕДАЛЬ!" : `СУММА: ${t.toFixed(2)}$`;
                 updateUI(); if(curCase === 'daily') checkDailyTimer();
-            }, fast ? 200 : 5200);
-         }
+            }, fast ? 200 : dur + 200);
+        }
 
 
         function sellLast() {
@@ -2339,6 +2411,39 @@ function processPromoLogic(p) {
             }
         }
 
+
+                function sellOne(i) {
+            if (!inv[i] || inv[i].isMedal) return;
+            const item = inv[i];
+            const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
+            
+            if (rareList.includes(item.n)) {
+                showDialog({
+                    title: "⚠️ РЕДКИЙ ПРЕДМЕТ",
+                    text: `Вы точно хотите продать ${item.n} за ${item.p}$?`,
+                    type: "warn",
+                    confirmText: "ПРОДАТЬ",
+                    cancelText: "ОТМЕНА",
+                    onConfirm: () => {
+                        const realIdx = inv.indexOf(item);
+                        if (realIdx > -1) {
+                            bal += item.p;
+                            inv.splice(realIdx, 1);
+                            renderInv();
+                            updateUI();
+                            showToast(`💰 Продано: ${item.n} (+${item.p}$)`, "win");
+                        }
+                    }
+                });
+                return;
+            }
+            
+            bal += item.p;
+            inv.splice(i, 1);
+            renderInv();
+            updateUI();
+            showToast(`💰 +${item.p}$`, "win");
+        }
 
         function sellAll() {
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
