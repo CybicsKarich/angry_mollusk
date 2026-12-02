@@ -743,6 +743,271 @@
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.7) !important;
         }
 
+               /* ЭКРАН ЗАВОДА (PASS) */
+        #pass-modal {
+            background: radial-gradient(circle at 50% 25%, #262c34 0%, #121519 60%, #07080a 100%) !important;
+            overflow: hidden !important;
+            padding: 0 !important;
+        }
+        /* Индустриальная сетка и световые блики цеха на фоне */
+        #pass-modal::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+        .factory-scene {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        /* Верхняя балка цеха с лампами */
+        .factory-roof {
+            width: 100%;
+            height: 22px;
+            background: repeating-linear-gradient(-45deg, #1a1a1a, #1a1a1a 14px, #d4a017 14px, #d4a017 28px);
+            border-bottom: 3px solid #000;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+            z-index: 20;
+        }
+        /* Верхняя панель управления в цеху */
+        .factory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            z-index: 30;
+        }
+        .factory-tasks-btn {
+            background: linear-gradient(180deg, #3a424d 0%, #1f242b 100%);
+            color: #f1c40f;
+            border: 2px solid #5c6775;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.7);
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .factory-back-btn {
+            background: linear-gradient(180deg, #5a221c 0%, #33110e 100%);
+            color: #ffdad6;
+            border: 2px solid #8c3b32;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 4px 10px rgba(0,0,0,0.8);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 900;
+            font-size: 13px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .factory-back-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* РАБОЧАЯ ЗОНА КОНВЕЙЕРА И СТОЛБОВ */
+        .conveyor-stage {
+            position: relative;
+            width: 100%;
+            height: 230px;
+            display: flex;
+            align-items: flex-end;
+            margin-bottom: 25px;
+        }
+        /* ЛЕВЫЙ И ПРАВЫЙ ЖЕЛЕЗНЫЕ СТОЛБЫ (ШЛЮЗЫ 1 И 30 УРОВНЯ) */
+        .steel-pillar {
+            position: absolute;
+            bottom: 0;
+            width: 68px;
+            height: 250px;
+            background: linear-gradient(90deg, #23272d 0%, #4e5661 35%, #373d45 70%, #191c21 100%);
+            border: 3px solid #0d0f12;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.85), 0 0 25px rgba(0,0,0,0.9);
+            z-index: 25;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            box-sizing: border-box;
+        }
+        .steel-pillar.left { left: 0; border-left: none; border-radius: 0 8px 0 0; }
+        .steel-pillar.right { right: 0; border-right: none; border-radius: 8px 0 0 0; }
+        /* Заклёпки и индикаторы на столбах */
+        .pillar-badge {
+            background: #111;
+            color: #9aa5b4;
+            border: 1px solid #5c6775;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.5px;
+        }
+        .pillar-gate {
+            width: 100%;
+            height: 115px;
+            background: #08090b;
+            border-top: 4px solid #d4a017;
+            border-bottom: 4px solid #d4a017;
+            box-shadow: inset 0 0 20px #000;
+            margin-bottom: 34px;
+        }
+
+        /* ГОРИЗОНТАЛЬНАЯ ЛЕНТА С ПРОКРУТКОЙ МЕЖДУ СТОЛБАМИ */
+        .conveyor-viewport {
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 0 76px 46px 76px; /* Отступы под левый и правый столбы */
+            box-sizing: border-box;
+            position: relative;
+            z-index: 15;
+            scrollbar-width: none;
+        }
+        .conveyor-viewport::-webkit-scrollbar { display: none; }
+
+        .conveyor-items-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 22px;
+            padding: 0 10px;
+        }
+
+        /* ЖЕЛЕЗНАЯ КОНВЕЙЕРНАЯ ЛЕНТА СНИЗУ */
+        .conveyor-belt-base {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 46px;
+            background: linear-gradient(180deg, #4b525c 0%, #2a2f36 45%, #16191d 100%);
+            border-top: 3px solid #7c8796;
+            border-bottom: 4px solid #090a0c;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        .conveyor-rollers {
+            width: 200%;
+            height: 22px;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #1c2026 0px,
+                #1c2026 18px,
+                #5c6673 18px,
+                #5c6673 24px
+            );
+            animation: beltMove 3s linear infinite;
+            opacity: 0.85;
+        }
+        @keyframes beltMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-48px); }
+        }
+
+        /* КОРИЧНЕВО-БЕЖЕВАЯ КОРОБКА УРОВНЯ */
+        .pass-box-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .pass-lvl-num {
+            font-size: 12px;
+            font-weight: 900;
+            color: #c5cedb;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid #49525e;
+            padding: 2px 9px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        .pass-box {
+            position: relative;
+            width: 84px;
+            height: 78px;
+            background: linear-gradient(145deg, #c9a679 0%, #a88254 55%, #87633a 100%);
+            border: 2px solid #4d361c;
+            border-radius: 5px;
+            box-shadow: inset 0 3px 0 rgba(255, 240, 215, 0.35), 0 6px 12px rgba(0, 0, 0, 0.85);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        /* Крышка и текстура картонной коробки */
+        .pass-box::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(61, 41, 18, 0.65);
+        }
+        /* Иконка посылки на коробке */
+        .pass-box-stamp {
+            width: 28px;
+            height: 22px;
+            border: 1.5px solid rgba(77, 54, 28, 0.55);
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: rgba(61, 41, 18, 0.75);
+            font-weight: 900;
+            margin-top: 12px;
+        }
+
+        /* ЖЁЛТЫЙ СИГНАЛЬНЫЙ СКОТЧ ДЛЯ 5, 10, 15, 20, 25, 30 УРОВНЕЙ */
+        .pass-box.tape-special::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 18px;
+            transform: translateX(-50%);
+            background: repeating-linear-gradient(
+                -45deg,
+                #f1c40f 0px,
+                #f1c40f 6px,
+                #1a1a1a 6px,
+                #1a1a1a 12px
+            );
+            border-left: 1px solid #000;
+            border-right: 1px solid #000;
+            opacity: 0.92;
+            z-index: 2;
+        }
+        .pass-box.tape-special .pass-box-stamp {
+            z-index: 3;
+            background: #f1c40f;
+            color: #000;
+            border: 1.5px solid #000;
+            width: 24px;
+            height: 20px;
+            font-size: 12px;
+        }
+
  </style>
 </head>
 <body>
@@ -765,6 +1030,7 @@
             <button class="btn" onclick="toggleModal('games-modal')">🎮 ИГРЫ</button>
             <button class="btn" onclick="toggleModal('inventory-modal')">🎒 ИНВЕНТАРЬ</button>
             <button class="btn" style="background:#8847ff" onclick="toggleModal('contract-modal')">📜 КРАФТ</button>
+            <button class="btn" style="background:#d4a017; color:#000; font-weight:900;" onclick="toggleModal('pass-modal')">🎫 PASS</button>
             <button class="btn" style="background:#00b894" onclick="toggleModal('custom-modal')">🎨 КАСТОМИЗАЦИЯ</button>
         </div>
     </div>
@@ -1137,6 +1403,43 @@
             <div style="display: flex; justify-content: center; gap: 12px;">
                 <button class="btn" style="background: #ff8c00; color: #fff; padding: 10px 22px;" onclick="submitCustomPromo()">АКТИВИРОВАТЬ</button>
                 <button class="btn" style="background: #444; padding: 10px 22px;" onclick="closeCustomPromo()">ОТМЕНА</button>
+            </div>
+        </div>
+    </div>
+
+        <!-- ЭКРАН ЗАВОДСКОГО PASS -->
+    <div id="pass-modal" class="modal">
+        <div class="factory-scene">
+            <div>
+                <div class="factory-roof"></div>
+                <div class="factory-header">
+                    <button class="factory-tasks-btn" onclick="return false;">📋 ЗАДАНИЯ</button>
+                    <button class="factory-back-btn" onclick="toggleModal('pass-modal')">⬅ ВЫХОД ИЗ ЦЕХА</button>
+                </div>
+            </div>
+
+            <div class="conveyor-stage">
+                <!-- Левый железный столб (Уровень 1) -->
+                <div class="steel-pillar left">
+                    <div class="pillar-badge">LVL 1</div>
+                    <div class="pillar-gate"></div>
+                </div>
+
+                <!-- Прокручиваемая лента с 30 коробками -->
+                <div class="conveyor-viewport" id="pass-viewport">
+                    <div class="conveyor-items-row" id="pass-boxes-row"></div>
+                </div>
+
+                <!-- Правый железный столб (Уровень 30) -->
+                <div class="steel-pillar right">
+                    <div class="pillar-badge">LVL 30</div>
+                    <div class="pillar-gate"></div>
+                </div>
+
+                <!-- Железная конвейерная лента -->
+                <div class="conveyor-belt-base">
+                    <div class="conveyor-rollers"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -2273,6 +2576,25 @@ function onDailyCaseResult(success, remainingSeconds) {
 
         function resetCrashUI() { clearInterval(crashInterval); document.getElementById('crash-start-btn').style.display = 'block'; document.getElementById('crash-take-btn').style.display = 'none'; document.getElementById('crash-mult-display').style.color = 'white'; updateUI(); }
 
+        function renderPassConveyor() {
+            const row = document.getElementById('pass-boxes-row');
+            if (!row) return;
+            const specialLevels =;
+            let html = '';
+            for (let lvl = 1; lvl <= 30; lvl++) {
+                const isSpecial = specialLevels.includes(lvl);
+                html += `
+                    <div class="pass-box-wrap">
+                        <div class="pass-lvl-num">${lvl}</div>
+                        <div class="pass-box ${isSpecial ? 'tape-special' : ''}">
+                            <div class="pass-box-stamp">${isSpecial ? '⚠️' : '📦'}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            row.innerHTML = html;
+        }
+
         function showPromoInput() {
             const overlay = document.getElementById('promo-input-overlay');
             const input = document.getElementById('promo-code-field');
@@ -2359,6 +2681,7 @@ function processPromoLogic(p) {
             document.body.style.overflow = isOpening ? 'hidden' : '';
 
             if(id === 'inventory-modal') renderInv(); 
+            if(id === 'pass-modal') renderPassConveyor();
             if(id === 'profile-modal') { m.scrollTop = 0; renderCollection(); }
             if(id === 'contract-modal') { sel = []; renderCraft(); }
             if(id === 'custom-modal') renderCustomization();
