@@ -2576,10 +2576,10 @@ function onDailyCaseResult(success, remainingSeconds) {
 
         function resetCrashUI() { clearInterval(crashInterval); document.getElementById('crash-start-btn').style.display = 'block'; document.getElementById('crash-take-btn').style.display = 'none'; document.getElementById('crash-mult-display').style.color = 'white'; updateUI(); }
 
-        function renderPassConveyor() {
+       function renderPassConveyor() {
             const row = document.getElementById('pass-boxes-row');
             if (!row) return;
-            const specialLevels =;
+            const specialLevels = new Array(5, 10, 15, 20, 25, 30);
             let html = '';
             for (let lvl = 1; lvl <= 30; lvl++) {
                 const isSpecial = specialLevels.includes(lvl);
@@ -2594,6 +2594,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
             row.innerHTML = html;
         }
+
 
 
         function showPromoInput() {
