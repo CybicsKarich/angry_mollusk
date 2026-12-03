@@ -1729,6 +1729,7 @@
 
             box.className = `dialog-${type}`;
             titleEl.style.color = type === 'gold' ? '#f1c40f' : '#ff8c00';
+            titleEl.innerText = title;
             if (html) textEl.innerHTML = html;
             else textEl.innerText = text;
             btnsEl.innerHTML = '';
@@ -2474,7 +2475,8 @@ function onDailyCaseResult(success, remainingSeconds) {
             area.innerHTML = "";
             document.getElementById('result-summary').style.display = 'none';
             document.getElementById('action-btns').style.display = 'block';
-                        if (curCase === 'daily') {
+            let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
+            if (curCase === 'daily') {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО";
             } else if (curCase === 'hacker' && freeHackerOpens >= qty) {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (ПРОМОКОД)";
