@@ -1008,6 +1008,123 @@
             font-size: 12px;
         }
 
+                /* СЕРЫЙ ШРИФТ БАЛАНСА (НАГРАДА 2 УРОВНЯ PASS) */
+        .color-bal-gray {
+            color: #95a5a6 !important;
+            text-shadow: 0 0 8px rgba(149, 165, 166, 0.55) !important;
+        }
+
+        /* ИНДИКАТОР XP СПРАВА ОТ КНОПОК КОЛИЧЕСТВА КЕЙСОВ */
+        #case-xp-display {
+            background: rgba(212, 160, 23, 0.2);
+            border: 1px solid #d4a017;
+            color: #f1c40f;
+            font-weight: 900;
+            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+
+        /* ВЕРХНИЙ HUD ПРОГРЕССА В ЦЕХУ PASS */
+        #pass-status-hud {
+            position: absolute;
+            top: 56px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12, 14, 18, 0.9);
+            border: 2px solid #49525e;
+            border-radius: 10px;
+            padding: 8px 22px;
+            text-align: center;
+            z-index: 30;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
+            min-width: 260px;
+        }
+        #pass-status-hud .hud-lvl {
+            font-size: 16px;
+            font-weight: 900;
+            color: #f1c40f;
+            margin-bottom: 4px;
+            letter-spacing: 0.5px;
+        }
+        #pass-status-hud .hud-xp {
+            font-size: 12px;
+            color: #cbd5e1;
+            font-weight: bold;
+        }
+
+        /* СОСТОЯНИЯ КОРОБОК НА КОНВЕЙЕРЕ */
+        .pass-box.locked {
+            filter: grayscale(1) brightness(0.48);
+            cursor: not-allowed;
+        }
+        .pass-box.ready {
+            border: 2.5px solid #ffffff !important;
+            box-shadow: 0 0 22px #ffffff, inset 0 0 14px rgba(255, 255, 255, 0.65) !important;
+            cursor: pointer;
+            animation: passReadyPulse 1.4s infinite ease-in-out;
+        }
+        @keyframes passReadyPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .pass-box.opened {
+            border-color: #2ecc71;
+            opacity: 0.82;
+            cursor: default;
+        }
+
+        /* АНИМАЦИЯ ВЫЛЕТА НАГРАДЫ ИЗ КОРОБКИ PASS */
+        #pass-burst-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            z-index: 24000;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+        .pass-burst-orb {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            text-align: center;
+            animation: passBurstPop 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes passBurstPop {
+            0% { transform: scale(0.15) translateY(60px); opacity: 0; }
+            65% { transform: scale(1.12) translateY(-10px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .burst-green {
+            background: radial-gradient(circle, rgba(46,204,113,0.95) 0%, rgba(39,174,96,0.3) 70%, transparent 100%);
+            box-shadow: 0 0 45px #2ecc71;
+            color: #fff;
+        }
+        .burst-gray {
+            background: radial-gradient(circle, rgba(149,165,166,0.95) 0%, rgba(127,140,141,0.3) 70%, transparent 100%);
+            box-shadow: 0 0 45px #95a5a6;
+            color: #fff;
+        }
+        .burst-purple {
+            background: radial-gradient(circle, rgba(155,89,182,0.95) 0%, rgba(91,44,111,0.35) 70%, transparent 100%);
+            box-shadow: 0 0 45px #9b59b6;
+            color: #fff;
+        }
+        .burst-gold {
+            background: radial-gradient(circle, rgba(241,196,15,0.95) 0%, rgba(212,160,23,0.35) 70%, transparent 100%);
+            box-shadow: 0 0 50px #f1c40f;
+            color: #000;
+        }
+
  </style>
 </head>
 <body>
@@ -1093,12 +1210,15 @@
 
         <div id="case-screen" style="display:none; text-align:center; width:100%; position: relative; min-height: 80vh;">
         <h2 id="case-title">Кейс</h2>
-        <div id="qty-selector" style="margin-bottom:10px;">
-            <button class="btn-select active" onclick="setQty(1, this)">1</button>
-            <button class="btn-select" onclick="setQty(2, this)">2</button>
-            <button class="btn-select" onclick="setQty(3, this)">3</button>
-            <button class="btn-select" onclick="setQty(4, this)">4</button>
-            <button class="btn-select" onclick="setQty(5, this)">5</button>
+       <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
+      <div id="qty-selector" style="margin-bottom:0;">
+                <button class="btn-select active" onclick="setQty(1, this)">1</button>
+                <button class="btn-select" onclick="setQty(2, this)">2</button>
+                <button class="btn-select" onclick="setQty(3, this)">3</button>
+                <button class="btn-select" onclick="setQty(4, this)">4</button>
+                <button class="btn-select" onclick="setQty(5, this)">5</button>
+            </div>
+            <div id="case-xp-display">+0 XP</div>
         </div>
         <p id="open-cost-display" style="font-weight:bold; color:var(--gold); font-size:18px;">СТОИМОСТЬ: 0$</p>
         <div id="daily-timer-ui" style="font-weight: bold; color: #e74c3c; margin: 10px 0; display: none;">СЛЕДУЮЩИЙ ЧЕРЕЗ: 00:00:00</div>
@@ -1418,6 +1538,11 @@
                 </div>
             </div>
 
+            <div id="pass-status-hud">
+                <div class="hud-lvl" id="pass-hud-next">Следующий уровень: 1</div>
+                <div class="hud-xp" id="pass-hud-xp">Нужно xp: 1000 &nbsp;|&nbsp; Осталось xp: 1000</div>
+            </div>
+
             <div class="conveyor-stage">
                 <!-- Левый железный столб (Уровень 1) -->
                 <div class="steel-pillar left">
@@ -1443,7 +1568,8 @@
             </div>
         </div>
     </div>
-
+       <div id="pass-burst-overlay"></div>
+    
     <script>
         let sdk = null;
         let bal = 10.00, inv = [], totalC = 0, bestDrop = {n: "Нет", p: 0}, curCase = 'noob', qty = 1, wins = [], sel = [];
@@ -1594,7 +1720,7 @@
             toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
         }
 
-               function showDialog({ title, text, type = 'gold', confirmText = 'ОТЛИЧНО', cancelText = null, onConfirm = null, onCancel = null }) {
+                    function showDialog({ title, text = '', html = null, type = 'gold', confirmText = 'ОТЛИЧНО', cancelText = null, onConfirm = null, onCancel = null }) {
             const overlay = document.getElementById('custom-dialog-overlay');
             const box = document.getElementById('custom-dialog-box');
             const titleEl = document.getElementById('custom-dialog-title');
@@ -1603,8 +1729,8 @@
 
             box.className = `dialog-${type}`;
             titleEl.style.color = type === 'gold' ? '#f1c40f' : '#ff8c00';
-            titleEl.innerText = title;
-            textEl.innerText = text;
+            if (html) textEl.innerHTML = html;
+            else textEl.innerText = text;
             btnsEl.innerHTML = '';
 
             overlay.onclick = cancelText ? null : () => { overlay.style.display = 'none'; if (onConfirm) onConfirm(); };
@@ -1637,6 +1763,144 @@
         function getSkinImgHTML(img) { return img ? `<img src="${img}" class="skin-thumb" onerror="this.style.display='none'">` : ""; }
 
         
+         let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false;
+        const passLevelsConfig = {
+            1: { xp: 1000, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            2: { xp: 2000, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
+            3: { xp: 3200, type: 'skin', skin: { n: "UMP45 Industrial ST", p: 44, c: "epic", img: "skins/UMP45Industrial.png" }, burstClass: 'burst-purple', burstHTML: '<img src="skins/UMP45Industrial.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            4: { xp: 4300, type: 'money', amount: 65, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            5: { xp: 6000, type: 'pass_case_5', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #7f8c8d; background:#1a1a1a; color:#fff; border-radius:6px;">Pass Case</div>' }
+        };
+
+                function addPassXP(amount) {
+            if (!amount || amount <= 0) return;
+            passXP = Number((passXP + amount).toFixed(1));
+            while (passLevelsConfig[passLevel + 1] && passXP >= passLevelsConfig[passLevel + 1].xp) {
+                passXP = Number((passXP - passLevelsConfig[passLevel + 1].xp).toFixed(1));
+                passLevel++;
+            }
+            if (document.getElementById('pass-modal').style.display === 'flex') {
+                renderPassConveyor();
+            }
+        }
+
+        function renderPassConveyor() {
+            const row = document.getElementById('pass-boxes-row');
+            const hudNext = document.getElementById('pass-hud-next');
+            const hudXp = document.getElementById('pass-hud-xp');
+            if (!row) return;
+
+            const nextLvl = passLevel + 1;
+            const nextCfg = passLevelsConfig[nextLvl];
+            if (hudNext && hudXp) {
+                if (nextCfg) {
+                    const rem = Math.max(0, Number((nextCfg.xp - passXP).toFixed(1)));
+                    hudNext.innerText = `Следующий уровень: ${nextLvl}`;
+                    hudXp.innerText = `Нужно xp: ${nextCfg.xp}   |   Осталось xp: ${rem}`;
+                } else {
+                    hudNext.innerText = `Достигнут максимальный доступный уровень: ${passLevel}`;
+                    hudXp.innerText = `Накоплено сверх лимита: ${passXP} xp`;
+                }
+            }
+
+            const specialLevels = new Array(5, 10, 15, 20, 25, 30);
+            let html = '';
+            for (let lvl = 1; lvl <= 30; lvl++) {
+                const isSpecial = specialLevels.includes(lvl);
+                const isOpened = passOpened.includes(lvl);
+                const isReady = (lvl <= passLevel) && !isOpened && !!passLevelsConfig[lvl];
+                const stateClass = isOpened ? 'opened' : (isReady ? 'ready' : 'locked');
+                const clickAttr = isReady ? `onclick="openPassBox(${lvl})"` : '';
+
+                html += `
+                    <div class="pass-box-wrap">
+                        <div class="pass-lvl-num">${lvl}</div>
+                        <div class="pass-box ${isSpecial ? 'tape-special' : ''} ${stateClass}" ${clickAttr}>
+                            <div class="pass-box-stamp">${isOpened ? '✔' : (isSpecial ? '⚠️' : '📦')}</div>
+                        </div>
+                    </div>
+                `;
+            }
+            row.innerHTML = html;
+        }
+
+        function openPassBox(lvl) {
+            const cfg = passLevelsConfig[lvl];
+            if (!cfg || lvl > passLevel || passOpened.includes(lvl)) return;
+
+            passOpened.push(lvl);
+            renderPassConveyor();
+            playSnd(660, 'sine', 0.25, 0.12);
+
+            const burst = document.getElementById('pass-burst-overlay');
+            burst.innerHTML = `<div class="pass-burst-orb ${cfg.burstClass}">${cfg.burstHTML}</div>`;
+            burst.style.display = 'flex';
+
+            setTimeout(() => {
+                burst.style.display = 'none';
+                playSnd(880, 'triangle', 0.4, 0.12);
+
+                if (cfg.type === 'money') {
+                    bal = Number((bal + cfg.amount).toFixed(2));
+                    updateUI();
+                    showDialog({
+                        title: `📦 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Получено ${cfg.amount}$!`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'bal_gray') {
+                    if (!ownedBalColors.includes('gray')) ownedBalColors.push('gray');
+                    updateUI();
+                    showDialog({
+                        title: `🎨 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили эксклюзивный серый шрифт баланса! Он добавлен в раздел «Кастомизация».`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'skin') {
+                    const sk = { ...cfg.skin, scp: 0 };
+                    inv.push(sk);
+                    addToHistory(sk.n);
+                    if (sk.p > bestDrop.p) bestDrop = { n: sk.n, p: sk.p };
+                    updateUI();
+                    const cardHTML = `
+                        <div style="display:flex; justify-content:center; margin-top:8px;">
+                            <div class="win-card rarity-${sk.c}" style="width:140px; padding:12px 8px; box-shadow: 0 0 20px #9b59b6;">
+                                ${getSkinImgHTML(sk.img)}
+                                <div>${sk.n}</div>
+                                ${getSTBadge(sk.n)}
+                                <br><b>${sk.p}$</b>
+                            </div>
+                        </div>
+                    `;
+                    showDialog({
+                        title: `🎁 НАГРАДА УРОВНЯ ${lvl}`,
+                        html: cardHTML,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'pass_case_5') {
+                    passCase5Unlocked = true;
+                    updateUI();
+                    const caseHTML = `
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+                            <div style="background:#1a1a1a; padding:14px 20px; border:3px solid #95a5a6; border-radius:12px; color:#fff; font-weight:900; box-shadow:0 0 18px rgba(149,165,166,0.5);">
+                                Pass Case Level 5
+                            </div>
+                            <div style="font-size:12px; color:#aaa;">Кейс разблокирован в вашей учётной записи (будет доступен в следующих обновлениях).</div>
+                        </div>
+                    `;
+                    showDialog({
+                        title: `👑 НАГРАДА УРОВНЯ ${lvl}`,
+                        html: caseHTML,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                }
+            }, 1050);
+        }
+
         function getGlowClass(name, price, sourceCasePrice) {
             if(sourceCasePrice && price < (sourceCasePrice * 2)) return "";
             if(name === "BOSS OF IVANDROP") return "glow-blood";
@@ -1750,6 +2014,10 @@ function saveGame() {
         currentBalColor: currentBalColor,
         ownedBackgrounds: ownedBackgrounds,
         currentBackground: currentBackground,
+        passXP: passXP,
+        passLevel: passLevel,
+        passOpened: passOpened,
+        passCase5Unlocked: passCase5Unlocked,
         freeHackerOpens: freeHackerOpens,
         ownedBorders: ownedBorders,
         currentBorder: currentBorder,
@@ -1804,6 +2072,10 @@ function loadGame() {
         if(s.currentSoundPack !== undefined) currentSoundPack = s.currentSoundPack;
         if(s.ownedBalColors !== undefined) ownedBalColors = s.ownedBalColors;
         if(s.currentBalColor !== undefined) currentBalColor = s.currentBalColor;
+        if(s.passXP !== undefined) passXP = s.passXP;
+        if(s.passLevel !== undefined) passLevel = s.passLevel;
+        if(s.passOpened !== undefined) passOpened = s.passOpened;
+        if(s.passCase5Unlocked !== undefined) passCase5Unlocked = s.passCase5Unlocked;
         if(s.ownedBorders !== undefined) ownedBorders = s.ownedBorders;
         if(s.currentBorder !== undefined) currentBorder = s.currentBorder;
         if(s.historyObtained !== undefined) historyObtained = s.historyObtained;
@@ -1995,6 +2267,9 @@ function loadGame() {
             const totalCost = c.price * battleRounds;
             if(bal < totalCost) return showToast("Мало денег!", "warn");
             bal -= totalCost;
+            const battleXP = Number((totalCost * 0.1).toFixed(1));
+            addPassXP(battleXP);
+            showToast(`⚡ +${battleXP} XP в PASS!`, "win");
             updateUI();
             document.getElementById('battle-menu').style.display = 'none';
             document.getElementById('games-modal').style.display = 'none';
@@ -2206,6 +2481,15 @@ function onDailyCaseResult(success, remainingSeconds) {
             } else {
                 document.getElementById('open-cost-display').innerText = `СТОИМОСТЬ: ${(config[curCase].price * qty).toFixed(2)}$`;
             }
+            const xpEl = document.getElementById('case-xp-display');
+            if (xpEl) {
+                if (curCase === 'daily' || isFreeHacker || config[curCase].price === 0) {
+                    xpEl.innerText = "+0 XP";
+                } else {
+                    const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
+                    xpEl.innerText = `+${xpGain} XP`;
+                }
+            }
             for(let i=0; i<qty; i++) {
                 area.innerHTML += `<div class="roulette-container"><div class="line"></div><div class="tape" id="t-${i}"></div></div>`;
                 const tape = document.getElementById(`t-${i}`);
@@ -2290,6 +2574,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                     freeHackerOpens -= qty;
                 } else {
                     bal -= c.price * qty;
+                  addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
                 }
             }
             if (curCase === 'medal') medalCaseOpened = true;
@@ -2575,25 +2860,6 @@ function onDailyCaseResult(success, remainingSeconds) {
         }
 
         function resetCrashUI() { clearInterval(crashInterval); document.getElementById('crash-start-btn').style.display = 'block'; document.getElementById('crash-take-btn').style.display = 'none'; document.getElementById('crash-mult-display').style.color = 'white'; updateUI(); }
-
-       function renderPassConveyor() {
-            const row = document.getElementById('pass-boxes-row');
-            if (!row) return;
-            const specialLevels = new Array(5, 10, 15, 20, 25, 30);
-            let html = '';
-            for (let lvl = 1; lvl <= 30; lvl++) {
-                const isSpecial = specialLevels.includes(lvl);
-                html += `
-                    <div class="pass-box-wrap">
-                        <div class="pass-lvl-num">${lvl}</div>
-                        <div class="pass-box ${isSpecial ? 'tape-special' : ''}">
-                            <div class="pass-box-stamp">${isSpecial ? '⚠️' : '📦'}</div>
-                        </div>
-                    </div>
-                `;
-            }
-            row.innerHTML = html;
-        }
 
 
 
@@ -3146,8 +3412,9 @@ function processPromoLogic(p) {
             { id: 'gold', name: 'Золотая рамка', price: 100000, cssClass: 'border-gold' }
         ];
           
-               const balColorStore = [
+                const balColorStore = [
             { id: 'default', name: 'Стандартный (Зеленый)', price: 0, cssClass: 'color-bal-default' },
+            { id: 'gray', name: 'Серый шрифт (PASS)', price: 0, cssClass: 'color-bal-gray', passOnly: true },
             { id: 'blue', name: 'Синий шрифт', price: 5000, cssClass: 'color-bal-blue' },
             { id: 'white', name: 'Белый шрифт', price: 15000, cssClass: 'color-bal-white' },
             { id: 'pink', name: 'Розовый шрифт', price: 30000, cssClass: 'color-bal-pink' },
@@ -3246,8 +3513,7 @@ function processPromoLogic(p) {
                 });
             }
                    
-            // 5. Рендерим Цвета баланса
-            const balColorGrid = document.getElementById('custom-bal-colors-grid');
+                        const balColorGrid = document.getElementById('custom-bal-colors-grid');
             if(balColorGrid) {
                 balColorGrid.innerHTML = "";
                 balColorStore.forEach(bc => {
@@ -3258,11 +3524,14 @@ function processPromoLogic(p) {
                     card.style.background = '#222';
                     card.style.border = isActive ? '2px solid #3498db' : '1px solid #444';
                     card.style.padding = '15px 10px';
-                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : `КУПИТЬ ${bc.price}$`);
-                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : "background:var(--green);");
+
+                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : (bc.passOnly ? "ТОЛЬКО В PASS" : `КУПИТЬ ${bc.price}$`));
+                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : (bc.passOnly ? "background:#222; color:#666; cursor:not-allowed;" : "background:var(--green);"));
+                    let clickAttr = (!isOwned && bc.passOnly) ? "" : `onclick="handleBalColorAction('${bc.id}', ${bc.price})"`;
+
                     card.innerHTML = `
                         <b style="font-size:11px; display:block; margin-bottom:10px;">${bc.name}</b>
-                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" onclick="handleBalColorAction('${bc.id}', ${bc.price})">${actionBtnText}</button>
+                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" ${clickAttr}>${actionBtnText}</button>
                     `;
                     balColorGrid.appendChild(card);
                 });
