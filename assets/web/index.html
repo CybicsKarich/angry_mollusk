@@ -779,13 +779,13 @@
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
             z-index: 20;
         }
-        /* Верхняя панель управления в цеху */
+       /* Верхняя панель управления в цеху */
         .factory-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
-            z-index: 30;
+            padding: 5px 18px;
+            z-index: 35;
         }
         .factory-tasks-btn {
             background: linear-gradient(180deg, #3a424d 0%, #1f242b 100%);
@@ -1029,7 +1029,6 @@
             <button class="btn" onclick="toggleModal('profile-modal')">👤 ПРОФИЛЬ</button>
             <button class="btn" onclick="toggleModal('games-modal')">🎮 ИГРЫ</button>
             <button class="btn" onclick="toggleModal('inventory-modal')">🎒 ИНВЕНТАРЬ</button>
-            <button class="btn" style="background:#8847ff" onclick="toggleModal('contract-modal')">📜 КРАФТ</button>
             <button class="btn" style="background:#d4a017; color:#000; font-weight:900;" onclick="toggleModal('pass-modal')">🎫 PASS</button>
             <button class="btn" style="background:#00b894" onclick="toggleModal('custom-modal')">🎨 КАСТОМИЗАЦИЯ</button>
         </div>
@@ -1129,6 +1128,7 @@
                 <button class="btn" style="width:250px; padding:20px; background:#e74c3c;" onclick="switchGame('mines')">💣 САПЕР</button>
                 <button class="btn" style="width:250px; padding:20px; background:#3498db;" onclick="switchGame('crash')">📈 КРАШ</button><br>
                 <button class="btn" style="width:250px; padding:20px; background:#f39c12;" onclick="switchGame('upgrade')">⚡ АПГРЕЙД</button><br>
+                <button class="btn" style="width:250px; padding:20px; background:#8847ff;" onclick="toggleModal('games-modal'); toggleModal('contract-modal');">📜 КРАФТ</button><br>
                 <button class="btn" style="width:250px; padding:20px; background:#9b59b6;" onclick="switchGame('tower')">🏰 БАШНЯ УДАЧИ</button><br>
               <button class="btn" style="background:#444; margin-top:20px;" onclick="toggleModal('games-modal')">ЗАКРЫТЬ</button>
             </div>
@@ -1345,7 +1345,7 @@
                     <button id="contract-btn" class="btn" disabled onclick="startCraftAnimation()" style="width: 85%; padding: 10px; font-size: 14px; margin-top: 15px;">ВЫБЕРИТЕ 10 ПРЕДМЕТОВ</button>
                 </div>
             </div>
-            <button class="btn fixed-back-btn" onclick="toggleModal('contract-modal')">ЗАКРЫТЬ</button>
+            <button class="btn fixed-back-btn" onclick="toggleModal('contract-modal'); toggleModal('games-modal');">ЗАКРЫТЬ</button>
         </div>
     </div>
 
