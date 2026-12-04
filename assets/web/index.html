@@ -2259,9 +2259,9 @@ function loadGame() {
             else { btn.classList.add('btn-disabled'); btn.disabled = true; if(alreadyHas) btn.innerText = "ПОЛУЧЕНО"; }
         }
 
-        function checkCollectorQuest() {
+                function checkCollectorQuest() {
             let allSkinsNames = [];
-            Object.keys(config).forEach(k => { if(k !== 'daily' && k !== 'medal') config[k].skins.forEach(s => allSkinsNames.push(s.n)); });
+            Object.keys(config).forEach(k => { if(k !== 'daily' && k !== 'medal' && k !== 'pass5') config[k].skins.forEach(s => allSkinsNames.push(s.n)); });
             const hasAll = allSkinsNames.every(name => historyObtained.includes(name));
             const btn = document.getElementById('q-collector-btn');
             const alreadyHas = inv.some(item => item.n === "COLLECTOR MEDAL");
@@ -2597,7 +2597,8 @@ function onDailyCaseResult(success, remainingSeconds) {
                 else btn.classList.remove('active');
             });
 
-           if (k === 'medal') {
+           const titleEl = document.getElementById('case-title');
+            if (k === 'medal') {
                 titleEl.innerText = "MEDALS";
             } else if (k === 'daily') {
                 titleEl.innerHTML = `DAILY CASE <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 10 часов)</span>`;
@@ -2606,6 +2607,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             } else {
                 titleEl.innerText = k.toUpperCase() + " CASE";
             }
+
 
             const ch = config[k].skins.map(s => `<span style="color:var(--${s.c})">${s.n} (${s.w}%)</span>`).join(' | ');
             document.getElementById('chance-info').innerHTML = "<b>ШАНСЫ:</b><br>" + ch;
