@@ -119,7 +119,29 @@ class MainMenuScreen extends StatefulWidget {
     await prefs.setString('ivandrop_last_daily_case_time', DateTime.now().toIso8601String());
   }
 
-   // =========================================================================
+     static const Duration pass5CaseCooldown = Duration(hours: 24);
+
+  static Future<Duration> getRemainingPass5CaseTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastTimeStr = prefs.getString('ivandrop_last_pass5_case_time');
+    if (lastTimeStr == null) return Duration.zero;
+    
+    final lastTime = DateTime.parse(lastTimeStr);
+    final now = DateTime.now();
+
+    if (now.isBefore(lastTime)) return pass5CaseCooldown; 
+
+    final timePassed = now.difference(lastTime);
+    final remaining = pass5CaseCooldown - timePassed;
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
+
+  static Future<void> savePass5CaseOpenTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('ivandrop_last_pass5_case_time', DateTime.now().toIso8601String());
+  }
+
+  // =========================================================================
   // 🔥 ЭТАЛОННЫЙ ЧЕСТНЫЙ ВАЛИДАТОР ИДЕАЛЬНОЙ КОНЦОВКИ ДЛЯ РЕЛИЗА
   // =========================================================================
   static Future<bool> checkTrueEndingConditions() async {
@@ -1030,6 +1052,18 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           // Ловим сигнал о том, что рулетка реально закрутилась, и пишем время на диск
           if (message.message == 'save_daily_click') {
             await MainMenuScreen.saveDailyCaseOpenTime();
+          }
+                   if (message.message == 'try_open_pass5') {
+            final remaining = await MainMenuScreen.getRemainingPass5CaseTime();
+            if (remaining.inSeconds == 0) {
+              _controller.runJavaScript('onPass5CaseResult(true, 0);');
+            } else {
+              _controller.runJavaScript('onPass5CaseResult(false, ${remaining.inSeconds});');
+            }
+          }
+
+          if (message.message == 'save_pass5_click') {
+            await MainMenuScreen.savePass5CaseOpenTime();
           }
         },
       )
