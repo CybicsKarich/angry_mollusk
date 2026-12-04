@@ -1259,11 +1259,12 @@
 
 
 
-            <!-- 5. КОЛЛЕКЦИЯ: ДРУГИЕ КЕЙСЫ -->
+                        <!-- 5. КОЛЛЕКЦИЯ: ДРУГИЕ КЕЙСЫ -->
             <div class="collection-row-wrap" style="margin-bottom: 40px;">
                 <div class="collection-title">📦 ДРУГИЕ КЕЙСЫ</div>
                 <div class="collection-cards">
                     <div style="background:#2c3e50; padding:15px; border:2px solid #fff; border-radius:15px; width:130px;"><h3 style="color:#fff">DAILY</h3><p>FREE</p><button class="btn" onclick="selectCase('daily')">ВЫБРАТЬ</button></div>
+                    <div id="pass5-case-ui" style="display:none; background:#1c2229; padding:15px; border:3px solid #95a5a6; border-radius:15px; width:130px;"><h3 style="color:#d0d7de; font-size:14px;">PASS CASE<br>LVL 5</h3><p>FREE</p><button class="btn" onclick="selectCase('pass5')">ВЫБРАТЬ</button></div>
                     <div id="medal-case-ui" style="background:#1a1a1a; padding:15px; border:4px solid #fff; border-radius:15px; width:130px;"><h3 style="color:#fff">MEDALS</h3><p>10000$</p><button class="btn" onclick="selectCase('medal')">ВЫБРАТЬ</button></div>
                 </div>
             </div>
@@ -1632,15 +1633,19 @@
     </div>
        <div id="pass-burst-overlay"></div>
     
-        <!-- ОКНО ВЫБОРА ПОДАРОЧНОЙ КОРОБКИ (10 УРОВЕНЬ PASS) -->
+            <!-- ОКНО ВЫБОРА ПОДАРОЧНОЙ КОРОБКИ (10 УРОВЕНЬ PASS) -->
     <div id="pass-gift-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
-        <div class="dialog-gold" style="background:#121216; color:#fff; max-width:380px; width:100%; padding:24px 20px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out;">
+        <div class="dialog-gold" style="background:#121216; color:#fff; max-width:390px; width:100%; padding:24px 20px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out;">
             <div style="font-size:18px; font-weight:900; color:#f1c40f; text-transform:uppercase;">🎁 ВЫБЕРИТЕ ПОДАРОК</div>
             <div class="gift-boxes-row">
                 <div class="gift-box-item" onclick="pickPassGift10(0)"><div class="gift-bow">🎀</div></div>
                 <div class="gift-box-item" onclick="pickPassGift10(1)"><div class="gift-bow">🎀</div></div>
             </div>
-            <div style="font-size:14px; font-weight:bold; color:#ddd; letter-spacing:0.5px;">Коробки с дропом (50% / 50%)</div>
+            <div style="font-size:13px; font-weight:bold; color:#ddd; margin-bottom:8px;">Коробки с дропом (50% / 50%):</div>
+            <div style="font-size:12px; color:#f1c40f; font-weight:bold; line-height:1.5; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;">
+                • Sticker Zone Spatter Reflex (435$) — 50%<br>
+                • Sticker Legends Gold (1010$) — 50%
+            </div>
         </div>
     </div>
 
@@ -1660,6 +1665,7 @@
         let upLeftIdx = -1, upRightSkin = null, upChance = 0, upActive = false, bestUp = 0, bestCraft = 0, bestCrash = 0;
         let battleRounds = 1, battleUserSum = 0, battleBotSum = 0, battleItemsUser = [], battleItemsBot = [];
         let historyObtained = [];
+        let pass5LastOpen = 0;
         let ownedBalColors = ['default']; // Массив купленных цветов баланса
         let currentBalColor = 'default';  // Текущий активный цвет баланса
         let ownedMusic = ['none']; // Массив купленных музыкальных треков
@@ -1688,6 +1694,7 @@
             lucky: { price: 10,   skins: [{n: "Sticker Ramen", p: 5, c: "rare", w: 20.95, img: "skins/StickerRamen.png"}, {n: "M40 Pro", p: 8, c: "uncommon", w: 21.5, img: "skins/M40Pro.png"},{n: "AKR Tiger", p: 10, c: "uncommon", w: 20, img: "skins/AkrTiger.png"},{n: "Sticker Backfire", p: 13, c: "legendary", w: 18, img: "skins/StickerBackfire.png"},{n: "M4 Pro", p: 17, c: "rare", w: 11, img: "skins/M4Pro.png"},{n: "Sticker Be Cool", p: 30, c: "rare", w: 7, img: "skins/StickerBeCool.png"},{n: "M4 Samurai", p: 85, c: "arcane", w: 1.5, img: "skins/M4Samurai.png"},{n: "AKR Treasure Hunter", p: 8500, c: "hunter", w: 0.05, img: "skins/AkrTreasureHunter.png"}]},
             fortuna: { price: 3000, skins: [{n: "Charm Hannya", p: 444, c: "arcane", w: 5.49, img: "skins/CharmHannya.png"}, {n: "Kukri Antique Silver", p: 756, c: "arcane", w: 6.5, img: "skins/KukriAntiqueSilver.png"}, {n: "M4 Sunset", p: 1000, c: "arcane", w: 9, img: "skins/M4Sunset.png"}, {n: "Winter Tale Knife Case", p: 1550, c: "hunter", w: 8, img: "skins/WinterTaleKnifeCase.png"}, {n: "Sticker Snow King", p: 2000, c: "rare", w: 13, img: "skins/StickerSnowKing.png"}, {n: "Sticker Biohazard", p: 2750, c: "epic", w: 15.51, img: "skins/StickerBiohazard.png"}, {n: "Mp5 Reactor StatTrack", p: 3333, c: "legendary", w: 11, img: "skins/MP5Reactor.png"}, {n: "Sticker Iron Ox Color", p: 3830, c: "legendary", w: 9, img: "skins/StickerIronOxColor.png"}, {n: "Usp Horror", p: 4444, c: "legendary", w: 8, img: "skins/USPHorror.png"}, {n: "Halloween 2020 Charm pack", p: 5100, c: "hunter", w: 5.5, img: "skins/Halloween2020CharmPack.png"}, {n: "AKR12 Riot StatTrack", p: 6200, c: "arcane", w: 3, img: "skins/AKR12Riot.png"}, {n: "Sticker Sweet Ammo", p: 8200, c: "legendary", w: 2, img: "skins/StickerSweetAmmo.png"}, {n: "Charm V2", p: 10698, c: "hunter", w: 2, img: "skins/CharmV2.png"}, {n: "Sticker Anticamper", p: 13390, c: "epic", w: 1, img: "skins/StickerAnticamper.png"}, {n: "Sticker Feed", p: 18279, c: "epic", w: 0.5, img: "skins/StickerFeed.png"}, {n: "G22 Frozen", p: 23489, c: "arcane", w: 0.48, img: "skins/G22Frozen.png"}, {n: "Sticker Gold Skull", p: 440000, c: "arcane", w: 0.02, img: "skins/goldskull.png"}]},
             traktor: { price: 300, skins: [{n: "P350 4 years", p: 40, c: "epic", w: 6.4, img: "skins/P3504Years.png"},{n: "Charm 8 years", p: 70, c: "arcane", w: 9, img: "skins/Charm8Years.png"},{n: "Desert Eagle Morgan", p: 167, c: "rare", w: 10.1, img: "skins/DesertEagleMorgan.png"},{n: "Sticker Grapes", p: 250, c: "epic", w: 12, img: "skins/StickerGrapes.png"},{n: "Charm Oni", p: 280, c: "arcane", w: 16.9, img: "skins/CharmOni.png"},{n: "Charm Thunderbolt", p: 340, c: "legendary", w: 13, img: "skins/CharmThunderbolt.png"},{n: "AWM Spectral", p: 390, c: "arcane", w: 12, img: "skins/AWMSpectral.png"},{n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", w: 7.5, img: "skins/StickerZoneSpatterReflex.png"},{n: "Charm Inugami", p: 540, c: "arcane", w: 6, img: "skins/CharmInugami.png"},{n: "Usp 2 Years", p: 600, c: "rare", w: 3.5, img: "skins/USP2Years.png"},{n: "Gloves Dread", p: 800, c: "arcane", w: 2.5, img: "skins/GlovesDread.png"},{n: "Fang Flare", p: 1150, c: "arcane", w: 1, img: "skins/FangFlare.png"},{n: "Sticker Sandstone Gold", p: 2500, c: "arcane", w: 0.19, img: "skins/StickerSandstoneGold.png"}]},
+            pass5: { price: 0, skins: [{n: "P350 4 years", p: 40, c: "epic", w: 5, img: "skins/P3504Years.png"},{n: "Graffiti Gold Skull", p: 50, c: "arcane", w: 7},{n: "MP5 Project Z9", p: 60, c: "rare", w: 10, img: "skins/MP5ProjectZ9.png"},{n: "Usp Corrode StatTrack", p: 68, c: "rare", w: 20, img: "skins/UspCorrode.png"},{n: "Chibi Crunch", p: 75, c: "epic", w: 18, img: "skins/ChibiCrunch.png"},{n: "M16 4 Years", p: 78, c: "legendary", w: 12, img: "skins/M164Years.png"},{n: "Sticker Sector B", p: 83, c: "epic", w: 10, img: "skins/StickerSectorB.png"},{n: "M4 Samurai", p: 85, c: "arcane", w: 6, img: "skins/M4Samurai.png"},{n: "Akr Sport", p: 95, c: "epic", w: 5, img: "skins/AKRSport.png"},{n: "Sticker Akuma", p: 120, c: "epic", w: 4, img: "skins/StickerAkuma.png"},{n: "F/S Venom ST", p: 210, c: "arcane", w: 3, img: "skins/FSVenom.png"}]},
             sniper: { 
                 price: 450, 
                 skins: [
@@ -2108,7 +2115,10 @@
         }
     }
 
- equippedMedals.forEach((m, i) => {
+        const p5ui = document.getElementById('pass5-case-ui');
+    if (p5ui) p5ui.style.display = passCase5Unlocked ? 'block' : 'none';
+
+        equippedMedals.forEach((m, i) => {
         const slot = document.getElementById(`m-slot-${i}`);
         if(m) {
             let innerContent = `<b>${m.n}</b>`;
@@ -2180,6 +2190,7 @@ function saveGame() {
         winStreak: winStreak,
         adsLastTime: adsLastTime,
         dailyLastOpen: dailyLastOpen,
+        pass5LastOpen: pass5LastOpen,
         medalCaseOpened: medalCaseOpened
     };
     localStorage.setItem('ivandrop_save_v1', JSON.stringify(gameState));
@@ -2204,6 +2215,7 @@ function loadGame() {
         if(s.ownedBackgrounds !== undefined) ownedBackgrounds = s.ownedBackgrounds;
         if(s.currentBackground !== undefined) currentBackground = s.currentBackground;
         if(s.freeHackerOpens !== undefined) freeHackerOpens = s.freeHackerOpens;
+        if(s.pass5LastOpen !== undefined) pass5LastOpen = s.pass5LastOpen;
         if(s.ownedMusic !== undefined) ownedMusic = s.ownedMusic;
         if(s.currentMusicTrack !== undefined) currentMusicTrack = s.currentMusicTrack;
         if(s.ownedSounds !== undefined) ownedSounds = s.ownedSounds;
@@ -2500,29 +2512,48 @@ function checkDailyTimer() {
     const timerEl = document.getElementById('daily-timer-ui');
     const sBtn = document.getElementById('spin-main-btn'), fBtn = document.getElementById('spin-fast-btn');
     
-    if (curCase !== 'daily') { 
+    if (curCase !== 'daily' && curCase !== 'pass5') { 
         timerEl.style.display = 'none'; 
         sBtn.disabled = fBtn.disabled = false; 
         return; 
     }
 
-    // Если играем внутри Flutter приложения на смартфоне
-    if (window.FlutterIvanDrop) {
-        window.FlutterIvanDrop.postMessage('try_open_daily');
-    } else {
-        // Подстраховка для тестов на ПК в браузере (старая логика)
-        const diff = (dailyLastOpen + 36000000) - Date.now();
-        if (diff > 0) {
-            timerEl.style.display = 'block'; sBtn.disabled = fBtn.disabled = true;
-            let h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
-            timerEl.innerText = `СЛЕДУЮЩИЙ ЧЕРЕЗ: ${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-            setTimeout(checkDailyTimer, 1000);
-        } else { 
-            timerEl.style.display = 'none'; 
-            sBtn.disabled = fBtn.disabled = false; 
+    if (curCase === 'daily') {
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('try_open_daily');
+        } else {
+            const diff = (dailyLastOpen + 36000000) - Date.now();
+            onDailyCaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
+        }
+    } else if (curCase === 'pass5') {
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('try_open_pass5');
+        } else {
+            const diff = (pass5LastOpen + 86400000) - Date.now();
+            onPass5CaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
         }
     }
 }
+
+function onPass5CaseResult(success, remainingSeconds) {
+    if (curCase !== 'pass5') return;
+    const timerEl = document.getElementById('daily-timer-ui');
+    const sBtn = document.getElementById('spin-main-btn'), fBtn = document.getElementById('spin-fast-btn');
+
+    if (success) {
+        timerEl.style.display = 'none';
+        sBtn.disabled = fBtn.disabled = false;
+    } else {
+        timerEl.style.display = 'block';
+        sBtn.disabled = fBtn.disabled = true;
+        let h = Math.floor(remainingSeconds / 3600).toString().padStart(2, '0');
+        let minutes = Math.floor((remainingSeconds % 3600) / 60).toString().padStart(2, '0');
+        let seconds = (remainingSeconds % 60).toString().padStart(2, '0');
+        timerEl.innerText = `СЛЕДУЮЩИЙ ЧЕРЕЗ: ${h}:${minutes}:${seconds}`;
+        setTimeout(checkDailyTimer, 1000);
+    }
+}
+
 
 // ТОЧЕЧНО ЗАМЕНИТЬ ФУНКЦИЮ onDailyCaseResult В ТВОЕМ JAVASCRIPT-КОДЕ IVANDROP:
 
@@ -2566,18 +2597,19 @@ function onDailyCaseResult(success, remainingSeconds) {
                 else btn.classList.remove('active');
             });
 
-            const titleEl = document.getElementById('case-title');
-            if (k === 'medal') {
+           if (k === 'medal') {
                 titleEl.innerText = "MEDALS";
             } else if (k === 'daily') {
                 titleEl.innerHTML = `DAILY CASE <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 10 часов)</span>`;
+            } else if (k === 'pass5') {
+                titleEl.innerHTML = `PASS CASE LEVEL 5 <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 24 часа)</span>`;
             } else {
                 titleEl.innerText = k.toUpperCase() + " CASE";
             }
 
             const ch = config[k].skins.map(s => `<span style="color:var(--${s.c})">${s.n} (${s.w}%)</span>`).join(' | ');
             document.getElementById('chance-info').innerHTML = "<b>ШАНСЫ:</b><br>" + ch;
-            document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal') ? 'none' : 'block';
+            document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal' || k === 'pass5') ? 'none' : 'block';
             showScreen('case-screen');
         }
 
@@ -2613,7 +2645,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             document.getElementById('result-summary').style.display = 'none';
             document.getElementById('action-btns').style.display = 'block';
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
-            if (curCase === 'daily') {
+            if (curCase === 'daily' || curCase === 'pass5') {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО";
             } else if (curCase === 'hacker' && freeHackerOpens >= qty) {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (ПРОМОКОД)";
@@ -2622,9 +2654,9 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
             const xpEl = document.getElementById('case-xp-display');
             if (xpEl) {
-                if (curCase === 'daily' || isFreeHacker || config[curCase].price === 0) {
-                    xpEl.innerText = "+0 XP";
-                } else {
+            if (curCase === 'daily' || curCase === 'pass5' || isFreeHacker || config[curCase].price === 0) {
+                xpEl.innerText = "+0 XP";
+            } else {
                     const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
                     xpEl.innerText = `+${xpGain} XP`;
                 }
@@ -2700,20 +2732,24 @@ function onDailyCaseResult(success, remainingSeconds) {
             const c = config[curCase];
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
 
-            if (curCase === 'daily') { 
+         if (curCase === 'daily') { 
                 if (Date.now() < dailyLastOpen + 36000000) return; 
                 dailyLastOpen = Date.now(); 
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_daily_click');
+            } else if (curCase === 'pass5') {
+                if (Date.now() < pass5LastOpen + 86400000) return;
+                pass5LastOpen = Date.now();
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass5_click');
             } else if (!isFreeHacker && bal < c.price * qty) {
                 return showToast("Мало денег!", "warn");
             }
             
-            if (curCase !== 'daily') {
+            if (curCase !== 'daily' && curCase !== 'pass5') {
                 if (isFreeHacker) {
                     freeHackerOpens -= qty;
                 } else {
                     bal -= c.price * qty;
-                  addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
+                    addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
                 }
             }
             if (curCase === 'medal') medalCaseOpened = true;
@@ -2799,7 +2835,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 }
 
                 document.getElementById('win-total').innerText = containsMedals ? "ВЫПАЛА МЕДАЛЬ!" : `СУММА: ${t.toFixed(2)}$`;
-                updateUI(); if(curCase === 'daily') checkDailyTimer();
+                updateUI(); if(curCase === 'daily' || curCase === 'pass5') checkDailyTimer();
             }, fast ? 200 : dur + 200);
         }
 
