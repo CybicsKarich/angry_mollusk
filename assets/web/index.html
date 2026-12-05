@@ -1040,6 +1040,12 @@
             color: #fff;
         }
 
+        .burst-red {
+            background: radial-gradient(circle, rgba(255,0,0,0.95) 0%, rgba(122,29,29,0.4) 70%, transparent 100%);
+            box-shadow: 0 0 50px #ff0000;
+            color: #fff;
+        }
+
         /* ПОДАРОЧНЫЕ КОРОБКИ 50/50 (10 УРОВЕНЬ PASS) */
         .gift-boxes-row {
             display: flex;
@@ -1834,7 +1840,8 @@
             8: { xp: 8000, type: 'money', amount: 300, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             9: { xp: 10000, type: 'free_hacker', burstClass: 'burst-green', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>HACKER</div>' },
             10: { xp: 15000, type: 'gift_box_10', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' }
-        };
+            11: { xp: 18500, type: 'skin', skin: { n: "Gloves Artificer", p: 1000, c: "arcane", img: "skins/GlovesArtificer.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/GlovesArtificer.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' }
+          };
 
 
         let gift10Picked = false;
@@ -1983,7 +1990,7 @@
                     addToHistory(sk.n);
                     if (sk.p > bestDrop.p) bestDrop = { n: sk.n, p: sk.p };
                     updateUI();
-                    const glowColor = sk.c === 'legendary' ? '#d32ee6' : '#9b59b6';
+                    const glowColor = sk.c === 'arcane' ? '#ff0000' : (sk.c === 'legendary' ? '#d32ee6' : '#9b59b6');
                     const cardHTML = `
                         <div style="display:flex; justify-content:center; margin-top:8px;">
                             <div class="win-card rarity-${sk.c}" style="width:140px; padding:12px 8px; box-shadow: 0 0 20px ${glowColor};">
