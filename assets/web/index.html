@@ -1603,7 +1603,7 @@
 
             <div id="pass-status-hud">
                 <div class="hud-lvl" id="pass-hud-next">Следующий уровень: 1</div>
-                <div class="hud-xp" id="pass-hud-xp">Нужно xp: 1000 &nbsp;|&nbsp; Осталось xp: 1000</div>
+                <div class="hud-xp" id="pass-hud-xp">Нужно xp: 250 &nbsp;|&nbsp; Осталось xp: 250</div>
             </div>
 
             <div class="conveyor-stage">
@@ -1823,18 +1823,19 @@
 
         
          let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false;
-        const passLevelsConfig = {
-            1: { xp: 1000, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
-            2: { xp: 2000, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
-            3: { xp: 3200, type: 'skin', skin: { n: "UMP45 Industrial ST", p: 44, c: "epic", img: "skins/UMP45Industrial.png" }, burstClass: 'burst-purple', burstHTML: '<img src="skins/UMP45Industrial.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
-            4: { xp: 4300, type: 'money', amount: 65, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
-            5: { xp: 6000, type: 'pass_case_5', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #7f8c8d; background:#1a1a1a; color:#fff; border-radius:6px;">Pass Case</div>' },
-            6: { xp: 8000, type: 'skin', skin: { n: "AWMGear", p: 100, c: "legendary", img: "skins/AWMGear.png" }, burstClass: 'burst-pink', burstHTML: '<img src="skins/AWMGear.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
-            7: { xp: 10000, type: 'bg_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
-            8: { xp: 13500, type: 'money', amount: 300, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
-            9: { xp: 19000, type: 'free_hacker', burstClass: 'burst-green', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>HACKER</div>' },
-            10: { xp: 25000, type: 'gift_box_10', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' }
+          const passLevelsConfig = {
+            1: { xp: 250, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            2: { xp: 500, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
+            3: { xp: 900, type: 'skin', skin: { n: "UMP45 Industrial ST", p: 44, c: "epic", img: "skins/UMP45Industrial.png" }, burstClass: 'burst-purple', burstHTML: '<img src="skins/UMP45Industrial.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            4: { xp: 1500, type: 'money', amount: 65, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            5: { xp: 2500, type: 'pass_case_5', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #7f8c8d; background:#1a1a1a; color:#fff; border-radius:6px;">Pass Case</div>' },
+            6: { xp: 3800, type: 'skin', skin: { n: "AWMGear", p: 100, c: "legendary", img: "skins/AWMGear.png" }, burstClass: 'burst-pink', burstHTML: '<img src="skins/AWMGear.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            7: { xp: 5500, type: 'bg_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
+            8: { xp: 8000, type: 'money', amount: 300, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            9: { xp: 10000, type: 'free_hacker', burstClass: 'burst-green', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>HACKER</div>' },
+            10: { xp: 15000, type: 'gift_box_10', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' }
         };
+
 
         let gift10Picked = false;
         function pickPassGift10(boxIdx) {
