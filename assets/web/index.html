@@ -254,10 +254,6 @@
         .mine-cell { width: 58px; height: 58px; background: #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; border-bottom: 4px solid #1a1a1a; transition: 0.2s; }
         #crash-area { width: 320px; height: 220px; background: #000; border: 2px solid #333; position: relative; margin: 20px auto; border-radius: 10px; overflow: hidden; }
         #crash-mult-display { position: absolute; width: 100%; text-align: center; top: 35%; font-size: 45px; font-weight: bold; color: white; z-index: 10; pointer-events: none; }
-        .upgrade-container { display: flex; justify-content: space-around; align-items: center; width: 100%; max-width: 900px; margin: 20px 0; }
-        .upgrade-side { width: 150px; text-align: center; }
-        .upgrade-circle-wrap { position: relative; width: 220px; height: 220px; }
-        .upgrade-circle { width: 100%; height: 100%; border-radius: 50%; border: 10px solid #333; box-sizing: border-box; position: relative; overflow: hidden; }
         .upgrade-arrow {
             position: absolute;
             top: 12px; /* Вплотную к внутреннему краю 10px цветного ободка */
@@ -276,8 +272,301 @@
             pointer-events: none;
         }
         .upgrade-chance-text { position: absolute; width: 100%; text-align: center; top: 45%; font-weight: bold; font-size: 24px; text-shadow: 2px 2px 2px #000; z-index: 15; }
-        .upgrade-footer { display: flex; width: 95%; height: 250px; gap: 20px; margin-top: 20px; }
-        .upgrade-list { flex: 1; background: #151515; border: 1px solid #333; border-radius: 10px; overflow-y: auto; padding: 10px; }
+                /* ========================================================= */
+        /* ЭНЕРГЕТИЧЕСКИЙ РЕАКТОР АПГРЕЙДА (ИНДУСТРИАЛЬНЫЙ РЕДИЗАЙН) */
+        /* ========================================================= */
+        #upgrade-game {
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 34%, rgba(255, 140, 0, 0.14) 0%, rgba(18, 22, 28, 0.96) 52%, #080a0d 100%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 36px),
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0px, rgba(255,255,255,0.025) 1px, transparent 1px, transparent 36px);
+            border: 2px solid #2b323c;
+            border-radius: 16px;
+            padding: 12px 14px 18px 14px;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.9);
+            overflow: hidden;
+        }
+        #upgrade-game h1 {
+            color: #f1c40f;
+            text-shadow: 0 0 14px rgba(241, 196, 15, 0.5);
+            letter-spacing: 2px;
+            margin-bottom: 10px !important;
+        }
+
+        /* Сцена: Левая капсула — Труба — Реактор — Труба — Правая капсула */
+        .upgrade-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 860px;
+            margin: 10px auto 16px auto;
+            position: relative;
+            gap: 0;
+        }
+
+        /* БРОНИРОВАННЫЕ КАПСУЛЫ ДЛЯ СКИНОВ */
+        .upgrade-side {
+            width: 146px;
+            background: linear-gradient(180deg, #2b313a 0%, #16191f 100%);
+            border: 2.5px solid #596370;
+            border-radius: 14px;
+            padding: 8px 10px 12px 10px;
+            box-sizing: border-box;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.2),
+                inset 0 -3px 8px rgba(0, 0, 0, 0.85),
+                0 6px 18px rgba(0, 0, 0, 0.85);
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .capsule-label {
+            width: 100%;
+            font-size: 9px;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+            padding: 3px 0;
+            margin-bottom: 7px;
+            border-radius: 4px;
+            background: #0d1014;
+            border: 1px solid #3f4752;
+            color: #9aa5b4;
+            text-transform: uppercase;
+        }
+        .upgrade-side.left-capsule .capsule-label { color: #ff9f43; border-color: rgba(255, 159, 67, 0.4); }
+        .upgrade-side.right-capsule .capsule-label { color: #2ecc71; border-color: rgba(46, 204, 113, 0.4); }
+
+        #up-left-item, #up-right-item {
+            width: 118px !important;
+            min-height: 92px !important;
+            border: 2px solid #444c57 !important;
+            box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.85);
+            margin: 0 !important;
+        }
+
+        /* ЭНЕРГОПРОВОДА (ТРУБЫ ОТ КАПСУЛ К КОЛЕСУ) */
+        .reactor-pipe {
+            flex: 1;
+            min-width: 24px;
+            max-width: 85px;
+            height: 20px;
+            background: linear-gradient(180deg, #1b1f26 0%, #4b5461 42%, #242933 65%, #12151a 100%);
+            border-top: 2px solid #0b0d10;
+            border-bottom: 2px solid #0b0d10;
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.75);
+        }
+        /* Соединительные фланцы-муфты на концах труб */
+        .reactor-pipe::before, .reactor-pipe::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            bottom: -3px;
+            width: 8px;
+            background: linear-gradient(180deg, #687382 0%, #2d333b 100%);
+            border: 1px solid #0a0c0e;
+            z-index: 3;
+        }
+        .reactor-pipe::before { left: 0; }
+        .reactor-pipe::after { right: 0; }
+
+        /* Светящаяся энергетическая жила внутри трубы */
+        .pipe-energy-core {
+            width: 200%;
+            height: 5px;
+            opacity: 0.85;
+        }
+        .reactor-pipe.left-pipe .pipe-energy-core {
+            background: repeating-linear-gradient(90deg, #ff8c00 0px, #ffd166 16px, transparent 16px, transparent 28px);
+            animation: pipeFlowRight 1.4s linear infinite;
+            box-shadow: 0 0 10px #ff8c00;
+        }
+        .reactor-pipe.right-pipe .pipe-energy-core {
+            background: repeating-linear-gradient(90deg, #2ecc71 0px, #a3ffcb 16px, transparent 16px, transparent 28px);
+            animation: pipeFlowRight 1.4s linear infinite;
+            box-shadow: 0 0 10px #2ecc71;
+        }
+        @keyframes pipeFlowRight {
+            0% { transform: translateX(-28px); }
+            100% { transform: translateX(0px); }
+        }
+
+        /* СТАЛЬНАЯ ОБОЙМА ВОКРУГ КОЛЕСА РЕАКТОРА */
+        .upgrade-circle-wrap {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            z-index: 6;
+            transition: box-shadow 0.35s ease, transform 0.35s ease;
+            box-shadow:
+                0 0 0 8px #262b33,
+                0 0 0 11px #5c6675,
+                0 0 0 14px #0e1116,
+                0 10px 28px rgba(0, 0, 0, 0.95);
+        }
+        /* Заклёпки по периметру стальной обоймы */
+        .upgrade-circle-wrap::before {
+            content: '';
+            position: absolute;
+            inset: -11px;
+            border-radius: 50%;
+            border: 3px dashed rgba(203, 213, 225, 0.45);
+            pointer-events: none;
+            z-index: 12;
+        }
+        .upgrade-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 10px solid #1e232a;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.9);
+        }
+
+        /* ДИНАМИЧЕСКИЕ СВЕЧЕНИЯ ВОКРУГ КОЛЕСА (КРУЧЕНИЕ / ЗАХОД / НЕЗАХОД) */
+        .upgrade-circle-wrap.reactor-spinning {
+            animation: reactorChargePulse 0.45s infinite alternate ease-in-out;
+        }
+        @keyframes reactorChargePulse {
+            0% {
+                box-shadow:
+                    0 0 0 8px #2d333d,
+                    0 0 0 11px #ff9f43,
+                    0 0 22px rgba(255, 140, 0, 0.75),
+                    0 0 42px rgba(255, 140, 0, 0.45);
+            }
+            100% {
+                box-shadow:
+                    0 0 0 8px #38404d,
+                    0 0 0 11px #00d2ff,
+                    0 0 30px rgba(0, 210, 255, 0.85),
+                    0 0 55px rgba(255, 140, 0, 0.65);
+            }
+        }
+        .upgrade-circle-wrap.reactor-win {
+            box-shadow:
+                0 0 0 8px #1b3b28,
+                0 0 0 11px #2ecc71,
+                0 0 35px rgba(46, 204, 113, 0.95),
+                0 0 70px rgba(46, 204, 113, 0.65) !important;
+        }
+        .upgrade-circle-wrap.reactor-lose {
+            box-shadow:
+                0 0 0 8px #3b1919,
+                0 0 0 11px #e74c3c,
+                0 0 35px rgba(231, 76, 60, 0.95),
+                0 0 70px rgba(231, 76, 60, 0.65) !important;
+        }
+
+        /* ПРОМЫШЛЕННЫЕ КНОПКИ ЗАПУСКА РЕАКТОРА С МЕТАЛЛИЧЕСКОЙ ФАСКОЙ */
+        .reactor-controls {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 6px 0 12px 0;
+        }
+        .reactor-btn {
+            position: relative;
+            padding: 13px 26px !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            font-weight: 900 !important;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+        .reactor-btn:disabled {
+            background: linear-gradient(180deg, #2c313a 0%, #181b20 100%) !important;
+            color: #5b6472 !important;
+            border: 2px solid #3a414d !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 3px 8px rgba(0,0,0,0.6) !important;
+            cursor: not-allowed;
+        }
+        .reactor-btn.main-launch:not(:disabled) {
+            background: linear-gradient(180deg, #ff9f1a 0%, #d35400 100%) !important;
+            color: #fff !important;
+            border: 2px solid #ffd166 !important;
+            box-shadow:
+                inset 0 2px 1px rgba(255, 255, 255, 0.45),
+                inset 0 -3px 4px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(255, 140, 0, 0.75) !important;
+        }
+        .reactor-btn.fast-launch:not(:disabled) {
+            background: linear-gradient(180deg, #ff4d4d 0%, #b31217 100%) !important;
+            color: #fff !important;
+            border: 2px solid #ff9ff3 !important;
+            box-shadow:
+                inset 0 2px 1px rgba(255, 255, 255, 0.4),
+                inset 0 -3px 4px rgba(0, 0, 0, 0.5),
+                0 0 18px rgba(231, 76, 60, 0.75) !important;
+        }
+        .reactor-btn:not(:disabled):active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+               /* НИЖНИЕ СПИСКИ КАК СТЕКЛЯННЫЕ ТЕРМИНАЛЫ С СТАЛЬНОЙ ОКАНТОВКОЙ */
+        .upgrade-footer {
+            display: flex;
+            width: 96%;
+            max-width: 920px;
+            height: 245px;
+            gap: 16px;
+            margin: 10px auto 0 auto;
+        }
+        .terminal-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(22, 27, 34, 0.92) 0%, rgba(11, 14, 18, 0.96) 100%);
+            border: 2px solid #495361;
+            border-radius: 12px;
+            box-shadow:
+                inset 0 0 24px rgba(0, 0, 0, 0.9),
+                0 6px 18px rgba(0, 0, 0, 0.75);
+            overflow: hidden;
+        }
+        .terminal-header {
+            background: linear-gradient(90deg, #1c222b 0%, #2c3542 50%, #1c222b 100%);
+            border-bottom: 1.5px solid #495361;
+            padding: 7px 12px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 1.4px;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .terminal-header::after {
+            content: '● ONLINE';
+            font-size: 9px;
+            color: #2ecc71;
+            text-shadow: 0 0 6px #2ecc71;
+        }
+        .upgrade-list {
+            flex: 1;
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+
         .up-item { display: flex; justify-content: space-between; padding: 8px; margin: 3px; background: #222; border-radius: 5px; font-size: 11px; cursor: pointer; }
         .up-item:hover { background: #333; } .up-item.active { border: 1px solid var(--gold); }
         @keyframes boxShake { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
@@ -1372,22 +1661,60 @@
                 <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
-               <div id="upgrade-game" style="display:none; text-align:center; width:100%;">
-                <h1>⚡ АПГРЕЙД</h1>
+                        <div id="upgrade-game" style="display:none; text-align:center; width:100%;">
+                <h1>⚡ РЕАКТОР АПГРЕЙДА</h1>
                 <div class="upgrade-container">
-                    <div class="upgrade-side"><div id="up-left-item" class="inv-card" style="background:#222; width:120px;">ВЫБЕРИТЕ</div></div>
-                    <div class="upgrade-circle-wrap"><div id="up-circle" class="upgrade-circle"></div><div id="up-arrow" class="upgrade-arrow"></div><div id="up-chance-display" class="upgrade-chance-text">0%</div></div>
-                    <div class="upgrade-side"><div id="up-right-item" class="inv-card" style="background:#222; width:120px;">ВЫБЕРИТЕ</div></div>
+                    <!-- Левая бронированная капсула -->
+                    <div class="upgrade-side left-capsule">
+                        <div class="capsule-label">ИСХОДНИК</div>
+                        <div id="up-left-item" class="inv-card" style="background:#14181f; width:118px;">ВЫБЕРИТЕ</div>
+                    </div>
+
+                    <!-- Левый энергопровод -->
+                    <div class="reactor-pipe left-pipe">
+                        <div class="pipe-energy-core"></div>
+                    </div>
+
+                    <!-- Колесо в стальной обойме -->
+                    <div id="up-circle-wrap" class="upgrade-circle-wrap">
+                        <div id="up-circle" class="upgrade-circle"></div>
+                        <div id="up-arrow" class="upgrade-arrow"></div>
+                        <div id="up-chance-display" class="upgrade-chance-text">0%</div>
+                    </div>
+
+                    <!-- Правый энергопровод -->
+                    <div class="reactor-pipe right-pipe">
+                        <div class="pipe-energy-core"></div>
+                    </div>
+
+                    <!-- Правая бронированная капсула -->
+                    <div class="upgrade-side right-capsule">
+                        <div class="capsule-label">ЦЕЛЬ</div>
+                        <div id="up-right-item" class="inv-card" style="background:#14181f; width:118px;">ВЫБЕРИТЕ</div>
+                    </div>
                 </div>
-                <div style="display:flex; justify-content:center; gap:10px;">
-                    <button id="up-btn" class="btn" style="width:200px; padding:15px;" disabled onclick="doUpgrade(false)">АПГРЕЙД</button>
-                    <button id="up-fast-btn" class="btn" style="width:120px; padding:15px; background:#e74c3c;" disabled onclick="doUpgrade(true)">БЫСТРО</button>
+
+                <!-- Кнопки запуска реактора -->
+                <div class="reactor-controls">
+                    <button id="up-btn" class="btn reactor-btn main-launch" style="width:205px;" disabled onclick="doUpgrade(false)">⚡ АПГРЕЙД</button>
+                    <button id="up-fast-btn" class="btn reactor-btn fast-launch" style="width:140px;" disabled onclick="doUpgrade(true)">🔥 БЫСТРО</button>
                 </div>
-                <div class="upgrade-footer"><div class="upgrade-list" id="up-list-inv"></div><div class="upgrade-list" id="up-list-all"></div></div>
+
+                <!-- Два стеклянных терминала списков -->
+                <div class="upgrade-footer">
+                    <div class="terminal-panel">
+                        <div class="terminal-header"><span>🎒 ВАШ СКЛАД</span></div>
+                        <div class="upgrade-list" id="up-list-inv"></div>
+                    </div>
+                    <div class="terminal-panel">
+                        <div class="terminal-header"><span>🎯 КАТАЛОГ ЦЕЛЕЙ</span></div>
+                        <div class="upgrade-list" id="up-list-all"></div>
+                    </div>
+                </div>
+
                 <button class="btn fixed-back-btn" onclick="resetUpgradeUI(); renderUpgrade(); switchGame('menu')">НАЗАД</button>
             </div>
-        </div>
-    </div>
+
 
     <div id="profile-modal" class="modal">
         <div class="modal-content">
@@ -3410,7 +3737,6 @@ function processPromoLogic(p) {
                 function doUpgrade(fast) {
             if (upActive || upLeftIdx === -1 || !upRightSkin || upChance === 0) return;
             
-            // 1. ЖЁСТКО ЗАПОМИНАЕМ САМ ПРЕДМЕТ (НАЗВАНИЕ И ЦЕНУ), А НЕ ТОЛЬКО ЕГО НОМЕР ЯЧЕЙКИ
             const sourceItem = inv[upLeftIdx];
             if (!sourceItem) return;
             const lockedName = sourceItem.n;
@@ -3419,20 +3745,26 @@ function processPromoLogic(p) {
 
             upActive = true;
             document.getElementById('up-btn').disabled = document.getElementById('up-fast-btn').disabled = true;
+
+            const wrapEl = document.getElementById('up-circle-wrap');
+            if (wrapEl) {
+                wrapEl.classList.remove('reactor-win', 'reactor-lose');
+                if (!fast) wrapEl.classList.add('reactor-spinning');
+            }
+
             const isSuccess = (Math.random() * 100) <= upChance;
             const arrow = document.getElementById('up-arrow');
             let stopAngle = isSuccess ? (Math.random() * (upChance * 3.6)) : (upChance * 3.6 + Math.random() * (360 - upChance * 3.6));
             
             const finish = () => {
-                // 2. ИЩЕМ В ИНВЕНТАРЕ ИМЕННО ЭТОТ КОНКРЕТНЫЙ СКИН ПО НАЗВАНИЮ, ЦЕНЕ И РЕДКОСТИ
+                if (wrapEl) wrapEl.classList.remove('reactor-spinning');
+
                 const actualIdx = inv.findIndex(item => !item.isMedal && item.n === lockedName && item.p === lockedPrice && item.c === lockedRarity);
 
                 if (actualIdx === -1) {
-                    // Если игрок успел продать или скрафтить скин во время анимации — отменяем апгрейд!
                     playSnd(150, 'sawtooth', 0.5, 0.1);
                     showToast("⚠️ Предмет для апгрейда исчез из инвентаря!", "lose");
                 } else {
-                    // Удаляем именно тот самый скин, который был выбран для апгрейда
                     inv.splice(actualIdx, 1);
 
                     if (isSuccess) {
@@ -3440,9 +3772,17 @@ function processPromoLogic(p) {
                         inv.push({...upRightSkin, scp: upRightSkin.p / 2});
                         addToHistory(upRightSkin.n);
                         if (upRightSkin.p > bestUp) bestUp = upRightSkin.p;
+                        if (wrapEl) {
+                            wrapEl.classList.add('reactor-win');
+                            setTimeout(() => wrapEl.classList.remove('reactor-win'), 1600);
+                        }
                         playSnd(880, 'sine', 0.5, 0.1);
                         showToast("⚡ УСПЕХ!", "win");
                     } else {
+                        if (wrapEl) {
+                            wrapEl.classList.add('reactor-lose');
+                            setTimeout(() => wrapEl.classList.remove('reactor-lose'), 1600);
+                        }
                         playSnd(150, 'sawtooth', 0.5, 0.1);
                         showToast("❌ ПРОВАЛ!", "lose");
                     }
@@ -3472,12 +3812,14 @@ function processPromoLogic(p) {
             }
         }
 
- 
-                function resetUpgradeUI() {
-            if (upActive) return; // Не сбрасываем, если рулетка прямо сейчас крутится
+        function resetUpgradeUI() {
+            if (upActive) return;
             upLeftIdx = -1;
             upRightSkin = null;
             upChance = 0;
+
+            const wrapEl = document.getElementById('up-circle-wrap');
+            if (wrapEl) wrapEl.classList.remove('reactor-spinning', 'reactor-win', 'reactor-lose');
 
             const leftEl = document.getElementById('up-left-item');
             const rightEl = document.getElementById('up-right-item');
@@ -3508,6 +3850,7 @@ function processPromoLogic(p) {
             if (btn) btn.disabled = true;
             if (fastBtn) fastBtn.disabled = true;
         }
+
 
          const bgStore = [
             { id: 'default', name: 'Стандартный фон', price: 0, cssClass: 'bg-default' },
