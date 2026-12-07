@@ -141,6 +141,27 @@ class MainMenuScreen extends StatefulWidget {
     await prefs.setString('ivandrop_last_pass5_case_time', DateTime.now().toIso8601String());
   }
 
+  static const Duration pass15CaseCooldown = Duration(hours: 24);
+
+  static Future<Duration> getRemainingPass15CaseTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lastTimeStr = prefs.getString('ivandrop_last_pass15_case_time');
+    if (lastTimeStr == null) return Duration.zero;
+    
+    final lastTime = DateTime.parse(lastTimeStr);
+    final now = DateTime.now();
+
+    if (now.isBefore(lastTime)) return pass15CaseCooldown; 
+
+    final timePassed = now.difference(lastTime);
+    final remaining = pass15CaseCooldown - timePassed;
+    return remaining.isNegative ? Duration.zero : remaining;
+  }
+
+  static Future<void> savePass15CaseOpenTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('ivandrop_last_pass15_case_time', DateTime.now().toIso8601String());
+  }
   // =========================================================================
   // 🔥 ЭТАЛОННЫЙ ЧЕСТНЫЙ ВАЛИДАТОР ИДЕАЛЬНОЙ КОНЦОВКИ ДЛЯ РЕЛИЗА
   // =========================================================================
@@ -1064,6 +1085,18 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
 
           if (message.message == 'save_pass5_click') {
             await MainMenuScreen.savePass5CaseOpenTime();
+          }
+          if (message.message == 'try_open_pass15') {
+            final remaining = await MainMenuScreen.getRemainingPass15CaseTime();
+            if (remaining.inSeconds == 0) {
+              _controller.runJavaScript('onPass15CaseResult(true, 0);');
+            } else {
+              _controller.runJavaScript('onPass15CaseResult(false, ${remaining.inSeconds});');
+            }
+          }
+
+          if (message.message == 'save_pass15_click') {
+            await MainMenuScreen.savePass15CaseOpenTime();
           }
         },
       )
