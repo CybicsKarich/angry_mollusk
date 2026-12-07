@@ -1677,6 +1677,11 @@
                         <div class="case-card-name" style="color:#d0d7de;">PASS LVL 5</div>
                         <div class="case-price-pill" style="color:var(--green);">FREE</div>
                     </div>
+                    <div id="pass15-case-ui" class="case-card-clean" style="display:none;" onclick="selectCase('pass15')">
+                        <div class="case-img-wrap"><img src="cases/LVL15.png" alt="PASS CASE LVL 15"></div>
+                        <div class="case-card-name" style="color:#f1c40f;">PASS LVL 15</div>
+                        <div class="case-price-pill" style="color:var(--green);">FREE</div>
+                    </div>
                     <div id="medal-case-ui" class="case-card-clean" onclick="selectCase('medal')">
                         <div class="case-img-wrap"><img src="cases/MEDALS.png" alt="MEDALS"></div>
                         <div class="case-card-name" style="color:#fff;">MEDALS</div>
@@ -2118,6 +2123,7 @@
         let battleRounds = 1, battleUserSum = 0, battleBotSum = 0, battleItemsUser = [], battleItemsBot = [];
         let historyObtained = [];
         let pass5LastOpen = 0;
+        let pass15LastOpen = 0;
         let ownedBalColors = ['default']; // Массив купленных цветов баланса
         let currentBalColor = 'default';  // Текущий активный цвет баланса
         let ownedMusic = ['none']; // Массив купленных музыкальных треков
@@ -2147,8 +2153,9 @@
             fortuna: { price: 3000, skins: [{n: "Charm Hannya", p: 444, c: "arcane", w: 5.49, img: "skins/CharmHannya.png"}, {n: "Kukri Antique Silver", p: 756, c: "arcane", w: 6.5, img: "skins/KukriAntiqueSilver.png"}, {n: "M4 Sunset", p: 1000, c: "arcane", w: 9, img: "skins/M4Sunset.png"}, {n: "Winter Tale Knife Case", p: 1550, c: "hunter", w: 8, img: "skins/WinterTaleKnifeCase.png"}, {n: "Sticker Snow King", p: 2000, c: "rare", w: 13, img: "skins/StickerSnowKing.png"}, {n: "Sticker Biohazard", p: 2750, c: "epic", w: 15.51, img: "skins/StickerBiohazard.png"}, {n: "Mp5 Reactor StatTrack", p: 3333, c: "legendary", w: 11, img: "skins/MP5Reactor.png"}, {n: "Sticker Iron Ox Color", p: 3830, c: "legendary", w: 9, img: "skins/StickerIronOxColor.png"}, {n: "Usp Horror", p: 4444, c: "legendary", w: 8, img: "skins/USPHorror.png"}, {n: "Halloween 2020 Charm pack", p: 5100, c: "hunter", w: 5.5, img: "skins/Halloween2020CharmPack.png"}, {n: "AKR12 Riot StatTrack", p: 6200, c: "arcane", w: 3, img: "skins/AKR12Riot.png"}, {n: "Sticker Sweet Ammo", p: 8200, c: "legendary", w: 2, img: "skins/StickerSweetAmmo.png"}, {n: "Charm V2", p: 10698, c: "hunter", w: 2, img: "skins/CharmV2.png"}, {n: "Sticker Anticamper", p: 13390, c: "epic", w: 1, img: "skins/StickerAnticamper.png"}, {n: "Sticker Feed", p: 18279, c: "epic", w: 0.5, img: "skins/StickerFeed.png"}, {n: "G22 Frozen", p: 23489, c: "arcane", w: 0.48, img: "skins/G22Frozen.png"}, {n: "Sticker Gold Skull", p: 440000, c: "arcane", w: 0.02, img: "skins/goldskull.png"}]},
             traktor: { price: 300, skins: [{n: "P350 4 years", p: 40, c: "epic", w: 6.4, img: "skins/P3504Years.png"},{n: "Charm 8 years", p: 70, c: "arcane", w: 9, img: "skins/Charm8Years.png"},{n: "Desert Eagle Morgan", p: 167, c: "rare", w: 10.1, img: "skins/DesertEagleMorgan.png"},{n: "Sticker Grapes", p: 250, c: "epic", w: 12, img: "skins/StickerGrapes.png"},{n: "Charm Oni", p: 280, c: "arcane", w: 16.9, img: "skins/CharmOni.png"},{n: "Charm Thunderbolt", p: 340, c: "legendary", w: 13, img: "skins/CharmThunderbolt.png"},{n: "AWM Spectral", p: 390, c: "arcane", w: 12, img: "skins/AWMSpectral.png"},{n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", w: 7.5, img: "skins/StickerZoneSpatterReflex.png"},{n: "Charm Inugami", p: 540, c: "arcane", w: 6, img: "skins/CharmInugami.png"},{n: "Usp 2 Years", p: 600, c: "rare", w: 3.5, img: "skins/USP2Years.png"},{n: "Gloves Dread", p: 800, c: "arcane", w: 2.5, img: "skins/GlovesDread.png"},{n: "Fang Flare", p: 1150, c: "arcane", w: 1, img: "skins/FangFlare.png"},{n: "Sticker Sandstone Gold", p: 2500, c: "arcane", w: 0.19, img: "skins/StickerSandstoneGold.png"}]},
             pass5: { price: 0, skins: [{n: "P350 4 years", p: 40, c: "epic", w: 5, img: "skins/P3504Years.png"},{n: "Graffiti Gold Skull", p: 50, c: "arcane", w: 7},{n: "MP5 Project Z9", p: 60, c: "rare", w: 10, img: "skins/MP5ProjectZ9.png"},{n: "Usp Corrode StatTrack", p: 68, c: "rare", w: 20, img: "skins/UspCorrode.png"},{n: "Chibi Crunch", p: 75, c: "epic", w: 18, img: "skins/ChibiCrunch.png"},{n: "M16 4 Years", p: 78, c: "legendary", w: 12, img: "skins/M164Years.png"},{n: "Sticker Sector B", p: 83, c: "epic", w: 10, img: "skins/StickerSectorB.png"},{n: "M4 Samurai", p: 85, c: "arcane", w: 6, img: "skins/M4Samurai.png"},{n: "Akr Sport", p: 95, c: "epic", w: 5, img: "skins/AKRSport.png"},{n: "Sticker Akuma", p: 120, c: "epic", w: 4, img: "skins/StickerAkuma.png"},{n: "F/S Venom ST", p: 210, c: "arcane", w: 3, img: "skins/FSVenom.png"}]},
-          sniper: { price: 450, skins: [{n: "Mallard Snake Scales StatTrack", p: 122, c: "legendary", w: 5, img: "skins/MallardSnakeScales.png"},{n: "AWM Xenoguard StatTrack", p: 198.7, c: "rare", w: 7, img: "skins/AWMXenoguard.png"},{n: "M40 Winter Track", p: 210, c: "epic", w: 9, img: "skins/M40WinterTrack.png"},{n: "AWM Scratch StatTrack", p: 282, c: "rare", w: 11, img: "skins/AWMScratch.png"},{n: "AWM Festal Warp StatTrack", p: 367.79, c: "legendary", w: 12, img: "skins/AWMFestalWrap.png"},{n: "M40 White Ash StatTrack", p: 419.99, c: "epic", w: 13, img: "skins/M40WhiteAsh.png"},{n: "AWM System Breach", p: 500, c: "arcane", w: 12, img: "skins/AWMSystemBreach.png"},{n: "AWM Ravage", p: 567, c: "arcane", w: 10, img: "skins/AWMRavage.png"},{n: "AWM Boom StatTrack", p: 650, c: "arcane", w: 6.5, img: "skins/AWMBoom.png"},{n: "S1 Mallard Ink Wash", p: 720, c: "legendary", w: 5.5, img: "skins/S1MallardInkWash.png"},{n: "AWM Jade Stone StatTrack", p: 850, c: "legendary", w: 3.5, img: "skins/AWMJadeStone.png"},{n: "M110 Top Secret StatTrack", p: 1018.4, c: "legendary", w: 2.2, img: "skins/M110TopSecret.png"},{n: "M40 Winter Track StatTrack", p: 1186.99, c: "epic", w: 1.4, img: "skins/M40WinterTrack.png"},{n: "Mallard Ascend StatTrack", p: 1383, c: "legendary", w: 0.9, img: "skins/MallardAscend.png"},{n: "M110 Celestical Beast", p: 2295.91, c: "arcane", w: 0.5, img: "skins/M110CelesticalBeast.png"},{n: "AWM Ravage StatTrack", p: 3390, c: "arcane", w: 0.25, img: "skins/AWMRavage.png"},{n: "AWM Sport", p: 3699, c: "legendary", w: 0.15, img: "skins/AWMSport.png"},{n: "AWM System Breach StatTrack", p: 4176, c: "arcane", w: 0.07, img: "skins/AWMSystemBreach.png"},{n: "Mallard Phantom Pack StatTrack", p: 5799, c: "arcane", w: 0.03, img: "skins/MallardPhantomPack.png"}]},
-          petuh: { price: 80, skins: [{n: "P90 Purple Mist StatTrack", p: 21.32, c: "rare", w: 5.5, img: "skins/P90PurpleMist.png"},{n: "P90 Clash StatTrack", p: 26.77, c: "epic", w: 8.5, img: "skins/P90Clash.png"},{n: "P90 Revenant", p: 35.29, c: "legendary", w: 10, img: "skins/P90Revenant.png"},{n: "P90 Iron Will", p: 44.5, c: "epic", w: 11, img: "skins/P90IronWill.png"},{n: "P90 R.O.N.I.N. mk9", p: 56.33, c: "legendary", w: 13, img: "skins/P90Roninmk9.png"},{n: "P90 Z-50 F.U.J.I.N. StatTrack", p: 67, c: "epic", w: 8, img: "skins/P90Z50F.U.J.I.N.png"},{n: "P90 Data Flow StatTrack", p: 72.15, c: "epic", w: 6, img: "skins/P90DataFlow.png"},{n: "P90 Revenant StatTrack", p: 100, c: "legendary", w: 11, img: "skins/P90Revenant.png"},{n: "P90 Samurai", p: 135, c: "arcane", w: 8, img: "skins/P90Samurai.png"},{n: "P90 Dragon Flame StatTrack", p: 165, c: "legendary", w: 7.5, img: "skins/P90DragonFlame.png"},{n: "P90 Iron Will StatTrack", p: 215, c: "epic", w: 4.5, img: "skins/P90IronWill.png"},{n: "P90 Ghoul", p: 230, c: "epic", w: 3, img: "skins/P90Ghoul.png"},{n: "P90 R.O.N.I.N. mk9 StatTrack", p: 250, c: "legendary", w: 1.8, img: "skins/P90Roninmk9.png"},{n: "P90 Fusion Core StatTrack", p: 300, c: "legendary", w: 1, img: "skins/P90FusionCore.png"},{n: "P90 Burning King", p: 373.75, c: "arcane", w: 0.6, img: "skins/P90BurningKing.png"},{n: "P90 Nebula", p: 500, c: "arcane", w: 0.35, img: "skins/P90Nebula.png"},{n: "P90 Samurai StatTrack", p: 720, c: "arcane", w: 0.15, img: "skins/P90Samurai.png"},{n: "P90 Hologram StatTrack", p: 1269.8, c: "arcane", w: 0.07, img: "skins/P90Hologram.png"},{n: "P90 Ghoul StatTrack", p: 2200, c: "epic", w: 0.03, img: "skins/P90Ghoul.png"}]},
+            pass15: { price: 0, skins: [{n: "M4 Sunset", p: 1000, c: "arcane", w: 8, img: "skins/M4Sunset.png"},{n: "Kunai Reaper", p: 1250, c: "arcane", w: 10, img: "skins/KunaiReaper.png"},{n: "USP Stone Cold", p: 1500, c: "epic", w: 11, img: "skins/USPStoneCold.png"},{n: "Flip Vortex", p: 1979, c: "arcane", w: 22, img: "skins/FlipFortex.png"},{n: "Sticker Biohazard", p: 2750, c: "epic", w: 18, img: "skins/StickerBiohazard.png"},{n: "AWM Ravage StatTrack", p: 3390, c: "arcane", w: 15, img: "skins/AWMRavage.png"},{n: "M9 Bayonet Lincoln", p: 3850, c: "arcane", w: 8, img: "skins/M9BayonetLincoln.png"},{n: "Butterfly Cold Flame", p: 4200, c: "arcane", w: 4, img: "skins/ButterflyColdFlame.png"},{n: "Sticker Boom", p: 5000, c: "rare", w: 3, img: "skins/StickerBoom.png"},{n: "Karambit Frozen", p: 5200, c: "arcane", w: 1, img: "skins/KarambitFrozen.png"}]},
+            sniper: { price: 450, skins: [{n: "Mallard Snake Scales StatTrack", p: 122, c: "legendary", w: 5, img: "skins/MallardSnakeScales.png"},{n: "AWM Xenoguard StatTrack", p: 198.7, c: "rare", w: 7, img: "skins/AWMXenoguard.png"},{n: "M40 Winter Track", p: 210, c: "epic", w: 9, img: "skins/M40WinterTrack.png"},{n: "AWM Scratch StatTrack", p: 282, c: "rare", w: 11, img: "skins/AWMScratch.png"},{n: "AWM Festal Warp StatTrack", p: 367.79, c: "legendary", w: 12, img: "skins/AWMFestalWrap.png"},{n: "M40 White Ash StatTrack", p: 419.99, c: "epic", w: 13, img: "skins/M40WhiteAsh.png"},{n: "AWM System Breach", p: 500, c: "arcane", w: 12, img: "skins/AWMSystemBreach.png"},{n: "AWM Ravage", p: 567, c: "arcane", w: 10, img: "skins/AWMRavage.png"},{n: "AWM Boom StatTrack", p: 650, c: "arcane", w: 6.5, img: "skins/AWMBoom.png"},{n: "S1 Mallard Ink Wash", p: 720, c: "legendary", w: 5.5, img: "skins/S1MallardInkWash.png"},{n: "AWM Jade Stone StatTrack", p: 850, c: "legendary", w: 3.5, img: "skins/AWMJadeStone.png"},{n: "M110 Top Secret StatTrack", p: 1018.4, c: "legendary", w: 2.2, img: "skins/M110TopSecret.png"},{n: "M40 Winter Track StatTrack", p: 1186.99, c: "epic", w: 1.4, img: "skins/M40WinterTrack.png"},{n: "Mallard Ascend StatTrack", p: 1383, c: "legendary", w: 0.9, img: "skins/MallardAscend.png"},{n: "M110 Celestical Beast", p: 2295.91, c: "arcane", w: 0.5, img: "skins/M110CelesticalBeast.png"},{n: "AWM Ravage StatTrack", p: 3390, c: "arcane", w: 0.25, img: "skins/AWMRavage.png"},{n: "AWM Sport", p: 3699, c: "legendary", w: 0.15, img: "skins/AWMSport.png"},{n: "AWM System Breach StatTrack", p: 4176, c: "arcane", w: 0.07, img: "skins/AWMSystemBreach.png"},{n: "Mallard Phantom Pack StatTrack", p: 5799, c: "arcane", w: 0.03, img: "skins/MallardPhantomPack.png"}]},
+            petuh: { price: 80, skins: [{n: "P90 Purple Mist StatTrack", p: 21.32, c: "rare", w: 5.5, img: "skins/P90PurpleMist.png"},{n: "P90 Clash StatTrack", p: 26.77, c: "epic", w: 8.5, img: "skins/P90Clash.png"},{n: "P90 Revenant", p: 35.29, c: "legendary", w: 10, img: "skins/P90Revenant.png"},{n: "P90 Iron Will", p: 44.5, c: "epic", w: 11, img: "skins/P90IronWill.png"},{n: "P90 R.O.N.I.N. mk9", p: 56.33, c: "legendary", w: 13, img: "skins/P90Roninmk9.png"},{n: "P90 Z-50 F.U.J.I.N. StatTrack", p: 67, c: "epic", w: 8, img: "skins/P90Z50F.U.J.I.N.png"},{n: "P90 Data Flow StatTrack", p: 72.15, c: "epic", w: 6, img: "skins/P90DataFlow.png"},{n: "P90 Revenant StatTrack", p: 100, c: "legendary", w: 11, img: "skins/P90Revenant.png"},{n: "P90 Samurai", p: 135, c: "arcane", w: 8, img: "skins/P90Samurai.png"},{n: "P90 Dragon Flame StatTrack", p: 165, c: "legendary", w: 7.5, img: "skins/P90DragonFlame.png"},{n: "P90 Iron Will StatTrack", p: 215, c: "epic", w: 4.5, img: "skins/P90IronWill.png"},{n: "P90 Ghoul", p: 230, c: "epic", w: 3, img: "skins/P90Ghoul.png"},{n: "P90 R.O.N.I.N. mk9 StatTrack", p: 250, c: "legendary", w: 1.8, img: "skins/P90Roninmk9.png"},{n: "P90 Fusion Core StatTrack", p: 300, c: "legendary", w: 1, img: "skins/P90FusionCore.png"},{n: "P90 Burning King", p: 373.75, c: "arcane", w: 0.6, img: "skins/P90BurningKing.png"},{n: "P90 Nebula", p: 500, c: "arcane", w: 0.35, img: "skins/P90Nebula.png"},{n: "P90 Samurai StatTrack", p: 720, c: "arcane", w: 0.15, img: "skins/P90Samurai.png"},{n: "P90 Hologram StatTrack", p: 1269.8, c: "arcane", w: 0.07, img: "skins/P90Hologram.png"},{n: "P90 Ghoul StatTrack", p: 2200, c: "epic", w: 0.03, img: "skins/P90Ghoul.png"}]},
                knife: { 
                 price: 2000, 
                 skins: [
@@ -2496,7 +2503,7 @@
                             <div style="background:#1a1a1a; padding:14px 20px; border:3px solid #f1c40f; border-radius:12px; color:#f1c40f; font-weight:900; box-shadow:0 0 18px rgba(241,196,15,0.5);">
                                 Pass Case Level 15
                             </div>
-                            <div style="font-size:12px; color:#aaa;">Кейс разблокирован в вашей учётной записи (будет доступен в следующих обновлениях).</div>
+                            <div style="font-size:12px; color:#aaa;">"Кейс разблокирован в вашей учётной записи(заменяет Pass Case Level 5)!"</div>
                         </div>
                     `;
                     showDialog({
@@ -2578,10 +2585,12 @@
         }
     }
 
-        const p5ui = document.getElementById('pass5-case-ui');
-    if (p5ui) p5ui.style.display = passCase5Unlocked ? 'flex' : 'none';
-
-        equippedMedals.forEach((m, i) => {
+    const p5ui = document.getElementById('pass5-case-ui');
+    const p15ui = document.getElementById('pass15-case-ui');
+    if (p5ui) p5ui.style.display = (passCase5Unlocked && !passCase15Unlocked) ? 'flex' : 'none';
+    if (p15ui) p15ui.style.display = passCase15Unlocked ? 'flex' : 'none';
+        
+    equippedMedals.forEach((m, i) => {
         const slot = document.getElementById(`m-slot-${i}`);
         if(m) {
             let innerContent = `<b>${m.n}</b>`;
@@ -2626,6 +2635,7 @@ function saveGame() {
         ownedBackgrounds: ownedBackgrounds,
         currentBackground: currentBackground,
         passCase15Unlocked: passCase15Unlocked,
+        pass15LastOpen: pass15LastOpen,
         passXP: passXP,
         passLevel: passLevel,
         passOpened: passOpened,
@@ -2676,6 +2686,7 @@ function loadGame() {
         if(s.clickResetTime !== undefined) clickResetTime = s.clickResetTime;
         if(s.bestCraft !== undefined) bestCraft = s.bestCraft;
         if(s.bestCrash !== undefined) bestCrash = s.bestCrash;
+        if(s.pass15LastOpen !== undefined) pass15LastOpen = s.pass15LastOpen;
         if(s.ownedBackgrounds !== undefined) ownedBackgrounds = s.ownedBackgrounds;
         if(s.currentBackground !== undefined) currentBackground = s.currentBackground;
         if(s.freeHackerOpens !== undefined) freeHackerOpens = s.freeHackerOpens;
@@ -2726,7 +2737,7 @@ function loadGame() {
 
                 function checkCollectorQuest() {
             let allSkinsNames = [];
-            Object.keys(config).forEach(k => { if(k !== 'daily' && k !== 'medal' && k !== 'pass5') config[k].skins.forEach(s => allSkinsNames.push(s.n)); });
+            Object.keys(config).forEach(k => { if(k !== 'daily' && k !== 'medal' && k !== 'pass5' && k !== 'pass15') config[k].skins.forEach(s => allSkinsNames.push(s.n)); });
             const hasAll = allSkinsNames.every(name => historyObtained.includes(name));
             const btn = document.getElementById('q-collector-btn');
             const alreadyHas = inv.some(item => item.n === "COLLECTOR MEDAL");
@@ -2972,12 +2983,11 @@ function loadGame() {
             document.getElementById('promo-btn').style.display = 'block';
         }
 
-        // ПОЛНОСТЬЮ ЗАМЕНИ СВОЮ ФУНКЦИЮ checkDailyTimer() НА ЭТОТ КОРРЕКТНЫЙ ВАРИАНТ:
 function checkDailyTimer() {
     const timerEl = document.getElementById('daily-timer-ui');
     const sBtn = document.getElementById('spin-main-btn'), fBtn = document.getElementById('spin-fast-btn');
     
-    if (curCase !== 'daily' && curCase !== 'pass5') { 
+    if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') { 
         timerEl.style.display = 'none'; 
         sBtn.disabled = fBtn.disabled = false; 
         return; 
@@ -2997,6 +3007,32 @@ function checkDailyTimer() {
             const diff = (pass5LastOpen + 86400000) - Date.now();
             onPass5CaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
         }
+    } else if (curCase === 'pass15') {
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('try_open_pass15');
+        } else {
+            const diff = (pass15LastOpen + 86400000) - Date.now();
+            onPass15CaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
+        }
+    }
+}
+
+function onPass15CaseResult(success, remainingSeconds) {
+    if (curCase !== 'pass15') return;
+    const timerEl = document.getElementById('daily-timer-ui');
+    const sBtn = document.getElementById('spin-main-btn'), fBtn = document.getElementById('spin-fast-btn');
+
+    if (success) {
+        timerEl.style.display = 'none';
+        sBtn.disabled = fBtn.disabled = false;
+    } else {
+        timerEl.style.display = 'block';
+        sBtn.disabled = fBtn.disabled = true;
+        let h = Math.floor(remainingSeconds / 3600).toString().padStart(2, '0');
+        let minutes = Math.floor((remainingSeconds % 3600) / 60).toString().padStart(2, '0');
+        let seconds = (remainingSeconds % 60).toString().padStart(2, '0');
+        timerEl.innerText = `СЛЕДУЮЩИЙ ЧЕРЕЗ: ${h}:${minutes}:${seconds}`;
+        setTimeout(checkDailyTimer, 1000);
     }
 }
 
@@ -3069,14 +3105,16 @@ function onDailyCaseResult(success, remainingSeconds) {
                 titleEl.innerHTML = `DAILY CASE <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 10 часов)</span>`;
             } else if (k === 'pass5') {
                 titleEl.innerHTML = `PASS CASE LEVEL 5 <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 24 часа)</span>`;
-            } else {
+            } else if (k === 'pass15') {
+                titleEl.innerHTML = `PASS CASE LEVEL 15 <span style="font-size: 13px; color: #aaa; font-weight: normal; margin-left: 8px;">(раз в 24 часа)</span>`;
+            }  else {
                 titleEl.innerText = k.toUpperCase() + " CASE";
             }
 
 
             const ch = config[k].skins.map(s => `<span style="color:var(--${s.c})">${s.n} (${s.w}%)</span>`).join(' | ');
             document.getElementById('chance-info').innerHTML = "<b>ШАНСЫ:</b><br>" + ch;
-            document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal' || k === 'pass5') ? 'none' : 'block';
+            document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal' || k === 'pass5' || k === 'pass15') ? 'none' : 'block';
             showScreen('case-screen');
         }
 
@@ -3121,7 +3159,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
             const xpEl = document.getElementById('case-xp-display');
             if (xpEl) {
-            if (curCase === 'daily' || curCase === 'pass5' || isFreeHacker || config[curCase].price === 0) {
+            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || config[curCase].price === 0) {
                 xpEl.innerText = "+0 XP";
             } else {
                     const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
@@ -3203,7 +3241,11 @@ function onDailyCaseResult(success, remainingSeconds) {
                 if (Date.now() < dailyLastOpen + 36000000) return; 
                 dailyLastOpen = Date.now(); 
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_daily_click');
-            } else if (curCase === 'pass5') {
+            } else if (curCase === 'pass15') {
+                if (Date.now() < pass15LastOpen + 86400000) return;
+                pass15LastOpen = Date.now();
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass15_click');
+            }   else if (curCase === 'pass5') {
                 if (Date.now() < pass5LastOpen + 86400000) return;
                 pass5LastOpen = Date.now();
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass5_click');
@@ -3211,7 +3253,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 return showToast("Мало денег!", "warn");
             }
             
-            if (curCase !== 'daily' && curCase !== 'pass5') {
+            if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 if (isFreeHacker) {
                     freeHackerOpens -= qty;
                 } else {
@@ -3302,7 +3344,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 }
 
                 document.getElementById('win-total').innerText = containsMedals ? "ВЫПАЛА МЕДАЛЬ!" : `СУММА: ${t.toFixed(2)}$`;
-                updateUI(); if(curCase === 'daily' || curCase === 'pass5') checkDailyTimer();
+                updateUI(); if(curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') checkDailyTimer();
             }, fast ? 200 : dur + 200);
         }
 
