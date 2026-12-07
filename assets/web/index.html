@@ -538,7 +538,7 @@
                 0 6px 18px rgba(0, 0, 0, 0.75);
             overflow: hidden;
         }
-        .terminal-header {
+     .terminal-header {
             background: linear-gradient(90deg, #1c222b 0%, #2c3542 50%, #1c222b 100%);
             border-bottom: 1.5px solid #495361;
             padding: 7px 12px;
@@ -549,13 +549,7 @@
             text-transform: uppercase;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-        }
-        .terminal-header::after {
-            content: '● ONLINE';
-            font-size: 9px;
-            color: #2ecc71;
-            text-shadow: 0 0 6px #2ecc71;
+            justify-content: center;
         }
         .upgrade-list {
             flex: 1;
@@ -1545,7 +1539,110 @@
             text-shadow: none !important;
         }
 
- </style>
+                /* НЕОНОВЫЙ ЗАГОЛОВОК IVANDROP С БЕЛОЙ КОРОНОЙ НАД БУКВОЙ I */
+        #main-menu h1.neon-logo {
+            position: relative;
+            background: rgba(10, 12, 16, 0.78) !important;
+            padding: 8px 26px !important;
+            border-radius: 12px !important;
+            display: inline-block;
+            color: #ffffff !important;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            border: 1.5px solid rgba(255, 255, 255, 0.35);
+            text-shadow:
+                0 0 8px #ffffff,
+                0 0 18px rgba(255, 255, 255, 0.9),
+                0 0 32px rgba(255, 255, 255, 0.6) !important;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.25);
+        }
+        .logo-i-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .logo-white-crown {
+            position: absolute;
+            top: -17px;
+            left: -8px;
+            width: 22px;
+            height: 16px;
+            transform: rotate(-18deg);
+            filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px #ffffff);
+            pointer-events: none;
+        }
+
+                /* КНОПКА И СЕТКА КАРТОЧЕК ШАНСОВ В МЕНЮ КЕЙСА */
+        #toggle-chances-btn {
+            background: rgba(15, 17, 22, 0.9);
+            border: 2px solid var(--gold);
+            color: #fff;
+            padding: 9px 22px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 12px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            margin-top: 18px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+        #toggle-chances-btn:active {
+            transform: scale(0.96);
+        }
+        .chances-cards-grid {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+            gap: 10px;
+            width: 92%;
+            max-width: 900px;
+            margin: 14px auto 30px auto;
+            padding: 14px;
+            background: rgba(10, 12, 16, 0.85);
+            border: 1.5px solid #333;
+            border-radius: 12px;
+            box-sizing: border-box;
+        }
+        .chance-card {
+            position: relative;
+            padding: 18px 5px 8px 5px;
+            border-radius: 8px;
+            text-align: center;
+            color: #fff;
+            text-shadow: 1px 1px 2px #000;
+            font-size: 9px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .chance-card .skin-thumb {
+            width: 46px;
+            height: 46px;
+            margin-bottom: 4px;
+        }
+        .chance-pct-badge {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            background: rgba(0, 0, 0, 0.78);
+            color: #f1c40f;
+            font-size: 8px;
+            font-weight: 900;
+            padding: 1px 5px;
+            border-radius: 4px;
+            border: 1px solid rgba(241, 196, 15, 0.45);
+            text-shadow: none;
+        }
+        .chance-price-tag {
+            margin-top: 3px;
+            color: #a3ffcb;
+            font-weight: 900;
+            font-size: 9px;
+        }
+
+</style>
 </head>
 <body>
     <!-- НАЧАЛЬНЫЙ ЭКРАН -->
@@ -1572,7 +1669,7 @@
     </div>
 
         <div id="main-menu" style="text-align:center; margin-top: 50px; position: relative;">
-        <h1>IvanDrop</h1>
+                <h1 class="neon-logo"><span class="logo-i-wrap"><svg class="logo-white-crown" viewBox="0 0 24 18" fill="#ffffff"><path d="M2 15L0 4L7 9L12 1L17 9L24 4L22 15H2ZM2 17H22V18H2V17Z"/></svg>I</span>vanDrop</h1>
                          <div id="cases-grid" style="display:flex; flex-direction:column; align-items:center; margin-top:25px; padding: 0 20px; max-width: 1000px; margin-left:auto; margin-right:auto; position: relative; z-index: 10;">
             
             <!-- 1. КОЛЛЕКЦИЯ: СКИЛЛ -->
@@ -1719,8 +1816,10 @@
                 <button id="sell-all-btn" class="btn" style="background:var(--green)" onclick="sellLast()">ПРОДАТЬ ВСЁ</button>
                 <button class="btn" onclick="resetUI()">ОК</button>
             </div>
+            <div>
+            <button id="toggle-chances-btn" onclick="toggleChancesPanel()">📊 ПОКАЗАТЬ ШАНСЫ</button>
         </div>
-        <div id="chance-info" style="margin-top:20px; font-size:12px; color:#aaa; line-height: 1.4; padding: 20px;"></div>
+        <div id="chance-info" class="chances-cards-grid"></div>
     </div>
 
     <div id="games-modal" class="modal">
@@ -3085,6 +3184,18 @@ function onDailyCaseResult(success, remainingSeconds) {
     }
 }
 
+        let chancesOpen = false;
+        function toggleChancesPanel() {
+            chancesOpen = !chancesOpen;
+            const box = document.getElementById('chance-info');
+            const btn = document.getElementById('toggle-chances-btn');
+            if (box) box.style.display = chancesOpen ? 'grid' : 'none';
+            if (btn) {
+                btn.innerText = chancesOpen ? '🔼 СКРЫТЬ ШАНСЫ' : '📊 ПОКАЗАТЬ ШАНСЫ';
+                if (!chancesOpen) btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
 
 
         function selectCase(k) {
@@ -3112,8 +3223,27 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
 
 
-            const ch = config[k].skins.map(s => `<span style="color:var(--${s.c})">${s.n} (${s.w}%)</span>`).join(' | ');
-            document.getElementById('chance-info').innerHTML = "<b>ШАНСЫ:</b><br>" + ch;
+                        chancesOpen = false;
+            const chanceBox = document.getElementById('chance-info');
+            const chanceBtn = document.getElementById('toggle-chances-btn');
+            if (chanceBox) {
+                chanceBox.style.display = 'none';
+                const cardsHTML = config[k].skins.map(s => `
+                    <div class="chance-card rarity-${s.c} ${getGlowClass(s.n, s.p, config[k].price)}">
+                        <div class="chance-pct-badge">${s.w}%</div>
+                        ${getSkinImgHTML(s.img)}
+                        <div>${s.n}</div>
+                        ${getSTBadge(s.n)}
+                        ${s.isMedal ? '' : `<div class="chance-price-tag">${s.p}$</div>`}
+                    </div>
+                `).join('');
+                chanceBox.innerHTML = cardsHTML + `
+                    <div style="grid-column: 1 / -1; text-align: center; margin-top: 8px;">
+                        <button class="btn" style="background:#333; border:1.5px solid var(--gold); padding:9px 26px; font-size:12px; font-weight:900;" onclick="toggleChancesPanel()">🔼 СКРЫТЬ ШАНСЫ</button>
+                    </div>
+                `;
+            }
+            if (chanceBtn) chanceBtn.innerText = '📊 ПОКАЗАТЬ ШАНСЫ';
             document.getElementById('qty-selector').style.display = (k === 'daily' || k === 'medal' || k === 'pass5' || k === 'pass15') ? 'none' : 'block';
             showScreen('case-screen');
         }
