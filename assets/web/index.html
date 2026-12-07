@@ -742,6 +742,7 @@
         .border-pink { border: 2px solid #fd79a8 !important; box-shadow: 0 0 15px rgba(253, 121, 168, 0.6) !important; }
         .border-red { border: 2px solid #e74c3c !important; box-shadow: 0 0 15px rgba(231, 76, 60, 0.6) !important; }
         .border-gold { border: 2px solid #f1c40f !important; box-shadow: 0 0 15px rgba(241, 196, 15, 0.7) !important; }
+        .border-gray { border: 2px solid #95a5a6 !important; box-shadow: 0 0 15px rgba(149, 165, 166, 0.6) !important; }
 
                 /* Профиль теперь является полноценным отдельным окном со своим фоном */
         #profile-modal { 
@@ -2087,21 +2088,19 @@
     </div>
        <div id="pass-burst-overlay"></div>
     
-            <!-- ОКНО ВЫБОРА ПОДАРОЧНОЙ КОРОБКИ (10 УРОВЕНЬ PASS) -->
+        <!-- ОКНО ВЫБОРА ПОДАРОЧНОЙ КОРОБКИ (PASS) -->
     <div id="pass-gift-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
         <div class="dialog-gold" style="background:#121216; color:#fff; max-width:390px; width:100%; padding:24px 20px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out;">
             <div style="font-size:18px; font-weight:900; color:#f1c40f; text-transform:uppercase;">🎁 ВЫБЕРИТЕ ПОДАРОК</div>
             <div class="gift-boxes-row">
-                <div class="gift-box-item" onclick="pickPassGift10(0)"><div class="gift-bow">🎀</div></div>
-                <div class="gift-box-item" onclick="pickPassGift10(1)"><div class="gift-bow">🎀</div></div>
+                <div class="gift-box-item" onclick="pickPassGift(0)"><div class="gift-bow">🎀</div></div>
+                <div class="gift-box-item" onclick="pickPassGift(1)"><div class="gift-bow">🎀</div></div>
             </div>
-            <div style="font-size:13px; font-weight:bold; color:#ddd; margin-bottom:8px;">Коробки с дропом (50% / 50%):</div>
-            <div style="font-size:12px; color:#f1c40f; font-weight:bold; line-height:1.5; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;">
-                • Sticker Zone Spatter Reflex (435$) — 50%<br>
-                • Sticker Legends Gold (1010$) — 50%
-            </div>
+            <div id="pass-gift-subtitle" style="font-size:13px; font-weight:bold; color:#ddd; margin-bottom:8px;">Коробки с дропом:</div>
+            <div id="pass-gift-info" style="font-size:12px; color:#f1c40f; font-weight:bold; line-height:1.5; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;"></div>
         </div>
     </div>
+ </div>
 
     <script>
         let sdk = null;
@@ -2253,8 +2252,8 @@
         function getSkinImgHTML(img) { return img ? `<img src="${img}" class="skin-thumb" onerror="this.style.display='none'">` : ""; }
 
         
-         let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false;
-          const passLevelsConfig = {
+                 let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false, passCase15Unlocked = false;
+        const passLevelsConfig = {
             1: { xp: 250, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             2: { xp: 500, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
             3: { xp: 900, type: 'skin', skin: { n: "UMP45 Industrial ST", p: 44, c: "epic", img: "skins/UMP45Industrial.png" }, burstClass: 'burst-purple', burstHTML: '<img src="skins/UMP45Industrial.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
@@ -2265,22 +2264,49 @@
             8: { xp: 8000, type: 'money', amount: 300, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             9: { xp: 10000, type: 'free_hacker', burstClass: 'burst-green', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>HACKER</div>' },
             10: { xp: 15000, type: 'gift_box_10', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
-            11: { xp: 18500, type: 'skin', skin: { n: "Gloves Artificer", p: 1000, c: "arcane", img: "skins/GlovesArtificer.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/GlovesArtificer.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' }
-          };
+            11: { xp: 18500, type: 'skin', skin: { n: "Gloves Artificer", p: 1000, c: "arcane", img: "skins/GlovesArtificer.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/GlovesArtificer.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            12: { xp: 23500, type: 'border_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
+            13: { xp: 29000, type: 'money', amount: 1500, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            14: { xp: 37000, type: 'gift_box_14', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
+            15: { xp: 44500, type: 'pass_case_15', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #f1c40f; background:#1a1a1a; color:#f1c40f; border-radius:6px;">Pass Case 15</div>' }
+        };
 
+        let giftPicked = false;
+        let currentGiftLevel = 10;
 
-        let gift10Picked = false;
-        function pickPassGift10(boxIdx) {
-            if (gift10Picked) return;
-            gift10Picked = true;
+        function openPassGiftModal(lvl) {
+            giftPicked = false;
+            currentGiftLevel = lvl;
+            const subEl = document.getElementById('pass-gift-subtitle');
+            const infoEl = document.getElementById('pass-gift-info');
+
+            if (lvl === 10) {
+                subEl.innerText = "Коробки с дропом (50% / 50%):";
+                infoEl.innerHTML = "• Sticker Zone Spatter Reflex (435$) — 50%<br>• Sticker Legends Gold (1010$) — 50%";
+            } else if (lvl === 14) {
+                subEl.innerText = "Коробки с дропом (70% / 30%):";
+                infoEl.innerHTML = "• Gloves Stream (1000$) — 70%<br>• Sticker Sandstone Gold (2500$) — 30%";
+            }
+            document.getElementById('pass-gift-overlay').style.display = 'flex';
+        }
+
+        function pickPassGift(boxIdx) {
+            if (giftPicked) return;
+            giftPicked = true;
             document.getElementById('pass-gift-overlay').style.display = 'none';
 
-            // 50% / 50% между Sticker Zone Spatter Reflex (435$) и Sticker Legends Gold (1010$)
-            const rewardPool = [
-                { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 },
-                { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 }
-            ];
-            const wonSkin = Math.random() < 0.5 ? rewardPool[0] : rewardPool[1];
+            let wonSkin;
+            if (currentGiftLevel === 14) {
+                // 70% — Gloves Stream (1000$), 30% — Sticker Sandstone Gold (2500$)
+                wonSkin = Math.random() < 0.7
+                    ? { n: "Gloves Stream", p: 1000, c: "arcane", img: "skins/GlovesStream.png", scp: 555 }
+                    : { n: "Sticker Sandstone Gold", p: 2500, c: "arcane", img: "skins/StickerSandstoneGold.png", scp: 300 };
+            } else {
+                // 50% / 50% (10 уровень)
+                wonSkin = Math.random() < 0.5
+                    ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
+                    : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
+            }
 
             inv.push({ ...wonSkin });
             addToHistory(wonSkin.n);
@@ -2304,6 +2330,7 @@
                 confirmText: 'ЗАБРАТЬ'
             });
         }
+
 
                 function addPassXP(amount) {
             if (!amount || amount <= 0) return;
@@ -2449,9 +2476,36 @@
                         type: 'gold',
                         confirmText: 'ОК'
                     });
-                } else if (cfg.type === 'gift_box_10') {
-                    gift10Picked = false;
-                    document.getElementById('pass-gift-overlay').style.display = 'flex';
+              } else if (cfg.type === 'gift_box_10') {
+                    openPassGiftModal(10);
+                } else if (cfg.type === 'border_gray') {
+                    if (!ownedBorders.includes('gray')) ownedBorders.push('gray');
+                    updateUI();
+                    showDialog({
+                        title: `🔲 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили эксклюзивную серую рамку статистики! Она добавлена в раздел «Кастомизация».`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'gift_box_14') {
+                    openPassGiftModal(14);
+                } else if (cfg.type === 'pass_case_15') {
+                    passCase15Unlocked = true;
+                    updateUI();
+                    const caseHTML = `
+                        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+                            <div style="background:#1a1a1a; padding:14px 20px; border:3px solid #f1c40f; border-radius:12px; color:#f1c40f; font-weight:900; box-shadow:0 0 18px rgba(241,196,15,0.5);">
+                                Pass Case Level 15
+                            </div>
+                            <div style="font-size:12px; color:#aaa;">Кейс разблокирован в вашей учётной записи (будет доступен в следующих обновлениях).</div>
+                        </div>
+                    `;
+                    showDialog({
+                        title: `👑 НАГРАДА УРОВНЯ ${lvl}`,
+                        html: caseHTML,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
                 }
             }, 1050);
         }
@@ -2572,6 +2626,7 @@ function saveGame() {
         currentBalColor: currentBalColor,
         ownedBackgrounds: ownedBackgrounds,
         currentBackground: currentBackground,
+        passCase15Unlocked: passCase15Unlocked,
         passXP: passXP,
         passLevel: passLevel,
         passOpened: passOpened,
@@ -2632,6 +2687,7 @@ function loadGame() {
         if(s.currentSoundPack !== undefined) currentSoundPack = s.currentSoundPack;
         if(s.ownedBalColors !== undefined) ownedBalColors = s.ownedBalColors;
         if(s.currentBalColor !== undefined) currentBalColor = s.currentBalColor;
+        if(s.passCase15Unlocked !== undefined) passCase15Unlocked = s.passCase15Unlocked;
         if(s.passXP !== undefined) passXP = s.passXP;
         if(s.passLevel !== undefined) passLevel = s.passLevel;
         if(s.passOpened !== undefined) passOpened = s.passOpened;
@@ -4006,9 +4062,9 @@ function processPromoLogic(p) {
         ];
 
 
-        // --- БАЗА ДАННЫХ РАМОК ДЛЯ СТАТИСТИКИ ---
-        const borderStore = [
+           const borderStore = [
             { id: 'none', name: 'Без рамки', price: 0, cssClass: 'border-none' },
+            { id: 'gray', name: 'Серая рамка (PASS)', price: 0, cssClass: 'border-gray', passOnly: true },
             { id: 'white', name: 'Белая рамка', price: 10000, cssClass: 'border-white' },
             { id: 'blue', name: 'Синяя рамка', price: 20000, cssClass: 'border-blue' },
             { id: 'green', name: 'Зелёная рамка', price: 30000, cssClass: 'border-green' },
@@ -4016,6 +4072,7 @@ function processPromoLogic(p) {
             { id: 'red', name: 'Красная рамка', price: 80000, cssClass: 'border-red' },
             { id: 'gold', name: 'Золотая рамка', price: 100000, cssClass: 'border-gold' }
         ];
+
           
                 const balColorStore = [
             { id: 'default', name: 'Стандартный (Зеленый)', price: 0, cssClass: 'color-bal-default' },
@@ -4099,8 +4156,7 @@ function processPromoLogic(p) {
                 });
             }
                    
-          // 4. Рендерим Рамки статистики
-            const borderGrid = document.getElementById('custom-borders-grid');
+           const borderGrid = document.getElementById('custom-borders-grid');
             if(borderGrid) {
                 borderGrid.innerHTML = "";
                 borderStore.forEach(b => {
@@ -4111,15 +4167,19 @@ function processPromoLogic(p) {
                     card.style.background = '#222';
                     card.style.border = isActive ? '2px solid #2ecc71' : '1px solid #444';
                     card.style.padding = '15px 10px';
-                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : `КУПИТЬ ${b.price}$`);
-                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : "background:var(--green);");
+
+                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : (b.passOnly ? "ТОЛЬКО В PASS" : `КУПИТЬ ${b.price}$`));
+                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : (b.passOnly ? "background:#222; color:#666; cursor:not-allowed;" : "background:var(--green);"));
+                    let clickAttr = (!isOwned && b.passOnly) ? "" : `onclick="handleBorderAction('${b.id}', ${b.price})"`;
+
                     card.innerHTML = `
                         <b style="font-size:11px; display:block; margin-bottom:10px;">${b.name}</b>
-                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" onclick="handleBorderAction('${b.id}', ${b.price})">${actionBtnText}</button>
+                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" ${clickAttr}>${actionBtnText}</button>
                     `;
                     borderGrid.appendChild(card);
                 });
             }
+
                    
                         const balColorGrid = document.getElementById('custom-bal-colors-grid');
             if(balColorGrid) {
