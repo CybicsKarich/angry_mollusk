@@ -2503,7 +2503,7 @@
                             <div style="background:#1a1a1a; padding:14px 20px; border:3px solid #f1c40f; border-radius:12px; color:#f1c40f; font-weight:900; box-shadow:0 0 18px rgba(241,196,15,0.5);">
                                 Pass Case Level 15
                             </div>
-                            <div style="font-size:12px; color:#aaa;">"Кейс разблокирован в вашей учётной записи(заменяет Pass Case Level 5)!"</div>
+                            <div style="font-size:12px; color:#aaa;">Кейс разблокирован в вашей учётной записи(заменяет Pass Case Level 5)!</div>
                         </div>
                     `;
                     showDialog({
@@ -3150,7 +3150,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             document.getElementById('result-summary').style.display = 'none';
             document.getElementById('action-btns').style.display = 'block';
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
-            if (curCase === 'daily' || curCase === 'pass5') {
+            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО";
             } else if (curCase === 'hacker' && freeHackerOpens >= qty) {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (ПРОМОКОД)";
