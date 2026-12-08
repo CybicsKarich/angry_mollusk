@@ -1098,7 +1098,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           }
         },
       )
-      ..loadFlutterAsset(widget.assetPath);
+    ..loadFlutterAsset('assets/web/index.html');
   }
 
   @override
@@ -1144,7 +1144,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        widget.title,
+                       'Игра: IvanDrop',
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
