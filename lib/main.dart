@@ -1032,35 +1032,18 @@ class HtmlGameScreen extends StatefulWidget {
 
 class _HtmlGameScreenState extends State<HtmlGameScreen> {
   late final WebViewController _controller;
+  bool _isTopBarVisible = true; // Состояние: показана ли верхняя оранжевая плашка
 
- // ЗАМЕНИТЬ СТРОГО ТОЧЕЧНО ВНУТРИ _HtmlGameScreenState В LIB/MAIN.DART:
   @override
   void initState() {
     super.initState();
+
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
-      // Добавляем канал связи с IvanDrop
+      ..setBackgroundColor(const Color(0xFF0A0A0A))
       ..addJavaScriptChannel(
         'FlutterIvanDrop',
         onMessageReceived: (JavaScriptMessage message) async {
-           // Если JS запросил проверку доступа к вводу промокода (3 часа КД)
-          if (message.message == 'try_activate_promo') {
-            bool canActivate = await MainMenuScreen.canActivatePromo();
-            if (canActivate) {
-              // Только разрешаем ввод! Время на диск пока НЕ пишем
-              _controller.runJavaScript('onPromoResult(true, 0);');
-            } else {
-              final remaining = await MainMenuScreen.getRemainingPromoTime();
-              _controller.runJavaScript('onPromoResult(false, ${remaining.inSeconds});');
-            }
-          }
-          // Фиксируем старт 3-часового таймера ТОЛЬКО при успешном вводе рабочего промокода
-          if (message.message == 'save_promo_activation') {
-            await MainMenuScreen.savePromoActivationTime();
-          }
-          
-          // ТОЧЕЧНО ПРОПИСАТЬ ВНУТРИ КАНАЛА addJavaScriptChannel В LIB/MAIN.DART:
           if (message.message == 'try_open_daily') {
             final remaining = await MainMenuScreen.getRemainingDailyCaseTime();
             if (remaining.inSeconds == 0) {
@@ -1069,12 +1052,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
               _controller.runJavaScript('onDailyCaseResult(false, ${remaining.inSeconds});');
             }
           }
-          
-          // Ловим сигнал о том, что рулетка реально закрутилась, и пишем время на диск
+
           if (message.message == 'save_daily_click') {
             await MainMenuScreen.saveDailyCaseOpenTime();
           }
-                   if (message.message == 'try_open_pass5') {
+
+          if (message.message == 'try_open_pass5') {
             final remaining = await MainMenuScreen.getRemainingPass5CaseTime();
             if (remaining.inSeconds == 0) {
               _controller.runJavaScript('onPass5CaseResult(true, 0);');
@@ -1086,6 +1069,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           if (message.message == 'save_pass5_click') {
             await MainMenuScreen.savePass5CaseOpenTime();
           }
+
           if (message.message == 'try_open_pass15') {
             final remaining = await MainMenuScreen.getRemainingPass15CaseTime();
             if (remaining.inSeconds == 0) {
@@ -1098,25 +1082,124 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           if (message.message == 'save_pass15_click') {
             await MainMenuScreen.savePass15CaseOpenTime();
           }
+
+          if (message.message == 'try_activate_promo') {
+            bool canActivate = await MainMenuScreen.canActivatePromo();
+            if (canActivate) {
+              _controller.runJavaScript('onPromoResult(true, 0);');
+            } else {
+              final remaining = await MainMenuScreen.getRemainingPromoTime();
+              _controller.runJavaScript('onPromoResult(false, ${remaining.inSeconds});');
+            }
+          }
+
+          if (message.message == 'save_promo_activation') {
+            await MainMenuScreen.savePromoActivationTime();
+          }
         },
       )
-      ..loadFlutterAsset('assets/web/index.html');
+      ..loadFlutterAsset(widget.assetPath);
   }
-
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Сверху делаем маленькую мультяшную панель, чтобы можно было выйти обратно в меню
-      appBar: AppBar(
-        title: const Text("ИГРА: IVANDROP", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        backgroundColor: const Color(0xFFFBC02D),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.pop(context), // Выход в меню дисклеймера
+      backgroundColor: const Color(0xFF0A0A0A),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Основной WebView на весь экран
+            Positioned.fill(
+              child: WebViewWidget(controller: _controller),
+            ),
+
+            // Выдвижная оранжевая верхняя плашка
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              top: _isTopBarVisible ? 0 : -56,
+              left: 0,
+              right: 0,
+              height: 44,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF8C00),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.5),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        widget.title,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    // Кнопка сворачивания плашки вверх
+                    InkWell(
+                      onTap: () => setState(() => _isTopBarVisible = false),
+                      borderRadius: BorderRadius.circular(8),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.25),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(Icons.keyboard_arrow_up, color: Colors.white, size: 20),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Мини-кнопка (язычок) сверху слева для возврата плашки, когда она скрыта
+            if (!_isTopBarVisible)
+              Positioned(
+                top: 0,
+                left: 12,
+                child: GestureDetector(
+                  onTap: () => setState(() => _isTopBarVisible = true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFF8C00).withOpacity(0.9),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(10),
+                        bottomRight: Radius.circular(10),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.6),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.keyboard_arrow_down, color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
-      body: WebViewWidget(controller: _controller), // Рисуем HTML игру на весь экран смартфона!
     );
   }
 }
