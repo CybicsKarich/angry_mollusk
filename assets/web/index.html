@@ -3677,8 +3677,14 @@ function onDailyCaseResult(success, remainingSeconds) {
                 setTimeout(() => { 
                     document.body.classList.remove('explosion-effect'); 
                     showToast("💣 БАБАХ!", "lose");
+                    const loseXP = Number((mineBet * 0.1).toFixed(1));
+                    if (loseXP > 0) {
+                        addPassXP(loseXP);
+                        setTimeout(() => showToast(`⚡ +${loseXP} XP в PASS!`, "win"), 1100);
+                    }
                     resetMinesUI(); 
                 }, 600);
+
             } else {
                 cells[idx].innerText = "💎"; cells[idx].style.background = "green"; mineSteps++;
                 const takeBtn = document.getElementById('mine-take-btn');
@@ -3689,13 +3695,29 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
         }
 
-        function takeMines() {
+       function takeMines() {
             if(!mineActive || mineSteps === 0) return;
             let currentMult = mineMults[mineCount][mineSteps-1] || 1;
             if(currentMult >= 12.0) minesMedalUnlocked = true;
-            let win = (mineBet || 0) * currentMult; bal += win; mineActive = false;
-            playSnd(880, 'sine', 0.5, 0.2); showToast(`💎 Выигрыш: ${win.toFixed(2)}$`, "win"); resetMinesUI(); updateUI();
+            let win = (mineBet || 0) * currentMult; 
+            bal += win; 
+            mineActive = false;
+            playSnd(880, 'sine', 0.5, 0.2); 
+            showToast(`💎 Выигрыш: ${win.toFixed(2)}$`, "win"); 
+
+            if (currentMult >= 1.5) {
+                const winXP = Number(((win - mineBet) * 0.1).toFixed(1));
+                if (winXP > 0) {
+                    addPassXP(winXP);
+                    setTimeout(() => showToast(`⚡ +${winXP} XP в PASS!`, "win"), 1100);
+                }
+            }
+
+            resetMinesUI(); 
+            updateUI();
         }
+
+
 
         function drawCrash() {
             const canvas = document.getElementById('crash-canvas'); if(!canvas) return;
@@ -3708,7 +3730,14 @@ function onDailyCaseResult(success, remainingSeconds) {
             let val = parseFloat(document.getElementById('crash-bet').value); crashLimit = parseFloat(document.getElementById('crash-auto').value);
             if(isNaN(val) || val < 1 || bal < val) return showToast("Мало денег!", "warn");
             bal -= val; crashBet = val; crashActive = true; crashCurMult = 1.00; crashPoints = [1.00];
-            crashPoint = (Math.random() < 0.5) ? (1.01 + Math.random()*0.9) : (2.0 + Math.pow(Math.random(), 2)*15);
+                        const rCrash = Math.random();
+            if (rCrash < 0.60) {
+                crashPoint = 1.01 + Math.random() * 0.98; // 60%: падает до 2x (1.01x - 1.99x)
+            } else if (rCrash < 0.92) {
+                crashPoint = 2.0 + Math.pow(Math.random(), 1.5) * 10.99; // 32%: от 2.00x до 12.99x (итого 92% ниже 13x)
+            } else {
+                crashPoint = 13.0 + Math.pow(Math.random(), 2.2) * 87.0; // 8%: от 13.00x до 100.00x
+            }
             const takeBtn = document.getElementById('crash-take-btn');
             document.getElementById('crash-start-btn').style.display = 'none';
             takeBtn.style.display = 'block'; takeBtn.disabled = false;
@@ -3718,21 +3747,45 @@ function onDailyCaseResult(success, remainingSeconds) {
                 takeBtn.innerText = `ЗАБРАТЬ ${(crashBet * crashCurMult).toFixed(2)}$`;
                 drawCrash(); playSnd(200 + (crashCurMult * 50), 'sine', 0.05, 0.01);
                 if(crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
-                if(crashCurMult >= crashPoint) {
+               if(crashCurMult >= crashPoint) {
                     clearInterval(crashInterval); crashActive = false;
-                    takeBtn.disabled = true; // Блокируем кнопку СРАЗУ
+                    takeBtn.disabled = true;
                     document.getElementById('crash-mult-display').style.color = 'red'; playSnd(100, 'sawtooth', 0.5, 0.1);
-                    setTimeout(() => { showToast("📈 КРАШ!", "lose"); resetCrashUI(); }, 500);
+                    setTimeout(() => { 
+                        showToast("📈 КРАШ!", "lose"); 
+                        const loseXP = Number((crashBet * 0.1).toFixed(1));
+                        if (loseXP > 0) {
+                            addPassXP(loseXP);
+                            setTimeout(() => showToast(`⚡ +${loseXP} XP в PASS!`, "win"), 1100);
+                        }
+                        resetCrashUI(); 
+                    }, 500);
                 }
+
             }, 60);
         }
 
-        function takeCrash() {
-            if(!crashActive) return; // Нельзя забрать после краша
+         function takeCrash() {
+            if(!crashActive) return;
             if(crashCurMult >= 10.0) crashMedalUnlocked = true;
-            let win = (crashBet || 0) * crashCurMult; bal += win; if(win > bestCrash) bestCrash = win;
-            crashActive = false; clearInterval(crashInterval); resetCrashUI();
+            let win = (crashBet || 0) * crashCurMult; 
+            bal += win; 
+            if(win > bestCrash) bestCrash = win;
+
+            if (crashCurMult >= 1.5) {
+                const winXP = Number(((win - crashBet) * 0.1).toFixed(1));
+                if (winXP > 0) {
+                    addPassXP(winXP);
+                    showToast(`⚡ +${winXP} XP в PASS!`, "win");
+                }
+            }
+
+            crashActive = false; 
+            clearInterval(crashInterval); 
+            resetCrashUI();
         }
+
+
 
         function resetCrashUI() { clearInterval(crashInterval); document.getElementById('crash-start-btn').style.display = 'block'; document.getElementById('crash-take-btn').style.display = 'none'; document.getElementById('crash-mult-display').style.color = 'white'; updateUI(); }
 
@@ -4081,6 +4134,13 @@ function processPromoLogic(p) {
                         inv.push({...res, scp: cost / 10});
                         addToHistory(res.n);
 
+                        const craftXP = Number((cost * 0.1).toFixed(1));
+                        if (craftXP > 0) {
+                            addPassXP(craftXP);
+                            setTimeout(() => showToast(`⚡ +${craftXP} XP в PASS!`, "win"), 1100);
+                        }
+
+
                         isCrafting = false;
                         if (craftModal) {
                             craftModal.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -4218,7 +4278,7 @@ function processPromoLogic(p) {
                 } else {
                     inv.splice(actualIdx, 1);
 
-                    if (isSuccess) {
+                                        if (isSuccess) {
                         if (upChance < 9.0) upgradeMedalUnlocked = true;
                         inv.push({...upRightSkin, scp: upRightSkin.p / 2});
                         addToHistory(upRightSkin.n);
@@ -4229,6 +4289,12 @@ function processPromoLogic(p) {
                         }
                         playSnd(880, 'sine', 0.5, 0.1);
                         showToast("⚡ УСПЕХ!", "win");
+
+                        const upWinXP = Number(((upRightSkin.p - lockedPrice) * 0.1).toFixed(1));
+                        if (upWinXP > 0) {
+                            addPassXP(upWinXP);
+                            setTimeout(() => showToast(`⚡ +${upWinXP} XP в PASS!`, "win"), 1100);
+                        }
                     } else {
                         if (wrapEl) {
                             wrapEl.classList.add('reactor-lose');
@@ -4236,6 +4302,12 @@ function processPromoLogic(p) {
                         }
                         playSnd(150, 'sawtooth', 0.5, 0.1);
                         showToast("❌ ПРОВАЛ!", "lose");
+
+                        const upLoseXP = Number((lockedPrice * 0.1).toFixed(1));
+                        if (upLoseXP > 0) {
+                            addPassXP(upLoseXP);
+                            setTimeout(() => showToast(`⚡ +${upLoseXP} XP в PASS!`, "win"), 1100);
+                        }
                     }
                 }
 
@@ -4729,8 +4801,14 @@ function processPromoLogic(p) {
                 setTimeout(() => {
                     document.body.classList.remove('explosion-effect');
                     showToast("💣 БОМБА! Вы потеряли ставку.", "lose");
+                    const loseXP = Number((towerBet * 0.1).toFixed(1));
+                    if (loseXP > 0) {
+                        addPassXP(loseXP);
+                        setTimeout(() => showToast(`⚡ +${loseXP} XP в PASS!`, "win"), 1100);
+                    }
                     resetTowerUI();
                 }, 600);
+
             } else {
                 // Успешный подъем!
                 clickedCell.innerText = "💎";
@@ -4748,20 +4826,26 @@ function processPromoLogic(p) {
                 const takeBtn = document.getElementById('tower-take-btn');
                 let currentWin = towerBet * towerMults[towerStep - 1];
 
-                                if (towerStep === 5) {
+                 if (towerStep === 5) {
                     bal += currentWin;
                     towerActive = false;
-                    kingMountainMedalUnlocked = true; // Разблокируем медаль за прохождение!
+                    kingMountainMedalUnlocked = true;
                     playSnd(880, 'sine', 0.6, 0.2);
+                    const winXP = Number(((currentWin - towerBet) * 0.1).toFixed(1));
+                    if (winXP > 0) {
+                        addPassXP(winXP);
+                        showToast(`⚡ +${winXP} XP в PASS!`, "win");
+                    }
                     showDialog({
-    title: "👑 ПОЗДРАВЛЯЕМ!",
-    text: `Вы прошли всю башню удачи и забираете максимальный куш: ${currentWin.toFixed(2)}$!`,
-    type: "gold",
-    confirmText: "ЗАБРАТЬ"
-});
+                        title: "👑 ПОЗДРАВЛЯЕМ!",
+                        text: `Вы прошли всю башню удачи и забираете максимальный куш: ${currentWin.toFixed(2)}$!`,
+                        type: "gold",
+                        confirmText: "ЗАБРАТЬ"
+                    });
                     resetTowerUI();
                     updateUI();
                 }
+
                     else {
                     // Игра продолжается. Переключаем подсветку активного этажа
                     currentRow.classList.remove('active-row');
@@ -4775,8 +4859,7 @@ function processPromoLogic(p) {
             }
         }
 
-        // 4. Ручной забор выигранных денег
-        function takeTower() {
+          function takeTower() {
             if (!towerActive || towerStep === 0) return;
 
             let currentMult = towerMults[towerStep - 1];
@@ -4786,9 +4869,18 @@ function processPromoLogic(p) {
 
             playSnd(880, 'sine', 0.5, 0.2);
             showToast(`🏰 Вы забрали деньги! Выигрыш: ${win.toFixed(2)}$ (${currentMult}x)`, "win");
+
+            const winXP = Number(((win - towerBet) * 0.1).toFixed(1));
+            if (winXP > 0) {
+                addPassXP(winXP);
+                setTimeout(() => showToast(`⚡ +${winXP} XP в PASS!`, "win"), 1100);
+            }
+
             resetTowerUI();
             updateUI();
         }
+
+
 
                             // Функция генерации элементов денежного дождя по всей ширине медали
         function getSheikhRainHTML() {
