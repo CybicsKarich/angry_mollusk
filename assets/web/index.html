@@ -4219,9 +4219,15 @@ function processPromoLogic(p) {
             selectUpRight(bestMatch.n, bestMatch.p, bestMatch.c, bestMatch.img || '');
             playSnd(650, 'sine', 0.08, 0.05);
 
-            // Прокручиваем правый список к выбранной цели
-            const activeItem = document.querySelector('#up-list-all .up-item.active');
-            if (activeItem) activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            // Прокручиваем ТОЛЬКО внутренний правый список, не сдвигая весь экран вниз
+            const listEl = document.getElementById('up-list-all');
+            const activeItem = listEl ? listEl.querySelector('.up-item.active') : null;
+            if (listEl && activeItem) {
+                listEl.scrollTo({
+                    top: activeItem.offsetTop - listEl.offsetTop - (listEl.clientHeight / 2) + (activeItem.clientHeight / 2),
+                    behavior: 'smooth'
+                });
+            }
         }
 
        
