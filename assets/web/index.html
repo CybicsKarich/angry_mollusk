@@ -3864,15 +3864,16 @@ function onDailyCaseResult(success, remainingSeconds) {
                     }
                     resetMinesUI(); 
                 }, 600);
+          } else {
+                cells[idx].innerText = "💎"; 
+                cells[idx].style.background = "green"; 
+                mineSteps++;
+                let stepMult = mineMults[mineCount][mineSteps - 1] || 1;
+                if (stepMult >= 3.0) passMines3xReached = true;
 
-            } 
-            let stepMult = mineMults[mineCount][mineSteps - 1] || 1;
-            if (stepMult >= 3.0) passMines3xReached = true;
-               else {
-                cells[idx].innerText = "💎"; cells[idx].style.background = "green"; mineSteps++;
                 const takeBtn = document.getElementById('mine-take-btn');
-                takeBtn.style.display = 'block'; // Показываем после открытия клетки
-                let win = (mineBet || 0) * (mineMults[mineCount][mineSteps-1] || 1);
+                takeBtn.style.display = 'block';
+                let win = (mineBet || 0) * stepMult;
                 takeBtn.innerText = `ЗАБРАТЬ ${win.toFixed(2)}$`;
                 playSnd(600 + mineSteps*100, 'sine', 0.1, 0.1);
             }
