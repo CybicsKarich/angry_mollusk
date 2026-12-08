@@ -1692,6 +1692,91 @@
             color: #000;
         }
 
+                /* ОКНО ЗАДАНИЙ PASS */
+        #pass-tasks-modal {
+            background: radial-gradient(circle at 50% 20%, #232830 0%, #0e1014 80%) !important;
+            z-index: 22000 !important;
+            padding-top: 16px !important;
+        }
+        .tasks-stage-header {
+            background: linear-gradient(90deg, #1b2028 0%, #2c3440 50%, #1b2028 100%);
+            border: 2px solid #d4a017;
+            border-radius: 10px;
+            padding: 8px 24px;
+            color: #f1c40f;
+            font-weight: 900;
+            font-size: 15px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+        }
+        .tasks-list-wrap {
+            width: 92%;
+            max-width: 720px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-bottom: 40px;
+        }
+        .task-card {
+            background: rgba(20, 24, 30, 0.94);
+            border: 1.5px solid #3f4754;
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+        }
+        .task-card.completed {
+            border-color: #2ecc71;
+            box-shadow: 0 0 14px rgba(46, 204, 113, 0.25);
+        }
+        .task-card.claimed {
+            opacity: 0.65;
+            border-color: #333;
+        }
+        .task-info {
+            flex: 1;
+            text-align: left;
+        }
+        .task-title {
+            font-size: 13px;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .task-reward-tag {
+            font-size: 11px;
+            font-weight: 900;
+            color: #f1c40f;
+            margin-bottom: 6px;
+        }
+        .task-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #0b0d10;
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #2d3440;
+        }
+        .task-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f39c12, #f1c40f);
+            transition: width 0.3s ease;
+        }
+        .task-card.completed .task-progress-fill {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+        }
+        .task-progress-text {
+            font-size: 10px;
+            color: #9aa5b4;
+            margin-top: 3px;
+            font-weight: bold;
+        }
+
 </style>
 </head>
 <body>
@@ -2216,7 +2301,7 @@
             <div>
                 <div class="factory-roof"></div>
                 <div class="factory-header">
-                    <button class="factory-tasks-btn" onclick="return false;">📋 ЗАДАНИЯ</button>
+                    <button id="factory-tasks-open-btn" class="factory-tasks-btn" onclick="openPassTasks()">📋 ЗАДАНИЯ</button>
                     <button class="factory-back-btn" onclick="toggleModal('pass-modal')">⬅ ВЫХОД ИЗ ЦЕХА</button>
                 </div>
             </div>
@@ -2251,7 +2336,15 @@
             </div>
         </div>
     </div>
-       <div id="pass-burst-overlay"></div>
+           <!-- ОКНО ЗАДАНИЙ ЗАВОДСКОГО PASS -->
+    <div id="pass-tasks-modal" class="modal">
+        <div class="modal-content">
+            <div class="tasks-stage-header">📋 ЭТАП 1: ЛЁГКИЕ ЗАДАНИЯ</div>
+            <div id="pass-tasks-list" class="tasks-list-wrap"></div>
+            <button class="factory-back-btn fixed-back-btn" onclick="closePassTasks()">⬅ НАЗАД</button>
+        </div>
+    </div>
+    <div id="pass-burst-overlay"></div>
     
         <!-- ОКНО ВЫБОРА ПОДАРОЧНОЙ КОРОБКИ (PASS) -->
     <div id="pass-gift-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
@@ -2418,7 +2511,19 @@
         function getSkinImgHTML(img) { return img ? `<img src="${img}" class="skin-thumb" onerror="this.style.display='none'">` : ""; }
 
         
-                 let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false, passCase15Unlocked = false;
+        let passXP = 0, passLevel = 0, passOpened = [], passCase5Unlocked = false, passCase15Unlocked = false;
+        let passTotalCrafts = 0;
+        let passMines3xReached = false;
+        let passUpUnder20Won = false;
+        let passClaimedTasks = [];
+
+        const passEasyTasks = [
+            { id: 'easy_1', title: 'Открой 100 кейсов (любых)', xp: 500, getCur: () => Math.min(100, totalC), max: 100 },
+            { id: 'easy_2', title: 'Сделай 5 крафтов', xp: 500, getCur: () => Math.min(5, passTotalCrafts), max: 5 },
+            { id: 'easy_3', title: 'Дойди до 3x в сапёре', xp: 750, getCur: () => passMines3xReached ? 1 : 0, max: 1, isBool: true },
+            { id: 'easy_4', title: 'Выиграй в апгрейде с шансом меньше 20%', xp: 500, getCur: () => passUpUnder20Won ? 1 : 0, max: 1, isBool: true },
+            { id: 'easy_5', title: 'Получи любую медаль', xp: 1500, getCur: () => inv.some(x => x.isMedal) ? 1 : 0, max: 1, isBool: true }
+        ];
         const passLevelsConfig = {
             1: { xp: 250, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             2: { xp: 500, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
@@ -2528,6 +2633,12 @@
                     hudXp.innerText = `Накоплено сверх лимита: ${passXP} xp`;
                 }
             }
+
+            const tasksBtn = document.getElementById('factory-tasks-open-btn');
+if (tasksBtn) {
+    const hasReadyTask = passEasyTasks.some(t => !passClaimedTasks.includes(t.id) && t.getCur() >= t.max);
+    tasksBtn.innerHTML = hasReadyTask ? '📋 ЗАДАНИЯ <span style="color:#2ecc71;">(●)</span>' : '📋 ЗАДАНИЯ';
+}
 
             const specialLevels = new Array(5, 10, 15, 20, 25, 30);
             let html = '';
@@ -2676,6 +2787,67 @@
             }, 1050);
         }
 
+       function openPassTasks() {
+            renderPassTasks();
+            document.getElementById('pass-tasks-modal').style.display = 'flex';
+        }
+
+        function closePassTasks() {
+            document.getElementById('pass-tasks-modal').style.display = 'none';
+            renderPassConveyor();
+        }
+
+        function renderPassTasks() {
+            const list = document.getElementById('pass-tasks-list');
+            if (!list) return;
+
+            let html = '';
+            passEasyTasks.forEach(t => {
+                const cur = t.getCur();
+                const isDone = cur >= t.max;
+                const isClaimed = passClaimedTasks.includes(t.id);
+                const pct = Math.min(100, Math.round((cur / t.max) * 100));
+                const progLabel = t.isBool ? (isDone ? 'Выполнено' : 'Не выполнено') : `${cur} / ${t.max}`;
+
+                let btnHTML = '';
+                if (isClaimed) {
+                    btnHTML = `<button class="btn btn-disabled" disabled style="min-width:110px;">ПОЛУЧЕНО</button>`;
+                } else if (isDone) {
+                    btnHTML = `<button class="btn" style="background:var(--green); color:#000; font-weight:900; min-width:110px;" onclick="claimPassTask('${t.id}')">ЗАБРАТЬ</button>`;
+                } else {
+                    btnHTML = `<button class="btn btn-disabled" disabled style="min-width:110px;">В ПРОЦЕССЕ</button>`;
+                }
+
+                html += `
+                    <div class="task-card ${isClaimed ? 'claimed' : (isDone ? 'completed' : '')}">
+                        <div class="task-info">
+                            <div class="task-title">${t.title}</div>
+                            <div class="task-reward-tag">Награда: +${t.xp} XP</div>
+                            <div class="task-progress-bar">
+                                <div class="task-progress-fill" style="width:${pct}%"></div>
+                            </div>
+                            <div class="task-progress-text">${progLabel}</div>
+                        </div>
+                        ${btnHTML}
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+
+        function claimPassTask(taskId) {
+            if (passClaimedTasks.includes(taskId)) return;
+            const task = passEasyTasks.find(t => t.id === taskId);
+            if (!task || task.getCur() < task.max) return;
+
+            passClaimedTasks.push(taskId);
+            addPassXP(task.xp);
+            playSnd(880, 'triangle', 0.4, 0.14);
+            showToast(`⚡ +${task.xp} XP за задание!`, "win");
+            renderPassTasks();
+            updateUI();
+        }
+
         function getGlowClass(name, price, sourceCasePrice) {
             if(sourceCasePrice && price < (sourceCasePrice * 2)) return "";
             if(name === "BOSS OF IVANDROP") return "glow-blood";
@@ -2804,6 +2976,10 @@ function saveGame() {
         ownedBorders: ownedBorders,
         currentBorder: currentBorder,
         historyObtained: historyObtained,
+        passTotalCrafts: passTotalCrafts,
+        passMines3xReached: passMines3xReached,
+        passUpUnder20Won: passUpUnder20Won,
+        passClaimedTasks: passClaimedTasks,
         ownedMusic: ownedMusic,
         currentMusicTrack: currentMusicTrack,
         ownedSounds: ownedSounds,
@@ -2856,6 +3032,10 @@ function loadGame() {
         if(s.ownedSounds !== undefined) ownedSounds = s.ownedSounds;
         if(s.currentSoundPack !== undefined) currentSoundPack = s.currentSoundPack;
         if(s.ownedBalColors !== undefined) ownedBalColors = s.ownedBalColors;
+        if(s.passTotalCrafts !== undefined) passTotalCrafts = s.passTotalCrafts;
+        if(s.passMines3xReached !== undefined) passMines3xReached = s.passMines3xReached;
+        if(s.passUpUnder20Won !== undefined) passUpUnder20Won = s.passUpUnder20Won;
+        if(s.passClaimedTasks !== undefined) passClaimedTasks = s.passClaimedTasks;
         if(s.currentBalColor !== undefined) currentBalColor = s.currentBalColor;
         if(s.passCase15Unlocked !== undefined) passCase15Unlocked = s.passCase15Unlocked;
         if(s.passXP !== undefined) passXP = s.passXP;
@@ -3685,7 +3865,10 @@ function onDailyCaseResult(success, remainingSeconds) {
                     resetMinesUI(); 
                 }, 600);
 
-            } else {
+            } 
+            let stepMult = mineMults[mineCount][mineSteps - 1] || 1;
+            if (stepMult >= 3.0) passMines3xReached = true;
+               else {
                 cells[idx].innerText = "💎"; cells[idx].style.background = "green"; mineSteps++;
                 const takeBtn = document.getElementById('mine-take-btn');
                 takeBtn.style.display = 'block'; // Показываем после открытия клетки
@@ -4112,6 +4295,7 @@ function processPromoLogic(p) {
                     let res = pot.length ? pot[Math.floor(Math.random() * pot.length)] : allS[Math.floor(Math.random() * allS.length)];
                     
                     if (res.p > bestCraft) bestCraft = res.p;
+                    passTotalCrafts++;
                     if (isRisky) riskyMedalUnlocked = true;
 
                     const boxStatus = document.getElementById('box-status');
@@ -4295,7 +4479,8 @@ function processPromoLogic(p) {
                         }
                         playSnd(880, 'sine', 0.5, 0.1);
                         showToast("⚡ УСПЕХ!", "win");
-
+                        
+                        if (upChance < 20.0) passUpUnder20Won = true;
                         const upWinXP = Number(((upRightSkin.p - lockedPrice) * 0.1).toFixed(1));
                         if (upWinXP > 0) {
                             addPassXP(upWinXP);
