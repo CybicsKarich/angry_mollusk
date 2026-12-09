@@ -2666,19 +2666,17 @@
 
             let wonSkin;
             if (currentGiftLevel === 14) {
-                // 70% — Gloves Stream (1000$), 30% — Sticker Sandstone Gold (2500$)
                 wonSkin = Math.random() < 0.7
                     ? { n: "Gloves Stream", p: 1000, c: "arcane", img: "skins/GlovesStream.png", scp: 555 }
                     : { n: "Sticker Sandstone Gold", p: 2500, c: "arcane", img: "skins/StickerSandstoneGold.png", scp: 300 };
-            } else {
-                // 50% / 50% (10 уровень)
-                wonSkin = Math.random() < 0.5
-                    ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
-                    : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
-            }  else if (currentGiftLevel === 18) {
+            } else if (currentGiftLevel === 18) {
                 wonSkin = Math.random() < 0.095
                     ? { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 }
                     : { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 };
+            } else {
+                wonSkin = Math.random() < 0.5
+                    ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
+                    : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
             }
             inv.push({ ...wonSkin });
             addToHistory(wonSkin.n);
@@ -2924,8 +2922,7 @@ if (tasksBtn) {
                         type: 'gold',
                         confirmText: 'ОК'
                     });
-                }
-                                } else if (cfg.type === 'free_fortuna') {
+                }  else if (cfg.type === 'free_fortuna') {
                     freeFortunaOpens += 1;
                     updateUI();
                     showDialog({
@@ -3809,6 +3806,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
 
+            let tickStep = 0;
             for(let i=0; i<qty; i++) {
                 const tape = document.getElementById(`t-${i}`);
                 tape.getAnimations().forEach(a => a.cancel());
@@ -3839,7 +3837,6 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 const winS = pool[winIdx]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
-            let tickStep = 0;
             const playTickSound = () => {
                 tickStep++;
                 if (currentSoundPack === 'whistle') {
@@ -3862,8 +3859,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 }
             };
 
-
-                setTimeout(() => {
+                                setTimeout(() => {
                     playRoulettePattern(tape, mode, targetX, dur, fast, playTickSound);
                 }, 40);
             }
