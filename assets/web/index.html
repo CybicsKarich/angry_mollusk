@@ -2664,8 +2664,9 @@
             giftPicked = true;
             document.getElementById('pass-gift-overlay').style.display = 'none';
 
-            let wonSkin;
+                        let wonSkin;
             if (currentGiftLevel === 14) {
+                // 70% — Gloves Stream (1000$), 30% — Sticker Sandstone Gold (2500$)
                 wonSkin = Math.random() < 0.7
                     ? { n: "Gloves Stream", p: 1000, c: "arcane", img: "skins/GlovesStream.png", scp: 555 }
                     : { n: "Sticker Sandstone Gold", p: 2500, c: "arcane", img: "skins/StickerSandstoneGold.png", scp: 300 };
@@ -2674,6 +2675,7 @@
                     ? { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 }
                     : { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 };
             } else {
+                // 50% / 50% (10 уровень)
                 wonSkin = Math.random() < 0.5
                     ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
                     : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
