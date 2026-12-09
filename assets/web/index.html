@@ -1777,6 +1777,60 @@
             font-weight: bold;
         }
 
+                /* ЖЕЛЕЗНЫЙ СЕЙФ (20 УРОВЕНЬ PASS) */
+        .factory-safe-box {
+            background: linear-gradient(145deg, #323842 0%, #181c22 65%, #0e1014 100%);
+            border: 4px solid #6c7787;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 12px auto;
+            box-shadow: inset 0 0 25px #000, 0 8px 25px rgba(0, 0, 0, 0.9);
+            position: relative;
+        }
+        .safe-cells-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .safe-door-cell {
+            height: 78px;
+            background: linear-gradient(180deg, #4b5461 0%, #272c34 100%);
+            border: 2.5px solid #8a96a6;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 2px rgba(255,255,255,0.25), 0 4px 10px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.15s, border-color 0.2s;
+        }
+        .safe-door-cell:hover {
+            transform: scale(1.04);
+            border-color: #f1c40f;
+        }
+        .safe-wheel {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #d4a017;
+            background: #14171c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #f1c40f;
+            box-shadow: 0 0 8px rgba(212, 160, 23, 0.4);
+            margin-bottom: 4px;
+        }
+        .safe-cell-num {
+            font-size: 10px;
+            font-weight: 900;
+            color: #cbd5e1;
+            letter-spacing: 1px;
+        }
+
 </style>
 </head>
 <body>
@@ -2359,6 +2413,40 @@
         </div>
     </div>
 
+        <!-- ОКНО ЗАВОДСКОГО ЖЕЛЕЗНОГО СЕЙФА (20 УРОВЕНЬ PASS) -->
+    <div id="pass-safe-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
+        <div class="dialog-gold" style="background:#12151a; color:#fff; max-width:400px; width:100%; padding:20px 18px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out;">
+            <div style="font-size:18px; font-weight:900; color:#f1c40f; text-transform:uppercase; letter-spacing:1px;">🔐 ЗАВОДСКОЙ СЕЙФ</div>
+            <div style="font-size:12px; color:#9aa5b4; margin-top:4px;">Выберите один из 4 бронированных отсеков:</div>
+            <div class="factory-safe-box">
+                <div class="safe-cells-grid">
+                    <div class="safe-door-cell" onclick="pickPassSafe20(0)">
+                        <div class="safe-wheel">⚙️</div>
+                        <div class="safe-cell-num">ОТСЕК №1</div>
+                    </div>
+                    <div class="safe-door-cell" onclick="pickPassSafe20(1)">
+                        <div class="safe-wheel">⚙️</div>
+                        <div class="safe-cell-num">ОТСЕК №2</div>
+                    </div>
+                    <div class="safe-door-cell" onclick="pickPassSafe20(2)">
+                        <div class="safe-wheel">⚙️</div>
+                        <div class="safe-cell-num">ОТСЕК №3</div>
+                    </div>
+                    <div class="safe-door-cell" onclick="pickPassSafe20(3)">
+                        <div class="safe-wheel">⚙️</div>
+                        <div class="safe-cell-num">ОТСЕК №4</div>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:11px; color:#f1c40f; font-weight:bold; line-height:1.45; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;">
+                <b>ШАНСЫ НА ДРОП ИЗ СЕЙФА:</b><br>
+                • Flip Dragon Glass (2340$) — 20%<br>
+                • AWM Sport (3699$) — 60%<br>
+                • Halloween 2020 Charm Pack (5100$) — 20%
+            </div>
+        </div>
+    </div>
+
     <script>
         let sdk = null;
         let bal = 10.00, inv = [], totalC = 0, bestDrop = {n: "Нет", p: 0}, curCase = 'noob', qty = 1, wins = [], sel = [];
@@ -2385,6 +2473,7 @@
         let ownedSounds = ['default']; // Массив купленных звуковых паков
         let currentSoundPack = 'default'; // Текущий выбранный пак звуков
         let freeHackerOpens = 0;
+        let freeFortunaOpens = 0;
         let ownedBorders = ['none']; // Массив купленных рамок
         let currentBorder = 'none';  // Текущая активная рамка
         let equippedMedals = [null, null, null], currentSlotSelection = 0;
@@ -2539,7 +2628,12 @@
             12: { xp: 23500, type: 'border_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
             13: { xp: 29000, type: 'money', amount: 1500, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             14: { xp: 37000, type: 'gift_box_14', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
-            15: { xp: 44500, type: 'pass_case_15', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #f1c40f; background:#1a1a1a; color:#f1c40f; border-radius:6px;">Pass Case 15</div>' }
+            15: { xp: 44500, type: 'pass_case_15', burstClass: 'burst-gold', burstHTML: '<div style="font-size:18px; font-weight:900; padding:6px 10px; border:2px solid #f1c40f; background:#1a1a1a; color:#f1c40f; border-radius:6px;">Pass Case 15</div>' },
+            16: { xp: 54000, type: 'skin', skin: { n: "Gloves Blackout", p: 2222, c: "arcane", img: "skins/GlovesBlackout.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/GlovesBlackout.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            17: { xp: 63000, type: 'free_fortuna', burstClass: 'burst-gold', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>FORTUNA</div>' },
+            18: { xp: 75000, type: 'gift_box_18', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
+            19: { xp: 87000, type: 'sound_whistle', burstClass: 'burst-purple', burstHTML: '<div style="font-size:18px; letter-spacing:1px; text-shadow:0 2px 6px #000;">🔊 СВИСТ</div>' },
+            20: { xp: 100000, type: 'safe_20', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🔐</div>' }
         };
 
         let giftPicked = false;
@@ -2557,6 +2651,10 @@
             } else if (lvl === 14) {
                 subEl.innerText = "Коробки с дропом (70% / 30%):";
                 infoEl.innerHTML = "• Gloves Stream (1000$) — 70%<br>• Sticker Sandstone Gold (2500$) — 30%";
+            }
+            else if (lvl === 18) {
+                subEl.innerText = "Коробки с дропом (9.5% / 90.5%):";
+                infoEl.innerHTML = "• Chibi Joy (2000$) — 9.5%<br>• Sticker Anticamper (13390$) — 90.5%";
             }
             document.getElementById('pass-gift-overlay').style.display = 'flex';
         }
@@ -2577,8 +2675,11 @@
                 wonSkin = Math.random() < 0.5
                     ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
                     : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
+            }  else if (currentGiftLevel === 18) {
+                wonSkin = Math.random() < 0.095
+                    ? { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 }
+                    : { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 };
             }
-
             inv.push({ ...wonSkin });
             addToHistory(wonSkin.n);
             if (wonSkin.p > bestDrop.p) bestDrop = { n: wonSkin.n, p: wonSkin.p };
@@ -2659,6 +2760,46 @@ if (tasksBtn) {
                 `;
             }
             row.innerHTML = html;
+        }
+
+                let safe20Picked = false;
+        function pickPassSafe20(cellIdx) {
+            if (safe20Picked) return;
+            safe20Picked = true;
+            document.getElementById('pass-safe-overlay').style.display = 'none';
+
+            // 20% — Flip Dragon Glass (2340$), 60% — AWM Sport (3699$), 20% — Halloween 2020 Charm pack (5100$)
+            const r = Math.random() * 100;
+            let wonSkin;
+            if (r < 20) {
+                wonSkin = { n: "Flip Dragon Glass", p: 2340, c: "arcane", img: "skins/FlipDragonGlass.png", scp: 2000 };
+            } else if (r < 80) {
+                wonSkin = { n: "AWM Sport", p: 3699, c: "legendary", img: "skins/AWMSport.png", scp: 450 };
+            } else {
+                wonSkin = { n: "Halloween 2020 Charm pack", p: 5100, c: "hunter", img: "skins/Halloween2020CharmPack.png", scp: 3000 };
+            }
+
+            inv.push({ ...wonSkin });
+            addToHistory(wonSkin.n);
+            if (wonSkin.p > bestDrop.p) bestDrop = { n: wonSkin.n, p: wonSkin.p };
+            updateUI();
+            playSnd(880, 'triangle', 0.5, 0.15);
+
+            const cardHTML = `
+                <div style="display:flex; justify-content:center; margin-top:8px;">
+                    <div class="win-card rarity-${wonSkin.c} ${getGlowClass(wonSkin.n, wonSkin.p, wonSkin.scp)}" style="width:150px; padding:12px 8px;">
+                        ${getSkinImgHTML(wonSkin.img)}
+                        <div>${wonSkin.n}</div>
+                        <br><b>${wonSkin.p}$</b>
+                    </div>
+                </div>
+            `;
+            showDialog({
+                title: `🔐 ПОЛУЧЕН СКИН ИЗ СЕЙФА!`,
+                html: cardHTML,
+                type: 'gold',
+                confirmText: 'ОК'
+            });
         }
 
         function openPassBox(lvl) {
@@ -2783,6 +2924,30 @@ if (tasksBtn) {
                         type: 'gold',
                         confirmText: 'ОК'
                     });
+                }
+                                } else if (cfg.type === 'free_fortuna') {
+                    freeFortunaOpens += 1;
+                    updateUI();
+                    showDialog({
+                        title: `🍀 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили 1 бесплатное открытие кейса FORTUNA!`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'gift_box_18') {
+                    openPassGiftModal(18);
+                } else if (cfg.type === 'sound_whistle') {
+                    if (!ownedSounds.includes('whistle')) ownedSounds.push('whistle');
+                    updateUI();
+                    showDialog({
+                        title: `🔊 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили новый звук рулетки «Мелодичный свист»! Он добавлен в раздел «Кастомизация».`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'safe_20') {
+                    safe20Picked = false;
+                    document.getElementById('pass-safe-overlay').style.display = 'flex';
                 }
             }, 1050);
         }
@@ -2973,6 +3138,7 @@ function saveGame() {
         passOpened: passOpened,
         passCase5Unlocked: passCase5Unlocked,
         freeHackerOpens: freeHackerOpens,
+        freeFortunaOpens: freeFortunaOpens,
         ownedBorders: ownedBorders,
         currentBorder: currentBorder,
         historyObtained: historyObtained,
@@ -3026,6 +3192,7 @@ function loadGame() {
         if(s.ownedBackgrounds !== undefined) ownedBackgrounds = s.ownedBackgrounds;
         if(s.currentBackground !== undefined) currentBackground = s.currentBackground;
         if(s.freeHackerOpens !== undefined) freeHackerOpens = s.freeHackerOpens;
+        if(s.freeFortunaOpens !== undefined) freeFortunaOpens = s.freeFortunaOpens;
         if(s.pass5LastOpen !== undefined) pass5LastOpen = s.pass5LastOpen;
         if(s.ownedMusic !== undefined) ownedMusic = s.ownedMusic;
         if(s.currentMusicTrack !== undefined) currentMusicTrack = s.currentMusicTrack;
@@ -3521,16 +3688,17 @@ function onDailyCaseResult(success, remainingSeconds) {
             document.getElementById('result-summary').style.display = 'none';
             document.getElementById('action-btns').style.display = 'block';
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
+            let isFreeFortuna = (curCase === 'fortuna' && freeFortunaOpens >= qty);
             if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО";
-            } else if (curCase === 'hacker' && freeHackerOpens >= qty) {
-                document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (ПРОМОКОД)";
+            } else if (isFreeHacker || isFreeFortuna) {
+                document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (БОНУС)";
             } else {
                 document.getElementById('open-cost-display').innerText = `СТОИМОСТЬ: ${(config[curCase].price * qty).toFixed(2)}$`;
             }
             const xpEl = document.getElementById('case-xp-display');
             if (xpEl) {
-            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || config[curCase].price === 0) {
+            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || isFreeFortuna || config[curCase].price === 0) {
                 xpEl.innerText = "+0 XP";
             } else {
                     const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
@@ -3539,7 +3707,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
             for(let i=0; i<qty; i++) {
                 area.innerHTML += `<div class="roulette-container"><div class="line"></div><div class="tape" id="t-${i}"></div></div>`;
-                const tape = document.getElementById(`t-${i}`);
+             const tape = document.getElementById(`t-${i}`);
                 for(let j=0; j<40; j++) {
                     const s = config[curCase].skins[Math.floor(Math.random()*config[curCase].skins.length)];
                     tape.innerHTML += `<div class="item rarity-${s.c} ${getGlowClass(s.n, s.p, config[curCase].price)} ${getNameStyle(s.n)}" style="flex-direction:column;">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}</div>`;
@@ -3607,6 +3775,7 @@ function onDailyCaseResult(success, remainingSeconds) {
         function spin(fast) {
             const c = config[curCase];
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
+            let isFreeFortuna = (curCase === 'fortuna' && freeFortunaOpens >= qty);
 
          if (curCase === 'daily') { 
                 if (Date.now() < dailyLastOpen + 36000000) return; 
@@ -3620,18 +3789,19 @@ function onDailyCaseResult(success, remainingSeconds) {
                 if (Date.now() < pass5LastOpen + 86400000) return;
                 pass5LastOpen = Date.now();
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass5_click');
-            } else if (!isFreeHacker && bal < c.price * qty) {
-                return showToast("Мало денег!", "warn");
-            }
-            
-            if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
-                if (isFreeHacker) {
-                    freeHackerOpens -= qty;
-                } else {
-                    bal -= c.price * qty;
-                    addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
-                }
-            }
+            }  else if (!isFreeHacker && !isFreeFortuna && bal < c.price * qty) {
+    return showToast("Мало денег!", "warn");
+}
+if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
+    if (isFreeHacker) {
+        freeHackerOpens -= qty;
+    } else if (isFreeFortuna) {
+        freeFortunaOpens -= qty;
+    } else {
+        bal -= c.price * qty;
+        addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
+    }
+}
             if (curCase === 'medal') medalCaseOpened = true;
             totalC += qty; updateUI();
             document.getElementById('action-btns').style.display = 'none';
@@ -3669,19 +3839,29 @@ function onDailyCaseResult(success, remainingSeconds) {
                 const winS = pool[winIdx]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
-                const playTickSound = () => {
-                    if (currentSoundPack === 'stealth') {
-                        playSnd(750, 'sine', 0.02, 0.004); 
-                    } else if (currentSoundPack === 'retro') {
-                        playSnd(520, 'triangle', 0.035, 0.02);
-                    } else if (currentSoundPack === 'casino') {
-                        playSnd(1100, 'square', 0.02, 0.015);
-                    } else if (currentSoundPack === 'standoff') {
-                        playSnd(115, 'sawtooth', 0.03, 0.03);
-                    } else {   
-                        playSnd(380, 'sine', 0.04, 0.02); 
-                    }
-                };
+            let tickStep = 0;
+            const playTickSound = () => {
+                tickStep++;
+                if (currentSoundPack === 'whistle') {
+                    // Мелодичный свист, плавно угасающий к концу ленты (60 карточек)
+                    const progress = Math.min(1, tickStep / 58);
+                    const vol = Math.max(0.008, 0.085 * (1 - progress * 0.85));
+                    const notes = [880, 987.77, 1174.66, 1318.51, 1174.66, 987.77];
+                    const freq = notes[tickStep % notes.length];
+                    playSnd(freq, 'sine', 0.16, vol);
+                } else if (currentSoundPack === 'stealth') {
+                    playSnd(750, 'sine', 0.02, 0.004); 
+                } else if (currentSoundPack === 'retro') {
+                    playSnd(520, 'triangle', 0.035, 0.02);
+                } else if (currentSoundPack === 'casino') {
+                    playSnd(1100, 'square', 0.02, 0.015);
+                } else if (currentSoundPack === 'standoff') {
+                    playSnd(115, 'sawtooth', 0.03, 0.03);
+                } else {   
+                    playSnd(380, 'sine', 0.04, 0.02); 
+                }
+            };
+
 
                 setTimeout(() => {
                     playRoulettePattern(tape, mode, targetX, dur, fast, playTickSound);
@@ -4579,13 +4759,14 @@ function processPromoLogic(p) {
         ];
 
 
-        const soundStore = [
+                const soundStore = [
             { id: 'default', name: 'Звук: Классика (По умолч.)', price: 0 },
+            { id: 'whistle', name: 'Звук: Мелодичный свист (PASS)', price: 0, passOnly: true },
             { id: 'stealth', name: 'Звук: Стелс (Тихий)', price: 100000 },
-            { id: 'retro', name: 'Звук: Ретро Аркада (8-bit)', price: 110000 }, // Изменена цена на 110000$
-            { id: 'casino', name: 'Звук: Казино (Звон монет)', price: 100000 }, // Изменена цена на 100000$
-            { id: 'standoff', name: 'Звук: Щелчковый звук', price: 120000 } // Изменена цена на 120000$
-        ];
+            { id: 'retro', name: 'Звук: Ретро Аркада (8-bit)', price: 110000 },
+            { id: 'casino', name: 'Звук: Казино (Звон монет)', price: 100000 },
+            { id: 'standoff', name: 'Звук: Щелчковый звук', price: 120000 }
+      ];
 
 
                 const musicStore = [
@@ -4662,11 +4843,12 @@ function processPromoLogic(p) {
                     card.style.background = '#222';
                     card.style.border = isActive ? '2px solid #3498db' : '1px solid #444';
                     card.style.padding = '15px 10px';
-                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : `КУПИТЬ ${snd.price}$`);
-                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : "background:var(--green);");
+                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВЫБРАТЬ" : (snd.passOnly ? "ТОЛЬКО В PASS" : `КУПИТЬ ${snd.price}$`));
+                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : (snd.passOnly ? "background:#222; color:#666; cursor:not-allowed;" : "background:var(--green);"));
+                    let clickAttr = (!isOwned && snd.passOnly) ? "" : `onclick="handleSoundAction('${snd.id}', ${snd.price})"`;
                     card.innerHTML = `
                         <b style="font-size:11px; display:block; margin-bottom:10px;">${snd.name}</b>
-                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" onclick="handleSoundAction('${snd.id}', ${snd.price})">${actionBtnText}</button>
+                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" ${clickAttr}>${actionBtnText}</button>
                     `;
                     soundGrid.appendChild(card);
                 });
