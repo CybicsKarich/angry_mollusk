@@ -4012,7 +4012,6 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         freeFortunaOpens -= qty;
     } else {
         bal -= c.price * qty;
-        passTotalCasesSpent = Number((passTotalCasesSpent + c.price * qty).toFixed(2));
         addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
     }
 }
@@ -4020,8 +4019,8 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             totalC += qty; updateUI();
             document.getElementById('action-btns').style.display = 'none';
             if (isPassStageActive(2)) {
-    passTotalCasesSpent = Number((passTotalCasesSpent + c.price * qty).toFixed(2));
-}
+                passTotalCasesSpent = Number((passTotalCasesSpent + c.price * qty).toFixed(2));
+            }
 
             const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
@@ -4254,7 +4253,6 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 setTimeout(() => { 
                     document.body.classList.remove('explosion-effect'); 
                     showToast("💣 БАБАХ!", "lose");
-                    if (stepMult >= 3.0 && isPassStageActive(1)) passMines3xReached = true;
                     const loseXP = Number((mineBet * 0.1).toFixed(1));
                     if (loseXP > 0) {
                         addPassXP(loseXP);
@@ -4267,7 +4265,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 cells[idx].style.background = "green"; 
                 mineSteps++;
                 let stepMult = mineMults[mineCount][mineSteps - 1] || 1;
-                if (stepMult >= 3.0) passMines3xReached = true;
+                if (stepMult >= 3.0 && isPassStageActive(1)) passMines3xReached = true;
 
                 const takeBtn = document.getElementById('mine-take-btn');
                 takeBtn.style.display = 'block';
@@ -4330,7 +4328,6 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 drawCrash(); playSnd(200 + (crashCurMult * 50), 'sine', 0.05, 0.01);
                 if (crashCurMult >= 4.0 && isPassStageActive(2)) passCrash4xReached = true;
                 if(crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
-               if (crashCurMult >= 4.0) passCrash4xReached = true;
                 if(crashCurMult >= crashPoint) {
                     clearInterval(crashInterval); crashActive = false;
                     takeBtn.disabled = true;
@@ -4745,7 +4742,6 @@ function processPromoLogic(p) {
                     
                     if (isPassStageActive(1)) passTotalCrafts++;
                     if (res.p > bestCraft) bestCraft = res.p;
-                    passTotalCrafts++;
                     if (isRisky) riskyMedalUnlocked = true;
 
                     const boxStatus = document.getElementById('box-status');
@@ -4932,7 +4928,7 @@ function processPromoLogic(p) {
                         playSnd(880, 'sine', 0.5, 0.1);
                         showToast("⚡ УСПЕХ!", "win");
                         
-                        if (upChance < 20.0) passUpUnder20Won = true;
+                        if (upChance < 20.0 && isPassStageActive(1)) passUpUnder20Won = true;
                         const upWinXP = Number(((upRightSkin.p - lockedPrice) * 0.1).toFixed(1));
                         if (upWinXP > 0) {
                             addPassXP(upWinXP);
