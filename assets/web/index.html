@@ -2721,6 +2721,7 @@
         let passTower3StepReached = false;
         let passTraktor2xWon = false;
         let tasksTimerInterval = null;
+        let passMedCustomPurchased = false;
 
         const passEasyTasks = [
             { id: 'easy_1', title: 'Открой 100 кейсов (любых)', xp: 500, getCur: () => Math.min(100, totalC), max: 100 },
@@ -2729,10 +2730,10 @@
             { id: 'easy_4', title: 'Выиграй в апгрейде с шансом меньше 20%', xp: 500, getCur: () => passUpUnder20Won ? 1 : 0, max: 1, isBool: true },
             { id: 'easy_5', title: 'Получи любую медаль', xp: 1500, getCur: () => inv.some(x => x.isMedal) ? 1 : 0, max: 1, isBool: true }
         ];
-        const passMediumTasks = [
+      const passMediumTasks = [
             { id: 'med_1', title: 'Дойди до 4x в краше', xp: 2000, getCur: () => passCrash4xReached ? 1 : 0, max: 1, isBool: true },
             { id: 'med_2', title: 'Открой кейсов на сумму от 1500$', xp: 2700, getCur: () => Math.min(1500, Math.floor(passTotalCasesSpent)), max: 1500 },
-            { id: 'med_3', title: 'Купи что-то в кастомизации', xp: 3500, getCur: () => totalCustomSpend > 0 ? 1 : 0, max: 1, isBool: true },
+            { id: 'med_3', title: 'Купи что-то в кастомизации', xp: 3500, getCur: () => passMedCustomPurchased ? 1 : 0, max: 1, isBool: true },
             { id: 'med_4', title: 'Дойди до 3 ступени в башне', xp: 3800, getCur: () => passTower3StepReached ? 1 : 0, max: 1, isBool: true },
             { id: 'med_5', title: 'Выбить скин x2 с кейса Traktor', xp: 4000, getCur: () => passTraktor2xWon ? 1 : 0, max: 1, isBool: true }
         ];
@@ -3101,6 +3102,11 @@ if (tasksBtn) {
             return { stage: 2, title: '📋 ЭТАП 2: СРЕДНИЕ ЗАДАНИЯ', tasks: passMediumTasks, locked: false, remSec: 0 };
         }
 
+        function isPassStageActive(stageNum) {
+            const info = getCurrentTaskStageInfo();
+            return info.stage === stageNum && !info.locked;
+        }
+
         function openPassTasks() {
             renderPassTasks();
             document.getElementById('pass-tasks-modal').style.display = 'flex';
@@ -3333,6 +3339,7 @@ function saveGame() {
         passCrash4xReached: passCrash4xReached,
         passTotalCasesSpent: passTotalCasesSpent,
         passTower3StepReached: passTower3StepReached,
+        passMedCustomPurchased: passMedCustomPurchased,
         passTraktor2xWon: passTraktor2xWon,
         passLevel: passLevel,
         passOpened: passOpened,
@@ -3398,6 +3405,7 @@ function loadGame() {
         if(s.currentBackground !== undefined) currentBackground = s.currentBackground;
         if(s.freeHackerOpens !== undefined) freeHackerOpens = s.freeHackerOpens;
         if(s.freeFortunaOpens !== undefined) freeFortunaOpens = s.freeFortunaOpens;
+        if(s.passMedCustomPurchased !== undefined) passMedCustomPurchased = s.passMedCustomPurchased;
         if(s.pass5LastOpen !== undefined) pass5LastOpen = s.pass5LastOpen;
         if(s.ownedMusic !== undefined) ownedMusic = s.ownedMusic;
         if(s.currentMusicTrack !== undefined) currentMusicTrack = s.currentMusicTrack;
@@ -4011,6 +4019,9 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             if (curCase === 'medal') medalCaseOpened = true;
             totalC += qty; updateUI();
             document.getElementById('action-btns').style.display = 'none';
+            if (isPassStageActive(2)) {
+    passTotalCasesSpent = Number((passTotalCasesSpent + c.price * qty).toFixed(2));
+}
 
             const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
@@ -4081,7 +4092,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 document.getElementById('sell-all-btn').style.display = containsMedals ? 'none' : 'block';
                 
                 wins.forEach(s => {
-                    if (curCase === 'traktor' && s.p >= c.price * 2) passTraktor2xWon = true;
+                    if (curCase === 'traktor' && s.p >= c.price * 2 && isPassStageActive(2)) passTraktor2xWon = true;
                     area.innerHTML += `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)} ${getNameStyle(s.n)}">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}<br>${s.p > 0 ? s.p+'$' : ''}</div>`;
                     t += (s.p || 0);
                 });
@@ -4243,6 +4254,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 setTimeout(() => { 
                     document.body.classList.remove('explosion-effect'); 
                     showToast("💣 БАБАХ!", "lose");
+                    if (stepMult >= 3.0 && isPassStageActive(1)) passMines3xReached = true;
                     const loseXP = Number((mineBet * 0.1).toFixed(1));
                     if (loseXP > 0) {
                         addPassXP(loseXP);
@@ -4316,6 +4328,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 document.getElementById('crash-mult-display').innerText = crashCurMult.toFixed(2) + 'x';
                 takeBtn.innerText = `ЗАБРАТЬ ${(crashBet * crashCurMult).toFixed(2)}$`;
                 drawCrash(); playSnd(200 + (crashCurMult * 50), 'sine', 0.05, 0.01);
+                if (crashCurMult >= 4.0 && isPassStageActive(2)) passCrash4xReached = true;
                 if(crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
                if (crashCurMult >= 4.0) passCrash4xReached = true;
                 if(crashCurMult >= crashPoint) {
@@ -4730,6 +4743,7 @@ function processPromoLogic(p) {
                     let pot = allS.filter(s => s.p >= cost * 0.1 && s.p <= cost * 10);
                     let res = pot.length ? pot[Math.floor(Math.random() * pot.length)] : allS[Math.floor(Math.random() * allS.length)];
                     
+                    if (isPassStageActive(1)) passTotalCrafts++;
                     if (res.p > bestCraft) bestCraft = res.p;
                     passTotalCrafts++;
                     if (isRisky) riskyMedalUnlocked = true;
@@ -4890,6 +4904,7 @@ function processPromoLogic(p) {
                 if (!fast) wrapEl.classList.add('reactor-spinning');
             }
 
+            if (upChance < 20.0 && isPassStageActive(1)) passUpUnder20Won = true;
             const isSuccess = (Math.random() * 100) <= upChance;
             const arrow = document.getElementById('up-arrow');
             let stopAngle = isSuccess ? (Math.random() * (upChance * 3.6)) : (upChance * 3.6 + Math.random() * (360 - upChance * 3.6));
@@ -5188,6 +5203,7 @@ function processPromoLogic(p) {
                 if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
+                if (isPassStageActive(2)) passMedCustomPurchased = true;
                 ownedBackgrounds.push(id);
                 showToast("✅ Успешно куплено!", "win");
                 if (ownedBackgrounds.length === bgStore.length && !allBgMedalUnlocked) {
@@ -5208,6 +5224,7 @@ function processPromoLogic(p) {
                 if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
+                if (isPassStageActive(2)) passMedCustomPurchased = true;
                 ownedSounds.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
@@ -5223,6 +5240,7 @@ function processPromoLogic(p) {
                 if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
+                if (isPassStageActive(2)) passMedCustomPurchased = true;
                 ownedMusic.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
@@ -5239,6 +5257,7 @@ function processPromoLogic(p) {
                 if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
+                if (isPassStageActive(2)) passMedCustomPurchased = true;
                 ownedBorders.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
@@ -5254,6 +5273,7 @@ function processPromoLogic(p) {
                 if (bal < price) return showToast("Недостаточно денег!", "warn");
                 bal -= price;
                 totalCustomSpend += price;
+                if (isPassStageActive(2)) passMedCustomPurchased = true;
                 ownedBalColors.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
@@ -5449,7 +5469,7 @@ function processPromoLogic(p) {
                 otherCell.innerText = "💣";
                 
                 towerStep++; // Переходим на следующую ступень
-                if (towerStep >= 3) passTower3StepReached = true;
+                if (towerStep >= 3 && isPassStageActive(2)) passTower3StepReached = true;
                 // Звук успешного шага (тональность растет с высотой)
                 playSnd(500 + towerStep * 100, 'sine', 0.15, 0.1);
 
