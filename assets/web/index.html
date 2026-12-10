@@ -1831,6 +1831,35 @@
             letter-spacing: 1px;
         }
 
+                /* ВОССТАНОВЛЕННАЯ АНИМАЦИЯ СВЕЧЕНИЯ ДЛЯ MANTIS IMPACT */
+        @keyframes pulseRedWhite {
+            0%, 100% { box-shadow: 0 0 10px #ff0000; }
+            50% { box-shadow: 0 0 28px #ffffff; }
+        }
+
+        /* ЗАМОЧЕК НА КАРТОЧКАХ В ИНВЕНТАРЕ */
+        .inv-lock-badge {
+            position: absolute;
+            top: 3px;
+            left: 4px;
+            background: rgba(15, 17, 22, 0.88);
+            border: 1px solid #f1c40f;
+            border-radius: 5px;
+            padding: 1px 4px;
+            font-size: 11px;
+            z-index: 6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+            pointer-events: none;
+        }
+        .inv-card.is-locked {
+            border: 2px solid #f1c40f !important;
+        }
+        /* Визуальная подсветка инвентаря, когда включён режим расстановки замков */
+        #inv-grid.lock-mode-active .inv-card {
+            outline: 1.5px dashed rgba(241, 196, 15, 0.65);
+            outline-offset: -3px;
+        }
+
 </style>
 </head>
 <body>
@@ -2222,9 +2251,10 @@
     <div id="inventory-modal" class="modal">
         <div class="modal-content">
             <h1>🎒 ИНВЕНТАРЬ</h1>
-            <div style="margin-bottom: 15px;" id="inv-sort-ui">
+             <div style="margin-bottom: 15px;" id="inv-sort-ui">
                 <button class="btn" id="sort-price-btn" style="background: #333; border: 1px solid var(--gold);" onclick="sortInvByPrice(true)">СНАЧАЛА ДОРОГИЕ</button>
                 <button class="btn" id="sort-cheap-btn" style="background: #333; border: 1px solid var(--gold);" onclick="sortInvByPrice(false)">СНАЧАЛА ДЕШЕВЫЕ</button>
+                <button class="btn" id="inv-lock-mode-btn" style="background: #333; border: 1px solid #f1c40f; color: #f1c40f;" onclick="toggleInvLockMode()">🔒 ЗАМОК: ВЫКЛ</button>
             </div>
             <div id="inv-grid" class="inv-grid"></div>
             <button class="btn" style="background:var(--green);" onclick="sellAll()">ПРОДАТЬ ВСЁ</button>
@@ -2470,6 +2500,7 @@
         let ownedMusic = ['none']; // Массив купленных музыкальных треков
         let currentMusicTrack = 'none'; // Текущий выбранный трек
         let musicInterval = null; // Интерфейс таймера для зацикливания музыки
+        let invLockMode = false;
         let ownedSounds = ['default']; // Массив купленных звуковых паков
         let currentSoundPack = 'default'; // Текущий выбранный пак звуков
         let freeHackerOpens = 0;
@@ -2718,12 +2749,20 @@
         }
 
 
-                function addPassXP(amount) {
+        function addPassXP(amount) {
             if (!amount || amount <= 0) return;
+            const oldLvl = passLevel;
             passXP = Number((passXP + amount).toFixed(1));
             while (passLevelsConfig[passLevel + 1] && passXP >= passLevelsConfig[passLevel + 1].xp) {
                 passXP = Number((passXP - passLevelsConfig[passLevel + 1].xp).toFixed(1));
                 passLevel++;
+            }
+            if (passLevel > oldLvl) {
+                const reachedLvl = passLevel;
+                setTimeout(() => {
+                    playSnd(1046.5, 'triangle', 0.35, 0.12);
+                    showToast(`🎉 ДОСТИГНУТ УРОВЕНЬ ${reachedLvl} В PASS!`, "win");
+                }, 1600);
             }
             if (document.getElementById('pass-modal').style.display === 'flex') {
                 renderPassConveyor();
@@ -3091,7 +3130,7 @@ if (tasksBtn) {
             if(name === "BOSS OF CASE-BATTLES") return "glow-ancient";
             if(name === "BOSS OF UPGRADE") return "glow-v2";
             if(name === "Sticker Time is Over Color" || name === "Kunai Diffusion") return "glow-blood";
-                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Sticker Anticamper":"glow-anticamper", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "Usp Horror":"glow-blood", "AKR12 Riot StatTrack":"glow-toxic", "Winter Tale Knife Case":"glow-frozen", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Scorpion Ahau":"glow-toxic", "Mantis Eclipse":"glow-boom", "Flip Vortex":"glow-geometric", "P350 Impact ST":"glow-impact", "Kunai Poison":"glow-poison", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 R.O.N.I.N. mk9 StatTrack":"glow-red-black", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
+                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Bayonet Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Sticker Anticamper":"glow-anticamper", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "AKR12 Riot StatTrack":"glow-toxic", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Mantis Eclipse":"glow-boom", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 R.O.N.I.N. mk9 StatTrack":"glow-red-black", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
             return glows[name] || "";
         }
 
@@ -3456,7 +3495,7 @@ function loadGame() {
             const list = document.getElementById('battle-cases-list');
             list.innerHTML = "";
             Object.keys(config).forEach(k => {
-                if(k === 'daily' || k === 'medal') return;
+                if(k === 'daily' || k === 'medal' || k === 'pass5' || k === 'pass15') return;
                 const c = config[k];
                 list.innerHTML += `<div style="background:#1a1a1a; padding:10px; border:1px solid #555; border-radius:10px; width:100px; text-align:center;">
                     <div style="font-size:10px; margin-bottom:5px;">${k.toUpperCase()}</div>
@@ -4320,7 +4359,7 @@ function processPromoLogic(p) {
             m.style.display = isOpening ? 'flex' : 'none';
             document.body.style.overflow = isOpening ? 'hidden' : '';
 
-            if(id === 'inventory-modal') renderInv(); 
+            if(id === 'inventory-modal') { invLockMode = false; updateInvLockBtnUI(); renderInv(); } 
             if(id === 'pass-modal') renderPassConveyor();
             if(id === 'profile-modal') { m.scrollTop = 0; renderCollection(); }
             if(id === 'contract-modal') { sel = []; renderCraft(); }
@@ -4328,10 +4367,7 @@ function processPromoLogic(p) {
             if(id === 'games-modal' && document.getElementById('upgrade-game').style.display === 'block') renderUpgrade();
         }
 
-        function renderInv() {
-            let g = document.getElementById('inv-grid');
-            g.innerHTML = inv.map((s, i) => `<div class="inv-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)}" onclick="sellOne(${i})">${getSkinImgHTML(s.img)}<b>${s.n}</b><br>${s.isMedal ? '' : s.p+'$'}</div>`).join('');
-        }
+        
 
         function sellLast() {
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
@@ -4369,9 +4405,55 @@ function processPromoLogic(p) {
         }
 
 
-                function sellOne(i) {
-            if (!inv[i] || inv[i].isMedal) return;
+                function updateInvLockBtnUI() {
+            const btn = document.getElementById('inv-lock-mode-btn');
+            const grid = document.getElementById('inv-grid');
+            if (btn) {
+                btn.innerText = invLockMode ? '🔒 ЗАМОК: ВКЛ' : '🔒 ЗАМОК: ВЫКЛ';
+                btn.style.background = invLockMode ? '#f1c40f' : '#333';
+                btn.style.color = invLockMode ? '#000' : '#f1c40f';
+            }
+            if (grid) {
+                if (invLockMode) grid.classList.add('lock-mode-active');
+                else grid.classList.remove('lock-mode-active');
+            }
+        }
+
+        function toggleInvLockMode() {
+            invLockMode = !invLockMode;
+            updateInvLockBtnUI();
+            playSnd(invLockMode ? 720 : 480, 'sine', 0.08, 0.06);
+        }
+
+        function renderInv() {
+            updateInvLockBtnUI();
+            let g = document.getElementById('inv-grid');
+            g.innerHTML = inv.map((s, i) => {
+                const lockBadge = s.locked ? `<div class="inv-lock-badge">🔒</div>` : '';
+                const lockClass = s.locked ? 'is-locked' : '';
+                return `<div class="inv-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)} ${lockClass}" onclick="sellOne(${i})">${lockBadge}${getSkinImgHTML(s.img)}<b>${s.n}</b><br>${s.isMedal ? '' : s.p+'$'}</div>`;
+            }).join('');
+        }
+
+        function sellOne(i) {
+            if (!inv[i] || inv[i].locked) return showToast("🔒 Скин под замком!", "warn");
             const item = inv[i];
+
+            // Если включён режим замка — ставим или снимаем замок по клику на карточку
+            if (invLockMode) {
+                if (item.isMedal) return showToast("⚠️ На медаль нельзя повесить замок", "warn");
+                item.locked = !item.locked;
+                playSnd(item.locked ? 820 : 420, 'triangle', 0.1, 0.08);
+                renderInv();
+                saveGame();
+                return;
+            }
+
+            if (item.isMedal) return;
+            if (item.locked) {
+                return showToast("🔒 Скин под замком! Сначала снимите замок.", "warn");
+            }
+
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
             
             if (rareList.includes(item.n)) {
@@ -4404,12 +4486,13 @@ function processPromoLogic(p) {
 
         function sellAll() {
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
-            const hasRare = inv.some(s => !s.isMedal && rareList.includes(s.n));
+            // Игнорируем скины под замком при проверке редких предметов
+            const hasRare = inv.some(s => !s.isMedal && !s.locked && rareList.includes(s.n));
 
             const executeSellAll = (includeRare) => {
                 let totalSold = 0;
                 inv = inv.filter(s => {
-                    if (s.isMedal) return true;
+                    if (s.isMedal || s.locked) return true; // Скины под замком никогда не продаются!
                     if (!includeRare && rareList.includes(s.n)) return true;
                     bal += s.p;
                     totalSold += s.p;
@@ -4418,12 +4501,13 @@ function processPromoLogic(p) {
                 renderInv();
                 updateUI();
                 if (totalSold > 0) showToast(`💰 Продано на +${totalSold.toFixed(2)}$`, "win");
+                else showToast("ℹ️ Нет доступных скинов для продажи", "warn");
             };
 
             if (hasRare) {
                 showDialog({
                     title: "⚠️ ВНИМАНИЕ",
-                    text: "В инвентаре есть редкие скины! Продать ВСЁ или оставить редкие?",
+                    text: "В инвентаре есть редкие скины (без замка)! Продать ВСЁ или оставить редкие?",
                     type: "warn",
                     confirmText: "ПРОДАТЬ ВСЁ",
                     cancelText: "ОСТАВИТЬ РЕДКИЕ",
@@ -4434,6 +4518,7 @@ function processPromoLogic(p) {
                 executeSellAll(true);
             }
         }
+
                 let isCrafting = false; // Флаг полной блокировки цеха крафта на время анимации
 
                 function renderCraft() {
@@ -4463,6 +4548,7 @@ function processPromoLogic(p) {
 
         function toggleS(i) { 
             if (isCrafting || !inv[i] || inv[i].isMedal) return; 
+         if (inv[i].locked) return showToast("🔒 Скин под замком!", "warn");
             if (sel.includes(i)) sel = sel.filter(x => x !== i); 
             else if (sel.length < 10) sel.push(i); 
             renderCraft(); 
@@ -4475,7 +4561,7 @@ function processPromoLogic(p) {
 
             let validItems = inv
                 .map((item, index) => ({ item, index }))
-                .filter(x => !x.item.isMedal);
+                .filter(x => !x.item.isMedal && !x.item.locked);
 
             validItems.sort((a, b) => (a.item.p || 0) - (b.item.p || 0));
             let itemsToSelect = validItems.slice(0, 10);
