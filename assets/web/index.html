@@ -1860,6 +1860,55 @@
             outline-offset: -3px;
         }
 
+                /* КНОПКА СПРАВКИ (?) В ШАПКЕ PASS */
+        .factory-help-btn {
+            background: linear-gradient(180deg, #3a424d 0%, #1f242b 100%);
+            color: #f1c40f;
+            border: 2px solid #f1c40f;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.7);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .factory-help-btn:active {
+            transform: scale(0.94);
+        }
+        .pass-help-card {
+            background: #141820;
+            border: 1.5px solid #3f4754;
+            border-radius: 10px;
+            padding: 12px 14px;
+            text-align: left;
+            margin-bottom: 10px;
+        }
+        .pass-help-q {
+            color: #f1c40f;
+            font-weight: 900;
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+        .pass-help-a {
+            color: #d1d8e0;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+        .pass-help-formula {
+            display: inline-block;
+            background: rgba(241, 196, 15, 0.12);
+            border: 1px solid rgba(241, 196, 15, 0.35);
+            color: #ffeaa7;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-weight: bold;
+            margin: 2px 0;
+        }
+
 </style>
 </head>
 <body>
@@ -2384,8 +2433,11 @@
         <div class="factory-scene">
             <div>
                 <div class="factory-roof"></div>
-                <div class="factory-header">
-                    <button id="factory-tasks-open-btn" class="factory-tasks-btn" onclick="openPassTasks()">📋 ЗАДАНИЯ</button>
+               <div class="factory-header">
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button id="factory-tasks-open-btn" class="factory-tasks-btn" onclick="openPassTasks()">📋 ЗАДАНИЯ</button>
+                        <button class="factory-help-btn" onclick="openPassHelp()" title="Справка по PASS">?</button>
+                    </div>
                     <button class="factory-back-btn" onclick="toggleModal('pass-modal')">⬅ ВЫХОД ИЗ ЦЕХА</button>
                 </div>
             </div>
@@ -2426,6 +2478,33 @@
             <div id="tasks-stage-title" class="tasks-stage-header">📋 ЭТАП 1: ЛЁГКИЕ ЗАДАНИЯ</div>
             <div id="pass-tasks-list" class="tasks-list-wrap"></div>
             <button class="factory-back-btn fixed-back-btn" onclick="closePassTasks()">⬅ НАЗАД</button>
+        </div>
+    </div>
+        <!-- ОКНО СПРАВКИ ПО PASS (?) -->
+    <div id="pass-help-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;" onclick="closePassHelp()">
+        <div class="dialog-gold" style="background:#101318; color:#fff; max-width:440px; width:100%; padding:22px 18px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out; max-height:88vh; overflow-y:auto;" onclick="event.stopPropagation()">
+            <div style="font-size:18px; font-weight:900; color:#f1c40f; text-transform:uppercase; letter-spacing:1px; margin-bottom:14px;">🏭 СПРАВКА ПО ЗАВОДСКОМУ PASS</div>
+
+            <div class="pass-help-card">
+                <div class="pass-help-q">1. Что такое PASS?</div>
+                <div class="pass-help-a">
+                    <b>PASS</b> — это внутриигровая механика, основанная на накоплении опыта (<b>XP</b>) и открытии заводских коробок. Набрав нужное количество XP для следующего уровня, вы можете вскрыть коробку и забрать скрытый дроп.
+                </div>
+            </div>
+
+            <div class="pass-help-card" style="margin-bottom:16px;">
+                <div class="pass-help-q">2. Как начисляются XP?</div>
+                <div class="pass-help-a">
+                    • <b>Открытие кейсов:</b> <span class="pass-help-formula">0.1 × стоимость кейса</span><br>
+                    • <b>Цех крафта:</b> <span class="pass-help-formula">0.1 × стоимость крафта</span><br>
+                    • <b>Сапёр, Краш, Башня и Апгрейд:</b><br>
+                    — при проигрыше: <span class="pass-help-formula">0.1 × ставка (или цена скина)</span><br>
+                    — при выигрыше (от 1.5x, везде, кроме апгрейда): <span class="pass-help-formula">0.1 × (выигрыш − ставка)</span><br>
+                    • <b>Задания PASS:</b> фиксированный бонус XP за выполнение этапов.
+                </div>
+            </div>
+
+            <button class="btn" style="background:#f1c40f; color:#000; font-weight:900; padding:10px 32px;" onclick="closePassHelp()">ПОНЯТНО</button>
         </div>
     </div>
     <div id="pass-burst-overlay"></div>
@@ -3033,6 +3112,15 @@ if (tasksBtn) {
                     clearInterval(tasksTimerInterval);
                 }
             }, 1000);
+        }
+
+      function openPassHelp() {
+            playSnd(620, 'sine', 0.08, 0.06);
+            document.getElementById('pass-help-overlay').style.display = 'flex';
+        }
+
+        function closePassHelp() {
+            document.getElementById('pass-help-overlay').style.display = 'none';
         }
 
         function closePassTasks() {
