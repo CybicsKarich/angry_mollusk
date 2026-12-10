@@ -4436,7 +4436,7 @@ function processPromoLogic(p) {
         }
 
         function sellOne(i) {
-            if (!inv[i] || inv[i].locked) return showToast("🔒 Скин под замком!", "warn");
+            if (!inv[i]) return;
             const item = inv[i];
 
             // Если включён режим замка — ставим или снимаем замок по клику на карточку
@@ -4453,6 +4453,7 @@ function processPromoLogic(p) {
             if (item.locked) {
                 return showToast("🔒 Скин под замком! Сначала снимите замок.", "warn");
             }
+
 
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
             
@@ -4705,6 +4706,7 @@ function processPromoLogic(p) {
         }
 
        function selectUpLeft(i) {
+            if (!inv[i] || inv[i].locked) return showToast("🔒 Скин под замком!", "warn");
             upLeftIdx = i; 
             const item = inv[i];
             document.getElementById('up-left-item').innerHTML = `${getSkinImgHTML(item.img)}<b class="${getNameStyle(item.n)}">${item.n}</b><br>${item.p}$`;
