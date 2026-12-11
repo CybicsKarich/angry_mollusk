@@ -4901,7 +4901,6 @@ function processPromoLogic(p) {
                 if (!fast) wrapEl.classList.add('reactor-spinning');
             }
 
-            if (upChance < 20.0 && isPassStageActive(1)) passUpUnder20Won = true;
             const isSuccess = (Math.random() * 100) <= upChance;
             const arrow = document.getElementById('up-arrow');
             let stopAngle = isSuccess ? (Math.random() * (upChance * 3.6)) : (upChance * 3.6 + Math.random() * (360 - upChance * 3.6));
