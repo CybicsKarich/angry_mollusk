@@ -3872,9 +3872,11 @@ function onDailyCaseResult(success, remainingSeconds) {
 
 
 
-        function showScreen(id) {
-            if (id === 'main-menu') qty = 1;
-            if(document.getElementById('result-summary').style.display === 'flex') resetUI();
+      function showScreen(id) {
+            if (id === 'main-menu') {
+                qty = 1;
+                resetUI();
+            }
             document.getElementById('main-menu').style.display = id === 'main-menu' ? 'block' : 'none';
             document.getElementById('case-screen').style.display = id === 'case-screen' ? 'block' : 'none';
             document.getElementById('promo-btn').style.display = (id === 'main-menu') ? 'block' : 'none';
@@ -4054,7 +4056,10 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                     pool.push(finalSkin);
                     tape.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
                 }
-                const winS = pool[winIdx]; wins.push(winS); inv.push({...winS}); addToHistory(winS.n);
+                const winS = { ...pool[winIdx], _uid: Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 7) };
+wins.push(winS);
+inv.push({ ...winS });
+addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
             const playTickSound = () => {
@@ -4089,7 +4094,9 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 const area = document.getElementById('win-items'); area.innerHTML = "";
                 let t = 0;
                 const containsMedals = wins.some(w => w.isMedal);
-                document.getElementById('sell-all-btn').style.display = containsMedals ? 'none' : 'block';
+                const hasUnsoldWins = wins.some(w => !w.isMedal && inv.some(x => x._uid === w._uid && !x.locked));
+                document.getElementById('sell-all-btn').style.display = (containsMedals || !hasUnsoldWins) ? 'none' : 'block';
+
                 
                 wins.forEach(s => {
                     if (curCase === 'traktor' && s.p >= c.price * 2 && isPassStageActive(2)) passTraktor2xWon = true;
@@ -4116,42 +4123,6 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             }, fast ? 200 : dur + 200);
         }
 
-
-
-        function sellLast() {
-            const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
-            const hasRare = wins.some(s => !s.isMedal && rareList.includes(s.n));
-
-            const executeSell = (includeRare) => {
-                let totalSold = 0;
-                wins.forEach(s => {
-                    if (!s.isMedal && (includeRare || !rareList.includes(s.n))) {
-                        bal += s.p;
-                        totalSold += s.p;
-                        const idx = inv.findLastIndex(x => x.n === s.n);
-                        if (idx > -1) inv.splice(idx, 1);
-                    }
-                });
-                wins = [];
-                updateUI();
-                resetUI();
-                if (totalSold > 0) showToast(`💰 Продано на +${totalSold.toFixed(2)}$`, "win");
-            };
-
-            if (hasRare) {
-                showDialog({
-                    title: "⚠️ РЕДКИЙ ДРОП",
-                    text: "Среди выпавших предметов есть редкий скин! Продать ВСЁ (включая редкий) или оставить его?",
-                    type: "warn",
-                    confirmText: "ПРОДАТЬ ВСЁ",
-                    cancelText: "ОСТАВИТЬ РЕДКИЙ",
-                    onConfirm: () => executeSell(true),
-                    onCancel: () => executeSell(false)
-                });
-            } else {
-                executeSell(true);
-            }
-        }
         
         // --- КЛИКЕР ---
         const clickArea = document.getElementById('clicker-target');
@@ -4468,18 +4439,29 @@ function processPromoLogic(p) {
 
         
 
-        function sellLast() {
+                function sellLast() {
             const rareList = ["Karambit Gold", "FN FAL Leather", "Sticker Gold Skull", "Dual Daggers Harmony"];
-            const hasRare = wins.some(s => !s.isMedal && rareList.includes(s.n));
+            // Берём только те выпавшие скины, которые ещё не проданы в инвентаре и не под замком
+            const availableWins = wins.filter(s => !s.isMedal && inv.some(x => x._uid === s._uid && !x.locked));
+
+            if (availableWins.length === 0) {
+                wins = [];
+                resetUI();
+                return showToast("ℹ️ Выпавшие скины уже проданы или под замком!", "warn");
+            }
+
+            const hasRare = availableWins.some(s => rareList.includes(s.n));
 
             const executeSell = (includeRare) => {
                 let totalSold = 0;
-                wins.forEach(s => {
-                    if (!s.isMedal && (includeRare || !rareList.includes(s.n))) {
-                        bal += s.p;
-                        totalSold += s.p;
-                        const idx = inv.findLastIndex(x => x.n === s.n);
-                        if (idx > -1) inv.splice(idx, 1);
+                availableWins.forEach(s => {
+                    if (includeRare || !rareList.includes(s.n)) {
+                        const idx = inv.findIndex(x => x._uid === s._uid && !x.locked);
+                        if (idx > -1) {
+                            bal += s.p;
+                            totalSold += s.p;
+                            inv.splice(idx, 1);
+                        }
                     }
                 });
                 wins = [];
@@ -4502,6 +4484,7 @@ function processPromoLogic(p) {
                 executeSell(true);
             }
         }
+
 
 
                 function updateInvLockBtnUI() {
