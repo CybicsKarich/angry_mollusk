@@ -17,6 +17,7 @@ class SvinomatkinComicScreen extends StatefulWidget {
 
 class _SvinomatkinComicScreenState extends State<SvinomatkinComicScreen> with SingleTickerProviderStateMixin {
   int _currentPage = 0; // 0 - Страница 1, 1 - Страница 2
+  final TransformationController _zoomController = TransformationController();
   late AnimationController _rainController;
   final List<Offset> _rainDrops = [];
   final Random _rand = Random();
@@ -36,11 +37,13 @@ class _SvinomatkinComicScreenState extends State<SvinomatkinComicScreen> with Si
     }
   }
 
-  @override
+    @override
   void dispose() {
     _rainController.dispose();
+    _zoomController.dispose();
     super.dispose();
   }
+
 
   void _updateRain() {
     // Двигаем капли сверху вниз по диагонали (косой ливень)
@@ -77,15 +80,25 @@ class _SvinomatkinComicScreenState extends State<SvinomatkinComicScreen> with Si
             ),
             const SizedBox(height: 16),
 
-            // СЕТКА КАДРОВ (3 кадра в ряд)
+             // СЕТКА КАДРОВ (3 кадра в ряд с поддержкой приближения двумя пальцами)
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _currentPage == 0 
-                  ? Row(children: [_buildFrame1(), const SizedBox(width: 12), _buildFrame2(), const SizedBox(width: 12), _buildFrame3()])
-                  : Row(children: [_buildPage2Frame1(), const SizedBox(width: 12), _buildPage2Frame2(), const SizedBox(width: 12), _buildPage2Frame3()]),
+              child: InteractiveViewer(
+                transformationController: _zoomController,
+                minScale: 1.0,
+                maxScale: 3.5,
+                panEnabled: true,
+                scaleEnabled: true,
+                boundaryMargin: const EdgeInsets.all(20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: _currentPage == 0 
+                    ? Row(children: [_buildFrame1(), const SizedBox(width: 12), _buildFrame2(), const SizedBox(width: 12), _buildFrame3()])
+                    : Row(children: [_buildPage2Frame1(), const SizedBox(width: 12), _buildPage2Frame2(), const SizedBox(width: 12), _buildPage2Frame3()]),
+                ),
               ),
             ),
+
+
 
             // НИЖНЯЯ ПАНЕЛЬ С КНОПКАМИ И СТРЕЛОЧКОЙ
             Padding(
@@ -98,7 +111,10 @@ class _SvinomatkinComicScreenState extends State<SvinomatkinComicScreen> with Si
                       padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
                       elevation: 6,
                     ),
-                    onPressed: () => setState(() => _currentPage = 1), // Вперёд на Стр 2
+                    onPressed: () {
+                      _zoomController.value = Matrix4.identity();
+                      setState(() => _currentPage = 1);
+                    },
                     icon: Text(AppStrings.get('btn_forward'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                     label: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 24),
                   )
