@@ -1705,10 +1705,12 @@ ElevatedButton(
               _debrisController.forward(from: 0.0);
             }
           } else {
-            // Кнопка полностью РАЗБЛОКИРОВАНА и запускает живой тест геймплея арены!
             AudioManager.startLevel6BattleMusic();
             setState(() {
               _isGameplayActive = true;
+            });
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _arenaFocusNode.requestFocus();
             });
           }
         },
