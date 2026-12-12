@@ -457,6 +457,7 @@ static Future<void> playPaperRustle() async {
     // На 6 уровне (isLevel6ArenaActive == true) этот блок просто пропускается!
     if (!isLevel6ArenaActive) {
       if (!hasPigHitToken) return; 
+      hasMissToken = false;
       hasPigHitToken = false; 
     }
 
@@ -496,7 +497,7 @@ static Future<void> playPaperRustle() async {
     _playSingleEffect('audio/pig_snort.mp3');
   }
 
-  static void playBlockBreak(bool isStone) {
+    static void playBlockBreak(bool isStone) {
     if (_isRageSoundPlaying) return;
     if (isStone) {
       if (!hasStoneToken) return;
@@ -505,10 +506,12 @@ static Future<void> playPaperRustle() async {
       if (!hasWoodToken) return;
       hasWoodToken = false;
     }
+    hasMissToken = false; // Птица влетела в здание — звук промаха больше не нужен!
 
     String path = isStone ? 'audio/stone_break.mp3' : 'audio/wood_break.mp3';
     _playSingleEffect(path);
   }
+
     // =========================================================================
   // ИСПРАВЛЕНО: ЗВУК ПОБЕДЫ ИГРАЕТ БЕЗ ДУБЛЯЖА И НЕ ПОРТИТ МУЗЫКУ МЕНЮ!
   // =========================================================================
