@@ -446,11 +446,19 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late double _volume;
 
+ bool _isKeyboardMode = false;
+
   @override
   void initState() {
     super.initState();
     _volume = widget.initialVolume;
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted) {
+        setState(() => _isKeyboardMode = prefs.getBool('ctrl_keyboard_mode') ?? false);
+      }
+    });
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -536,6 +544,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
+
+                                        const SizedBox(height: 12),
+                    Text(
+                      AppStrings.get('settings_input_mode'),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ChoiceChip(
+                          label: Text(AppStrings.get('input_touch'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          selected: !_isKeyboardMode,
+                          selectedColor: Colors.orange,
+                          onSelected: (_) async {
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('ctrl_keyboard_mode', false);
+                            setState(() => _isKeyboardMode = false);
+                          },
+                        ),
+                        const SizedBox(width: 10),
+                        ChoiceChip(
+                          label: Text(AppStrings.get('input_keyboard'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                          selected: _isKeyboardMode,
+                          selectedColor: Colors.orange,
+                          onSelected: (_) async {
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.setBool('ctrl_keyboard_mode', true);
+                            setState(() => _isKeyboardMode = true);
+                          },
+                        ),
+                      ],
+                    ),
+
+                    if (!_isKeyboardMode) ...[
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const ControlsEditorScreen()),
+                            );
+                          },
+                          icon: const Icon(Icons.gamepad_rounded, color: Colors.white),
+                          label: Text(AppStrings.get('settings_controls'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0288D1),
+                            padding: const EdgeInsets.symmetric(vertical: 11),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 12),
                     ElevatedButton(
