@@ -1885,36 +1885,43 @@ if (showWantedBig) {
     canvas.restore();
     }
 
-         @override
+   @override
   void onDragStart(DragStartEvent event) {
     super.onDragStart(event);
-    
- // ЗАМЕНИТЬ БЛОК КЛИКА ПО БУМАЖКЕ ВНУТРИ МЕТОДА onDragStart НА ЭТОТ ИСПРАВЛЕННЫЙ:
-if (hasWantedPoster && !showWantedBig) {
-  double clickX = event.localPosition.x / canvasSize.x - worldScrollX;
-  double clickY = event.localPosition.y / canvasSize.y;
-  
-  if ((clickX - wantedPosterX).abs() < 0.04 && (clickY - wantedPosterY).abs() < 0.06) {
-    hasWantedPoster = false; 
-    showWantedBig = true;    
-    wantedAnimTimer = 0.0;
-    
-    // ИСПРАВЛЕНО: Вместо фанфар теперь играет реалистичный шелест разворачивания бумаги!
-    AudioManager.playPaperRustle(); 
-    return; 
-  }
-}
 
+    if (hasWantedPoster && !showWantedBig) {
+      double clickX = event.localPosition.x / canvasSize.x - worldScrollX;
+      double clickY = event.localPosition.y / canvasSize.y;
 
-      // ИСПРАВЛЕНО: Во Flame 1.38+ начальная точка считывается через localPosition!
-    double startX = event.localPosition.x / canvasSize.x;
-    
-    // Если игрок нажал в левой части экрана (в районе рогатки, где x < 0.3)
-    if (currentBird != null && currentBird!.isReadyForLaunch && !currentBird!.isLaunched && startX < 0.3) {
-      isAiming = true; // Включаем режим прицеливания!
-      AudioManager.playStretch(); 
+      if ((clickX - wantedPosterX).abs() < 0.04 && (clickY - wantedPosterY).abs() < 0.06) {
+        hasWantedPoster = false;
+        showWantedBig = true;
+        wantedAnimTimer = 0.0;
+        AudioManager.playPaperRustle();
+        return;
+      }
+    }
+
+    // Координаты касания в мировом пространстве (с учётом скролла камеры worldScrollX)
+    double worldTouchX = (event.localPosition.x / canvasSize.x) - worldScrollX;
+    double worldTouchY = event.localPosition.y / canvasSize.y;
+
+    // Центр рогатки (0.15, groundY - 0.07) и радиус захвата вокруг неё
+    final double slingX = 0.15;
+    final double slingY = groundY - 0.07;
+    final double dx = worldTouchX - slingX;
+    final double dy = worldTouchY - slingY;
+    final double distFromSling = sqrt(dx * dx + dy * dy);
+
+    // Захват срабатывает ТОЛЬКО если палец коснулся вплотную к рогатке (радиус 0.09)
+    if (currentBird != null &&
+        currentBird!.isReadyForLaunch &&
+        !currentBird!.isLaunched &&
+        distFromSling <= 0.11) {
+      isAiming = true;
+      AudioManager.playStretch();
     } else {
-      isAiming = false; // Игрок нажал мимо рогатки — значит, он хочет скроллить мир!
+      isAiming = false;
     }
   }
 
