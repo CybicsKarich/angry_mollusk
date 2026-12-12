@@ -2134,11 +2134,13 @@ class Bunnyhop {
 
       
   void update(double dt, List<GameBlock> blocks, List<MolluskMaksim> pigs, double groundY, int level) {
-    _lifeTimer += dt;
+   _lifeTimer += dt;
     if (_lifeTimer > 3.5) {
+      AudioManager.playMiss(); // Сработает только если птица так ни во что и не врезалась!
       shouldRemove = true;
       return;
     }
+
 
         // Применяем гравитацию (вместо первой удалённой строки)
     velocity = Offset(velocity.dx, velocity.dy + 0.35 * dt);
