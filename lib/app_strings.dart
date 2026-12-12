@@ -39,8 +39,8 @@ class AppStrings {
     // КОМИКС 1 УРОВНЯ (SHERIFF COMIC SCREEN)
     // =========================================================================
     'c1_title_p1': {
-      'ru': 'ИСТОРИЯ ШЕРИФА БАННИХОПА',
-      'en': 'THE STORY OF SHERIFF BUNNYHOP',
+      'ru': 'ИСТОРИЯ ШЕРИФА',
+      'en': 'THE STORY OF SHERIFF',
     },
     'c1_title_p2': {
       'ru': 'ИСТОРИЯ ШЕРИФА: НА ЛУГУ',
@@ -177,8 +177,8 @@ class AppStrings {
       'en': 'LEVEL 4 BACKSTORY',
     },
     'c4_f1_pigs': {
-      'ru': 'Баннихоп уже близко к замку нашего босса. Надо что-то придумать! Сделаем крепость из бронированного стекла. Тогда он точно не сможет её сломать!',
-      'en': 'Bunnyhop is getting close to our boss\'s castle. We need a plan! Let\'s build a fortress out of armored glass. He\'ll never break through it!',
+      'ru': 'Шериф уже близко к замку нашего босса. Надо что-то придумать! Сделаем крепость из бронированного стекла. Тогда он точно не сможет её сломать!',
+      'en': 'Sherrif is getting close to our boss\'s castle. We need a plan! Let\'s build a fortress out of armored glass. He\'ll never break through it!',
     },
     'c4_f2_vanya': {
       'ru': 'Ах вот вы что задумали!',
