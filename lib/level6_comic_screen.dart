@@ -8,6 +8,7 @@ import 'level6_case07_screen.dart';
 import 'level6_victory_comic_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'app_strings.dart';
+import 'package:flutter/services.dart';
 
 
 class Level6GoodRouteScreen extends StatefulWidget {
@@ -42,6 +43,8 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
   Duration _lastElapsed = Duration.zero;
   bool _isPhase2Active = false;
   bool _isLocalBattleMusicStarted = false;
+  bool _isKeyboardMode = false;
+  final FocusNode _arenaFocusNode = FocusNode();
   double _localMusicCheckTimer = 0.0;
   double _bloodPoolX = -1.0;
   double _bloodPoolTimer = 0.0;
@@ -150,6 +153,7 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
     if (!mounted) return;
     setState(() {
       _btnLeftX = prefs.getDouble('ctrl_left_x') ?? 0.05;
+      _isKeyboardMode = prefs.getBool('ctrl_keyboard_mode') ?? false;
       _btnLeftY = prefs.getDouble('ctrl_left_y') ?? 0.78;
       _btnRightX = prefs.getDouble('ctrl_right_x') ?? 0.17;
       _btnRightY = prefs.getDouble('ctrl_right_y') ?? 0.78;
@@ -159,6 +163,57 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
     });
   }
   
+    void _triggerVanyaJump() {
+    if (_vanyaIsJumping) return;
+    setState(() {
+      _btnJumpPressed = true;
+      _vanyaIsJumping = true;
+
+      bool currentlyInOil = _isOilOnFloor && _oilSpitX > 0 && (_vanyaX - _oilSpitX).abs() <= 0.08;
+      double jumpPower = currentlyInOil ? 0.25 : 1.0;
+
+      if (_btnRightPressed) {
+        _vanyaVy = -4.1 * jumpPower;
+        _vanyaVx = 0.16;
+      } else if (_btnLeftPressed) {
+        _vanyaVy = -4.1 * jumpPower;
+        _vanyaVx = -0.16;
+      } else {
+        _vanyaVy = -3.9 * jumpPower;
+      }
+    });
+  }
+
+  KeyEventResult _handleArenaKeyEvent(FocusNode node, KeyEvent event) {
+    if (!_isGameplayActive || _isPaused || _bossCurrentHp <= 0 || _vanyaHearts <= 0) {
+      return KeyEventResult.ignored;
+    }
+
+    final key = event.physicalKey;
+    final bool isDown = event is KeyDownEvent || event is KeyRepeatEvent;
+    final bool isUp = event is KeyUpEvent;
+
+    if (key == PhysicalKeyboardKey.keyW) {
+      if (isDown && !_btnRightPressed) setState(() => _btnRightPressed = true);
+      if (isUp) setState(() => _btnRightPressed = false);
+      return KeyEventResult.handled;
+    }
+
+    if (key == PhysicalKeyboardKey.keyS) {
+      if (isDown && !_btnLeftPressed) setState(() => _btnLeftPressed = true);
+      if (isUp) setState(() => _btnLeftPressed = false);
+      return KeyEventResult.handled;
+    }
+
+    if (key == PhysicalKeyboardKey.space) {
+      if (isDown) _triggerVanyaJump();
+      if (isUp) setState(() => _btnJumpPressed = false);
+      return KeyEventResult.handled;
+    }
+
+    return KeyEventResult.ignored;
+  }
+
   void _rescueCastleDropsOnInput() {
     // Если Шериф в обычном режиме (не орет под таблеткой) и босс жив
     if (!_isAngryMode && _bossCurrentHp > 0) {
@@ -689,6 +744,7 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
       _gameLoopTicker.stop();
     }
     _gameLoopTicker.dispose();
+    _arenaFocusNode.dispose();
     _debrisController.dispose();
     super.dispose();
   }
@@ -927,10 +983,14 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
   Widget _buildLiveGameplayArena() {
     final size = MediaQuery.of(context).size;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF020204),
-      body: Stack(
-        children: [
+    return Focus(
+      focusNode: _arenaFocusNode,
+      autofocus: true,
+      onKeyEvent: _handleArenaKeyEvent,
+      child: Scaffold(
+        backgroundColor: const Color(0xFF020204),
+        body: Stack(
+          children: [
           Positioned.fill(
             child: CustomPaint(
               painter: _EndingRoomBackgroundPainter(
@@ -1439,99 +1499,80 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
             ),
           ),
 
-                    // Кнопка ВЛЕВО (позиция и размер из настроек)
-          Positioned(
-            left: _btnLeftX * size.width,
-            top: _btnLeftY * size.height,
-            child: GestureDetector(
-              onTapDown: (_) => setState(() => _btnLeftPressed = true),
-              onTapUp: (_) => setState(() => _btnLeftPressed = false),
-              onTapCancel: () => setState(() => _btnLeftPressed = false),
-              child: Container(
-                width: 65 * _btnScale,
-                height: 65 * _btnScale,
-                decoration: BoxDecoration(
-                  color: _btnLeftPressed ? const Color(0xAAFF1744) : Colors.white12,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white60, width: 1.5),
-                ),
-                child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 28 * _btnScale),
-              ),
-            ),
-          ),
-
-          // Кнопка ВПРАВО (позиция и размер из настроек)
-          Positioned(
-            left: _btnRightX * size.width,
-            top: _btnRightY * size.height,
-            child: GestureDetector(
-              onTapDown: (_) => setState(() => _btnRightPressed = true),
-              onTapUp: (_) => setState(() => _btnRightPressed = false),
-              onTapCancel: () => setState(() => _btnRightPressed = false),
-              child: Container(
-                width: 65 * _btnScale,
-                height: 65 * _btnScale,
-                decoration: BoxDecoration(
-                  color: _btnRightPressed ? const Color(0xAAFF1744) : Colors.white12,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _bossState == BossState.dizzy
-                        ? Color.lerp(Colors.white60, Colors.greenAccent, (sin(_staggerEffectTimer * 8.0) + 1.0) / 2.0)!
-                        : Colors.white60,
-                    width: _bossState == BossState.dizzy ? 2.5 : 1.5,
+                    if (!_isKeyboardMode) ...[
+              // Кнопка ВЛЕВО (позиция и размер из настроек)
+              Positioned(
+                left: _btnLeftX * size.width,
+                top: _btnLeftY * size.height,
+                child: GestureDetector(
+                  onTapDown: (_) => setState(() => _btnLeftPressed = true),
+                  onTapUp: (_) => setState(() => _btnLeftPressed = false),
+                  onTapCancel: () => setState(() => _btnLeftPressed = false),
+                  child: Container(
+                    width: 65 * _btnScale,
+                    height: 65 * _btnScale,
+                    decoration: BoxDecoration(
+                      color: _btnLeftPressed ? const Color(0xAAFF1744) : Colors.white12,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white60, width: 1.5),
+                    ),
+                    child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 28 * _btnScale),
                   ),
                 ),
-                child: Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 28 * _btnScale),
               ),
-            ),
-          ),
 
-          // Кнопка ПРЫЖОК (позиция и размер из настроек)
-          Positioned(
-            left: _btnJumpX * size.width,
-            top: _btnJumpY * size.height,
-            child: GestureDetector(
-              onTapDown: (_) {
-                if (!_vanyaIsJumping) {
-                  setState(() {
-                    _btnJumpPressed = true;
-                    _vanyaIsJumping = true;
-                    
-                    bool currentlyInOil = _isOilOnFloor && _oilSpitX > 0 && (_vanyaX - _oilSpitX).abs() <= 0.08;
-                    double jumpPower = currentlyInOil ? 0.25 : 1.0; 
-
-                    if (_btnRightPressed) {
-                      _vanyaVy = -4.1 * jumpPower; 
-                      _vanyaVx = 0.16; 
-                    } else if (_btnLeftPressed) {
-                      _vanyaVy = -4.1 * jumpPower;
-                      _vanyaVx = -0.16; 
-                    } else {
-                      _vanyaVy = -3.9 * jumpPower; 
-                    }
-                  });
-                }
-              },
-              onTapUp: (_) => setState(() => _btnJumpPressed = false),
-              onTapCancel: () => setState(() => _btnJumpPressed = false),
-              child: Container(
-                width: 75 * _btnScale,
-                height: 75 * _btnScale,
-                decoration: BoxDecoration(
-                  color: _btnJumpPressed ? const Color(0xAAFF1744) : Colors.white12,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _bossState == BossState.dizzy
-                        ? Color.lerp(Colors.white60, Colors.greenAccent, (sin(_staggerEffectTimer * 8.0) + 1.0) / 2.0)!
-                        : Colors.white60,
-                    width: _bossState == BossState.dizzy ? 2.5 : 1.8,
+              // Кнопка ВПРАВО (позиция и размер из настроек)
+              Positioned(
+                left: _btnRightX * size.width,
+                top: _btnRightY * size.height,
+                child: GestureDetector(
+                  onTapDown: (_) => setState(() => _btnRightPressed = true),
+                  onTapUp: (_) => setState(() => _btnRightPressed = false),
+                  onTapCancel: () => setState(() => _btnRightPressed = false),
+                  child: Container(
+                    width: 65 * _btnScale,
+                    height: 65 * _btnScale,
+                    decoration: BoxDecoration(
+                      color: _btnRightPressed ? const Color(0xAAFF1744) : Colors.white12,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _bossState == BossState.dizzy
+                            ? Color.lerp(Colors.white60, Colors.greenAccent, (sin(_staggerEffectTimer * 8.0) + 1.0) / 2.0)!
+                            : Colors.white60,
+                        width: _bossState == BossState.dizzy ? 2.5 : 1.5,
+                      ),
+                    ),
+                    child: Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 28 * _btnScale),
                   ),
                 ),
-                child: Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 34 * _btnScale),
               ),
-            ),
-          ),
 
+              // Кнопка ПРЫЖОК (позиция и размер из настроек)
+              Positioned(
+                left: _btnJumpX * size.width,
+                top: _btnJumpY * size.height,
+                child: GestureDetector(
+                  onTapDown: (_) => _triggerVanyaJump(),
+                  onTapUp: (_) => setState(() => _btnJumpPressed = false),
+                  onTapCancel: () => setState(() => _btnJumpPressed = false),
+                  child: Container(
+                    width: 75 * _btnScale,
+                    height: 75 * _btnScale,
+                    decoration: BoxDecoration(
+                      color: _btnJumpPressed ? const Color(0xAAFF1744) : Colors.white12,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: _bossState == BossState.dizzy
+                            ? Color.lerp(Colors.white60, Colors.greenAccent, (sin(_staggerEffectTimer * 8.0) + 1.0) / 2.0)!
+                            : Colors.white60,
+                        width: _bossState == BossState.dizzy ? 2.5 : 1.8,
+                      ),
+                    ),
+                    child: Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 34 * _btnScale),
+                  ),
+                ),
+              ),
+            ],
 
            
 
@@ -1636,6 +1677,7 @@ ElevatedButton(
               ),
             ),
         ],
+      ),
       ),
     );
   }
