@@ -35,6 +35,10 @@ class AppStrings {
     'settings_controls': {'ru': 'УПРАВЛЕНИЕ (6 УРОВЕНЬ)', 'en': 'CONTROLS (LEVEL 6)'},
     'btn_back': {'ru': 'НАЗАД', 'en': 'BACK'},
 
+    'settings_input_mode': {'ru': 'РЕЖИМ УПРАВЛЕНИЯ', 'en': 'INPUT MODE'},
+    'input_touch': {'ru': 'СЕНСОР (ПАЛЕЦ)', 'en': 'TOUCH'},
+    'input_keyboard': {'ru': 'КЛАВИАТУРА (W / S / ПРОБЕЛ)', 'en': 'KEYBOARD (W / S / SPACE)'},
+
     // =========================================================================
     // КОМИКС 1 УРОВНЯ (SHERIFF COMIC SCREEN)
     // =========================================================================
