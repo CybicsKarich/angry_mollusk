@@ -67,6 +67,35 @@ class AppStrings {
       'en': 'Tap on a level icon to play it. You can learn more about each level in the "?" tab below the level. Good luck!',
     },
 
+        // =========================================================================
+    // СПРАВКА ПО УРОВНЯМ (КНОПКА «?» ПОД УРОВНЯМИ)
+    // =========================================================================
+    'lvl_help_close': {
+      'ru': 'ПОНЯТНО',
+      'en': 'GOT IT',
+    },
+    'lvl1_help_title': {
+      'ru': 'УРОВЕНЬ 1 — САМЫЙ ЛЁГКИЙ',
+      'en': 'LEVEL 1 — THE EASIEST',
+    },
+    'lvl1_help_body': {
+      'ru': '• Управление: Чтобы выстрелить, натяните рогатку с птицей, прицельтесь по траектории (она нарисована белыми точками) и отпустите.\n\n'
+            '• Пауза: В правом верхнем углу расположена кнопка паузы. Там откроется меню с тремя кнопками: «Продолжить» (возвращает обратно в игру), «Заново» (перезапускает уровень) и «В меню» (выход в меню уровней).\n\n'
+            '• Победа и звёзды: Чтобы победить, убейте всех свиней на уровне. Для перехода на следующий уровень нужно набрать минимум 2 звезды. Звёзды выдаются за набранные очки (Score) — для каждой звезды требуется своё количество очков.\n\n'
+            '• Оверлей победы (3 кнопки):\n'
+            '  1. Домик — выход в меню уровней.\n'
+            '  2. Круговая стрелка — перезапуск уровня.\n'
+            '  3. Стрелка вправо (вперёд) — если набрано 2 или 3 звезды, переводит на следующий уровень; если 0 или 1 звезда — перезапускает текущий уровень.\n\n'
+            '• Оверлей поражения (2 кнопки): Домик и круговая стрелка.',
+      'en': '• Controls: To shoot, pull back the slingshot with the bird, aim along the trajectory (shown as white dots), and release.\n\n'
+            '• Pause: There is a pause button in the top right corner. It opens a menu with three buttons: "Resume" (returns to the game), "Restart" (restarts the level), and "Main Menu" (exits to the level selection screen).\n\n'
+            '• Victory & Stars: Defeat all the pigs on the level to win. To unlock the next level, you need at least 2 stars. Stars are awarded based on your Score — each star requires a specific score threshold.\n\n'
+            '• Victory Overlay (3 buttons):\n'
+            '  1. Home — exit to the level menu.\n'
+            '  2. Circular Arrow — restart the level.\n'
+            '  3. Right Arrow (Next) — if you earned 2 or 3 stars, advances to the next level; if 0 or 1 star, restarts the current level.\n\n'
+            '• Defeat Overlay (2 buttons): Home and Circular Arrow.',
+    },
     // =========================================================================
     // КОМИКС 1 УРОВНЯ (SHERIFF COMIC SCREEN)
     // =========================================================================
