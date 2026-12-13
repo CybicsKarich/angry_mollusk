@@ -941,6 +941,79 @@ class _LevelsScreenState extends State<LevelsScreen> {
     super.dispose();
   }
 
+    void _showLevelHelpDialog(String levelNumber) {
+    final String titleKey = 'lvl${levelNumber}_help_title';
+    final String bodyKey = 'lvl${levelNumber}_help_body';
+
+    showDialog(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF14171F),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Colors.orange, width: 3),
+        ),
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 480, maxHeight: 320),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.help_outline_rounded, color: Colors.orange, size: 22),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      AppStrings.get(titleKey),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.orange,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              const Divider(color: Colors.white24, height: 1),
+              const SizedBox(height: 10),
+              Expanded(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Text(
+                    AppStrings.get(bodyKey),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4CAF50),
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 9),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                child: Text(
+                  AppStrings.get('lvl_help_close'),
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -1016,7 +1089,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
 
                   // ЗАМЕНИТЬ СТАРЫЙ SizedBox с PageView НА ЭТОТ КЛАССИЧЕСКИЙ БЛОК:
 SizedBox(
-  height: 150, 
+  height: 185, 
   child: FutureBuilder<List<int>>(
     future: SharedPreferences.getInstance().then((prefs) => [
       prefs.getInt('level_1_stars') ?? 0,
@@ -1285,6 +1358,35 @@ SizedBox(
         )
       else
         const SizedBox(height: 26),
+           const SizedBox(height: 6),
+      if (levelNumber == '1')
+        GestureDetector(
+          onTap: () => _showLevelHelpDialog(levelNumber),
+          child: Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0288D1),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: const [
+                BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+              ],
+            ),
+            child: const Center(
+              child: Text(
+                '?',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+        )
+      else
+        const SizedBox(height: 28),
     ],
   );
 }
