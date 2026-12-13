@@ -525,27 +525,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => const ControlsEditorScreen()),
-                          );
-                        },
-                        icon: const Icon(Icons.gamepad_rounded, color: Colors.white),
-                        label: Text(AppStrings.get('settings_controls'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0288D1),
-                          padding: const EdgeInsets.symmetric(vertical: 11),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                      ),
-                    ),
-
-                                        const SizedBox(height: 12),
+                     const SizedBox(height: 12),
                     Text(
                       AppStrings.get('settings_input_mode'),
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.blueGrey),
