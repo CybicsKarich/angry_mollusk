@@ -39,6 +39,34 @@ class AppStrings {
     'input_touch': {'ru': 'СЕНСОР (ПАЛЕЦ)', 'en': 'TOUCH'},
     'input_keyboard': {'ru': 'КЛАВИАТУРА (W / S / ПРОБЕЛ)', 'en': 'KEYBOARD (W / S / SPACE)'},
 
+        // =========================================================================
+    // ПОШАГОВОЕ ОБУЧЕНИЕ ПРИ ПЕРВОМ ЗАХОДЕ (ONBOARDING)
+    // =========================================================================
+    'tut_title': {
+      'ru': 'ОБУЧЕНИЕ',
+      'en': 'TUTORIAL',
+    },
+    'tut_btn_next': {
+      'ru': 'ДАЛЬШЕ',
+      'en': 'NEXT',
+    },
+    'tut_btn_skip': {
+      'ru': 'ПРОПУСТИТЬ ОБУЧЕНИЕ',
+      'en': 'SKIP TUTORIAL',
+    },
+    'tut_btn_got_it': {
+      'ru': 'Я ПОНЯЛ',
+      'en': 'GOT IT',
+    },
+    'tut_step2_text': {
+      'ru': 'В игре 6 уровней. Механика первого уровня заключается в выстреливании птиц из рогатки в свиней, которые сидят в своей крепости. Цель — убить всех свиней. Также в игре есть вкладка «Достижения», в которой располагаются достижения. Поиграть в первый уровень можно в меню уровней.',
+      'en': 'There are 6 levels in the game. The mechanics of the first level consist of launching birds from a slingshot at pigs sitting in their fortress. The goal is to defeat all the pigs. There is also an Achievements tab where your awards are stored. You can play the first level in the Levels menu.',
+    },
+    'tut_step3_text': {
+      'ru': 'При нажатии на иконку уровня можно в него поиграть. Подробнее об уровнях можно узнать во вкладке «?» под уровнем. Удачи!',
+      'en': 'Tap on a level icon to play it. You can learn more about each level in the "?" tab below the level. Good luck!',
+    },
+
     // =========================================================================
     // КОМИКС 1 УРОВНЯ (SHERIFF COMIC SCREEN)
     // =========================================================================
