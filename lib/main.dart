@@ -203,7 +203,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
   AudioPlayer? _audioPlayer; 
   double _currentVolume = 0.5; // Громкость по умолчанию 50%
 
-    @override
+    int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
+
+  @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
@@ -212,13 +214,29 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
     AudioManager.init().then((_) {
       if (mounted) {
         setState(() {
-          _currentVolume = AudioManager.masterVolume; // Берём сохранённую громкость
+          _currentVolume = AudioManager.masterVolume;
         });
       }
       AudioManager.setMasterVolume(_currentVolume);
       AudioManager.playBackgroundMusic();
     });
+
+    SharedPreferences.getInstance().then((prefs) {
+      final bool isDone = prefs.getBool('angry_mollusk_tutorial_done') ?? false;
+      if (!isDone && mounted) {
+        setState(() => _tutorialStep = 1);
+      }
+    });
   }
+
+  Future<void> _finishTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('angry_mollusk_tutorial_done', true);
+    if (mounted) {
+      setState(() => _tutorialStep = 0);
+    }
+  }
+
 
 
 
@@ -277,7 +295,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
 
 
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
@@ -286,109 +304,309 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0288D1), // Глубокий синий верх
-              Color(0xFFB3E5FC), // Светло-голубой низ
+              Color(0xFF0288D1),
+              Color(0xFFB3E5FC),
             ],
           ),
         ),
         child: SafeArea(
-          child: Center(
-            // В горизонтальном режиме лучше использовать Row (строку), 
-            // чтобы слева было красивое название, а справа сочные кнопки!
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                                // Левая часть: Логотип ANGRY MOLLUSK и философский эпиграф
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Text(
-                          'ANGRY MOLLUSK',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 42,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFD32F2F),
-                            letterSpacing: 2,
-                            shadows: [
-                              Shadow(
-                                offset: Offset(3.0, 3.0),
-                                blurRadius: 3.0,
-                                color: Color(0xFF000000),
+          child: Stack(
+            children: [
+              // ОСНОВНОЙ ЭКРАН ГЛАВНОГО МЕНЮ
+              Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    // Левая часть: Логотип ANGRY MOLLUSK и философский эпиграф
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text(
+                              'ANGRY MOLLUSK',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 42,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFFD32F2F),
+                                letterSpacing: 2,
+                                shadows: [
+                                  Shadow(
+                                    offset: Offset(3.0, 3.0),
+                                    blurRadius: 3.0,
+                                    color: Color(0xFF000000),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              AppStrings.get('menu_epigraph'),
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'Georgia',
+                                fontSize: 15,
+                                fontStyle: FontStyle.italic,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                letterSpacing: 0.6,
+                                shadows: [
+                                  Shadow(
+                                    offset: Offset(1.5, 1.5),
+                                    blurRadius: 4.0,
+                                    color: Colors.black87,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Правая часть: Кнопки меню
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _buildMenuButton(
+                                AppStrings.get('menu_levels'),
+                                Icons.play_arrow_rounded,
+                                Colors.orange,
+                                () async {
+                                  if (_tutorialStep == 1) return;
+                                  final bool isTutStep2 = (_tutorialStep == 2);
+                                  await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => LevelsScreen(fromTutorial: isTutStep2),
+                                    ),
+                                  );
+                                  if (isTutStep2) {
+                                    await _finishTutorial();
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              _buildMenuButton(
+                                AppStrings.get('menu_achievements'),
+                                Icons.emoji_events_rounded,
+                                Colors.amber,
+                                () {
+                                  if (_tutorialStep != 0) return;
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => const AchievementsScreen()),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              _buildMenuButton(
+                                AppStrings.get('menu_extra'),
+                                Icons.extension_rounded,
+                                Colors.purple,
+                                () {
+                                  if (_tutorialStep != 0) return;
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => const AdditionalScreen()),
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              _buildMenuButton(
+                                AppStrings.get('menu_settings'),
+                                Icons.settings_rounded,
+                                Colors.grey,
+                                () {
+                                  if (_tutorialStep == 2) return;
+                                  _openSettings();
+                                },
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          AppStrings.get('menu_epigraph'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: 'Georgia',
-                            fontSize: 15,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                            letterSpacing: 0.6,
-                            shadows: [
-                              Shadow(
-                                offset: Offset(1.5, 1.5),
-                                blurRadius: 4.0,
-                                color: Colors.black87,
-                              ),
-                            ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ===============================================================
+              // СЛОЙ ИНТЕРАКТИВНОГО ОБУЧЕНИЯ (ШАГ 1 И ШАГ 2)
+              // ===============================================================
+              if (_tutorialStep == 1 || _tutorialStep == 2)
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black.withValues(alpha: 0.72),
+                    child: Row(
+                      children: [
+                        // Левая половина: Прямоугольник обучения + кнопки управления обучением
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF14171F),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(color: Colors.orange, width: 3),
+                                    boxShadow: const [
+                                      BoxShadow(color: Colors.black87, blurRadius: 16, offset: Offset(0, 6)),
+                                    ],
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        _tutorialStep == 1
+                                            ? 'ОБУЧЕНИЕ / TUTORIAL'
+                                            : AppStrings.get('tut_title'),
+                                        style: const TextStyle(
+                                          color: Colors.orange,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      if (_tutorialStep == 1) ...[
+                                                                                const Text(
+                                          'Приветствуем тебя в игре Angry Mollusk. Игра создана Karrick Studio. Можно перевести игру на английский язык.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(color: Colors.white, fontSize: 12.5, height: 1.35, fontWeight: FontWeight.bold),
+                                        ),
+                                        const Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 8),
+                                          child: Divider(color: Colors.white24, height: 1),
+                                        ),
+                                        const Text(
+                                          'Welcome to Angry Mollusk. Created by Karrick Studio. You can translate the game into English.',
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(color: Colors.white70, fontSize: 11.5, height: 1.35),
+                                        ),
+                                      ] else ...[
+                                        Text(
+                                          AppStrings.get('tut_step2_text'),
+                                          textAlign: TextAlign.center,
+                                          style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.35, fontWeight: FontWeight.w600),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+
+                                // Кнопки рядом с прямоугольником на Шаге 1
+                                if (_tutorialStep == 1) ...[
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      ElevatedButton(
+                                        onPressed: () => setState(() => _tutorialStep = 2),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: const Color(0xFF4CAF50),
+                                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        child: Text(
+                                          AppStrings.get('tut_btn_next'),
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 10),
+                                      ElevatedButton(
+                                        onPressed: _finishTutorial,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.redAccent,
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                        ),
+                                        child: Text(
+                                          AppStrings.get('tut_btn_skip'),
+                                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Правая половина: Подсвеченная целевая кнопка + стрелка к ней
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (_tutorialStep == 1) ...[
+                                  const Icon(Icons.south_rounded, color: Colors.amber, size: 46),
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(17),
+                                      border: Border.all(color: Colors.amber, width: 3),
+                                      boxShadow: const [BoxShadow(color: Colors.amber, blurRadius: 16)],
+                                    ),
+                                    child: _buildMenuButton(
+                                      AppStrings.get('menu_settings'),
+                                      Icons.settings_rounded,
+                                      Colors.grey,
+                                      _openSettings,
+                                    ),
+                                  ),
+                                ] else if (_tutorialStep == 2) ...[
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(17),
+                                      border: Border.all(color: Colors.amber, width: 3),
+                                      boxShadow: const [BoxShadow(color: Colors.amber, blurRadius: 16)],
+                                    ),
+                                    child: _buildMenuButton(
+                                      AppStrings.get('menu_levels'),
+                                      Icons.play_arrow_rounded,
+                                      Colors.orange,
+                                      () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => const LevelsScreen(fromTutorial: true),
+                                          ),
+                                        );
+                                        await _finishTutorial();
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Icon(Icons.north_rounded, color: Colors.amber, size: 46),
+                                ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                // Правая часть: Наш переставленный список кнопок
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: SingleChildScrollView(
-                      child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                      // Кнопка УРОВНИ теперь открывает новый экран уровней
-                       _buildMenuButton(AppStrings.get('menu_levels'), Icons.play_arrow_rounded, Colors.orange, () {
-                        Navigator.push(
-                         context,
-                        MaterialPageRoute(builder: (context) => const LevelsScreen()),
-                            );
-                          }),
-                      const SizedBox(height: 16), // Вернули пробел 16
-                      _buildMenuButton(AppStrings.get('menu_achievements'), Icons.emoji_events_rounded, Colors.amber, () {
-                      Navigator.push(
-                       context,
-                        MaterialPageRoute(builder: (context) => const AchievementsScreen()),
-                       );
-                      }),
-                        const SizedBox(height: 16), // Вернули пробел 16
-                      _buildMenuButton(AppStrings.get('menu_extra'), Icons.extension_rounded, Colors.purple, () {
-                      Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const AdditionalScreen()),
-                      );
-                      }),
-                      const SizedBox(height: 16), // Вернули пробел 16
-                      _buildMenuButton(AppStrings.get('menu_settings'), Icons.settings_rounded, Colors.grey, _openSettings),
-                      ],
-                     )
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
     );
   }
+
+
 
   Widget _buildMenuButton(String text, IconData icon, Color color, VoidCallback onTap) { // <-- Добавили в конец
   return Container(
@@ -686,22 +904,27 @@ class _UkFlagPainter extends CustomPainter {
 // ПОЛНОСТЬЮ ОБНОВЛЕННЫЙ ЭКРАН УРОВНЕЙ 1-5 С КНОПКАМИ-СТРЕЛКАМИ И ЗВЕЗДАМИ
 // =========================================================================
 class LevelsScreen extends StatefulWidget {
-  const LevelsScreen({super.key});
+  final bool fromTutorial;
+  const LevelsScreen({super.key, this.fromTutorial = false});
 
   @override
   State<LevelsScreen> createState() => _LevelsScreenState();
 }
 
+
 class _LevelsScreenState extends State<LevelsScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
-  late Future<List<int>> _starsFuture; // Кэшируем Future
+  late Future<List<int>> _starsFuture;
+  bool _showStep3Overlay = false;
 
   @override
   void initState() {
     super.initState();
-    _loadStars(); // Загружаем звёзды 1 раз при открытии экрана
+    _loadStars();
+    _showStep3Overlay = widget.fromTutorial;
   }
+
 
   void _loadStars() {
     _starsFuture = SharedPreferences.getInstance().then((prefs) => [
@@ -893,6 +1116,85 @@ SizedBox(
               ),
             ),
           ),
+                  // 5. ФИНАЛЬНЫЙ ШАГ ОБУЧЕНИЯ (3-Й ПРЯМОУГОЛЬНИК С КНОПКОЙ «Я ПОНЯЛ»)
+          if (_showStep3Overlay)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.78),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Container(
+                          constraints: const BoxConstraints(maxWidth: 420),
+                          padding: const EdgeInsets.all(18),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF14171F),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.orange, width: 3),
+                            boxShadow: const [
+                              BoxShadow(color: Colors.black87, blurRadius: 18, offset: Offset(0, 6)),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                AppStrings.get('tut_title'),
+                                style: const TextStyle(
+                                  color: Colors.orange,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.5,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                AppStrings.get('tut_step3_text'),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  height: 1.4,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final prefs = await SharedPreferences.getInstance();
+                          await prefs.setBool('angry_mollusk_tutorial_done', true);
+                          if (mounted) {
+                            setState(() => _showStep3Overlay = false);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF4CAF50),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          elevation: 8,
+                        ),
+                        child: Text(
+                          AppStrings.get('tut_btn_got_it'),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 15,
+                            letterSpacing: 1.0,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
