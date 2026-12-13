@@ -48,35 +48,33 @@
         }
 
 
-           .top-bar { 
+                  .top-bar { 
             position: sticky; 
             top: 0; 
             width: 100%; 
-            background: transparent !important; 
+            background: linear-gradient(180deg, rgba(10, 12, 16, 0.58) 0%, rgba(10, 12, 16, 0.25) 75%, rgba(10, 12, 16, 0) 100%) !important; 
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
-            padding: 10px 16px 10px 64px; /* Отступ слева 64px, чтобы баланс не залезал на оранжевый язычок выхода */
+            padding: 10px 16px 14px 64px; /* Отступ слева 64px под оранжевый язычок выхода */
             z-index: 500; 
-            border-bottom: none !important; 
+            border: none !important; 
             box-sizing: border-box;
-            pointer-events: none; /* Пропускает клики сквозь пустые места панели */
-        }
-        .top-bar > * {
-            pointer-events: auto; /* Возвращает клики самим кнопкам и балансу */
         }
         .top-bar .side-btns .btn {
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
         }
         .balance { 
             font-size: 18px; 
             font-weight: bold; 
             color: var(--green); 
-            background: rgba(0, 0, 0, 0.85); 
+            background: rgba(0, 0, 0, 0.78); 
             padding: 7px 14px; 
             border-radius: 8px; 
             border: 1.5px solid var(--green); 
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
         }
         #promo-btn { 
             position: fixed; left: 0; top: 50%; transform: translateY(-50%); 
