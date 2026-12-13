@@ -1908,10 +1908,9 @@
             margin: 2px 0;
         }
 
-                /* ФОН DARK NIGHT (ПОЛУМЕСЯЦ + МЕРЦАЮЩИЕ ЗВЁЗДЫ) */
         body.bg-darknight {
+            position: relative;
             background: radial-gradient(circle at 82% 18%, #22113e 0%, #0d081a 48%, #040408 100%) !important;
-            background-attachment: fixed !important;
         }
         /* Слой мерцающих звёзд */
         body.bg-darknight::before {
@@ -1935,10 +1934,9 @@
                 radial-gradient(1.5px 1.5px at 12% 84%, rgba(255,255,255,0.75) 50%, transparent 100%);
             animation: darkNightTwinkle 4.5s infinite alternate ease-in-out;
         }
-        /* Неоновый полумесяц в правом верхнем углу */
         body.bg-darknight::after {
             content: "";
-            position: fixed;
+            position: absolute;
             top: 66px;
             right: 36px;
             width: 58px;
