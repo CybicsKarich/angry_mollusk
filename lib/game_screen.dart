@@ -491,9 +491,6 @@ class AngryMolluskGame extends FlameGame with DragCallbacks {
   }
 
 
-        if (isMounted && !AudioManager.isRainPlaying && !levelCleared && !levelFailed && !isPaused && !isVictorySequenceStarted) {
-        AudioManager.startLevel5Rain();
-      }
 
     void buildLevelStructures() {
     blocks.clear();
@@ -794,9 +791,10 @@ if (currentLevel == 2 || currentLevel == 3) {
     if (currentLevel == 5) {
       _lightningTimer += dt;
       
-     if (!AudioManager.isRainPlaying && !levelCleared && !levelFailed && !isPaused && !isVictorySequenceStarted) {
+          if (isMounted && !AudioManager.isRainPlaying && !levelCleared && !levelFailed && !isPaused && !isVictorySequenceStarted) {
         AudioManager.startLevel5Rain();
       }
+
       
         // Каждые 5 секунд бьет ослепляющая молния
       if (_lightningTimer >= 5.0) {
