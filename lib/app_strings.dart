@@ -129,6 +129,41 @@ class AppStrings {
             '  3. Right Arrow (Next) — if you earned 2 or 3 stars, advances to the next level; if 0 or 1 star, restarts the current level.\n\n'
             '• Defeat Overlay (2 buttons): Home and Circular Arrow.',
     },
+    
+        'lvl5_help_title': {
+      'ru': 'УРОВЕНЬ 5 — ШТОРМОВАЯ ЦИТАДЕЛЬ',
+      'en': 'LEVEL 5 — STORM CITADEL',
+    },
+    'lvl5_help_body': {
+      'ru': 'Всё то же самое, как и на Уровне 3, только защитное здание спереди стало высокой стеной из каменных балок.\n\n'
+            '• Новая атмосфера: Главное отличие от всех предыдущих уровней — резкая смена погоды (гроза, ливень и вспышки молний).\n\n'
+            '• Подсказка: В комиксе перед началом уровня можно приближать экран двумя пальцами (зумить), чтобы рассмотреть мелкие детали.',
+      'en': 'Everything works just like Level 3, except the front defensive building is now a tall wall of stone beams.\n\n'
+            '• New Weather: The main difference from previous levels is the dramatic weather change (thunderstorm, heavy rain, and lightning flashes).\n\n'
+            '• Tip: In the pre-level comic, you can pinch-to-zoom the screen to inspect small details.',
+    },
+    'lvl6_help_title': {
+      'ru': 'УРОВЕНЬ 6 — БОСС: ДОН МОЛЛЮСК',
+      'en': 'LEVEL 6 — BOSS: DON MOLLUSK',
+    },
+        'lvl6_help_body': {
+      'ru': 'Этот уровень не похож ни на один другой в игре: здесь нет луга, перед вами боевая арена.\n\n'
+            '• Цель и атака по боссу: Победить Дона Моллюска (у него 8 HP). Ударить босса можно только в двух случаях: после серии из 3 атак, когда у него наступает отдышка (над головой кружатся звёзды), или во время действия режима ярости. Если коснуться босса в обычный момент (не в отдышке и не в ярости) — вы потеряете 1 сердце!\n\n'
+            '• Атаки босса: Дон Моллюск бьёт клешнями и щупальцами. Если он начинает крутить клешнёй — удар пойдёт по верху (оставайтесь на земле). Если крутит щупальцем — удар пойдёт по низу (перепрыгивайте). Каждое попадание отнимает 1 сердце.\n\n'
+            '• Свиньи-камикадзе и капли: Босс выпускает свиней с бомбами, идущих по прямой (перепрыгивайте их), а также кидает вязкие капли, в которых герой замедляется.\n\n'
+            '• Лужи крови и капсула: При потере сердца на полу появляется лужа крови шерифа — пробегая по ней, вы ускоряетесь. Наверху периодически появляется синяя капсула: подберите её в прыжке, чтобы получить +1 сердце и режим ярости.\n\n'
+            '• Кровавый режим: Когда у босса остаётся меньше 5 HP (4 HP и ниже), арена краснеет, босс атакует быстрее и выпускает сразу две свиньи с бомбами с обеих сторон!\n\n'
+            '• Управление: В Настройках можно выбрать сенсорные кнопки или клавиатуру ПК (W — вперёд, S — назад, Пробел — прыжок), а в сенсорном режиме — настроить расположение и размер кнопок под себя.',
+      'en': 'This level is unlike any other in the game: instead of a meadow, you fight in a boss arena.\n\n'
+            '• Goal & Attacking the Boss: Defeat Don Mollusk (8 HP). You can only damage the boss in two cases: after a series of 3 attacks when he gets dizzy (stars spin above his head), or while Rage Mode is active. Touching the boss at any other time costs you 1 heart!\n\n'
+            '• Boss Attacks: Don Mollusk strikes with claws and tentacles. Spinning a claw means a high attack (stay on the ground). Spinning a tentacle means a low sweep (jump over it). Each hit costs 1 heart.\n\n'
+            '• Bomb Pigs & Drops: The boss sends bomb pigs marching straight across (jump over them) and spits sticky drops that slow you down.\n\n'
+            '• Blood Pools & Capsule: Losing a heart leaves a sheriff blood pool on the floor that boosts your speed. A blue capsule occasionally spawns near the ceiling — jump to grab it for +1 heart and Rage Mode.\n\n'
+            '• Blood Mode: Below 5 HP (4 HP or less), the arena turns crimson, the boss attacks faster, and two bomb pigs spawn from both sides at once!\n\n'
+            '• Controls: In Settings, you can choose Touch controls or PC Keyboard (W — forward, S — back, Space — jump), and customize the position and size of the touch buttons.',
+    },
+
+
     // =========================================================================
     // КОМИКС 1 УРОВНЯ (SHERIFF COMIC SCREEN)
     // =========================================================================
