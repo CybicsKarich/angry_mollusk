@@ -1450,7 +1450,7 @@ if (spawnCompleted && pigs.isEmpty && !levelCleared && !levelFailed && !isVictor
       
       // 8. ИСПРАВЛЕНО: ОТРИСОВКА ВСЕХ ОБЪЕКТОВ С УМНОЙ ПРОВЕРКОЙ НА СУНДУК, ЖЕЛЕЗО И БРОНЕСТЕКЛО
     for (var block in blocks) {
-       if (currentLevel == 5 && block.x >= 1.45) {
+    if (currentLevel == 5 && block.x >= 1.52) {
         canvas.save();
         
         double cX = block.x * size.width;
