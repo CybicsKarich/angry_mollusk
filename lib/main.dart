@@ -1358,33 +1358,32 @@ SizedBox(
         )
       else
         const SizedBox(height: 26),
-           const SizedBox(height: 6),
-            if (['1', '2', '3', '4'].contains(levelNumber))
-        GestureDetector(
-          onTap: () => _showLevelHelpDialog(levelNumber),
-          child: Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0288D1),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-              boxShadow: const [
-                BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
-              ],
-            ),
-            child: const Center(
-              child: Text(
-                '?',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                ),
+        const SizedBox(height: 6),
+      GestureDetector(
+        onTap: () => _showLevelHelpDialog(levelNumber),
+        child: Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: const Color(0xFF0288D1),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: const [
+              BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+            ],
+          ),
+          child: const Center(
+            child: Text(
+              '?',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 16,
               ),
             ),
           ),
-        )
+        ),
+      ),
       else
         const SizedBox(height: 28),
     ],
