@@ -67,7 +67,40 @@ class AppStrings {
       'en': 'Tap on a level icon to play it. You can learn more about each level in the "?" tab below the level. Good luck!',
     },
 
-        // =========================================================================
+        'lvl2_help_title': {
+      'ru': 'УРОВЕНЬ 2 — ОБЗОР КАМЕРЫ',
+      'en': 'LEVEL 2 — CAMERA PANNING',
+    },
+    'lvl2_help_body': {
+      'ru': 'Перед вами всё то же самое, что и на Уровне 1, но крепость свиней расположена дальше.\n\n'
+            '• Обзор карты: Чтобы увидеть крепость свиней, проведите пальцем по экрану справа налево (сделайте свайп влево). Чтобы вернуться обратно к рогатке — проведите пальцем в обратную сторону.',
+      'en': 'Everything here works just like Level 1, except the pigs\' fortress is further away.\n\n'
+            '• Camera View: To see the pigs\' fortress, swipe across the screen from right to left. Swipe back to return to the slingshot.',
+    },
+    'lvl3_help_title': {
+      'ru': 'УРОВЕНЬ 3 — КАМЕННЫЙ ЩИТ',
+      'en': 'LEVEL 3 — STONE SHIELD',
+    },
+   'lvl3_help_body': {
+      'ru': 'Всё то же самое, что и на Уровне 2, только перед основной крепостью свиней появляется дополнительная каменная постройка-щит.\n\n'
+            '• Тактика: Сначала проломите каменное укрытие спереди, чтобы расчистить путь и добраться до основной крепости со свиньями.',
+      'en': 'Everything is the same as Level 2, except an additional stone shield structure stands in front of the main pigs\' fortress.\n\n'
+            '• Tactics: First break through the front stone barrier to clear the path and reach the main pigs\' fortress.',
+    },
+    'lvl4_help_title': {
+      'ru': 'УРОВЕНЬ 4 — БРОНИРОВАННОЕ СТЕКЛО',
+      'en': 'LEVEL 4 — ARMORED GLASS',
+    },
+    'lvl4_help_body': {
+      'ru': 'Всё то же самое, что и на Уровне 3, но с новой механикой: постройка-щит со свиньёй внутри сделана из сверхпрочного бронированного стекла.\n\n'
+            '• Новая механика: Чтобы сломать это стекло, запустите птицу рядом с деревянным полукругом в небе — птица притянется к нему, возьмёт кое-что из него и разнесёт бронированное стекло вдребезги!\n\n'
+            'А вот что именно возьмёт птица — вы узнаете в комиксе перед началом уровня.',
+      'en': 'Everything is the same as Level 3, plus a brand-new mechanic: the front shield structure hiding a pig is made of heavy armored glass.\n\n'
+            '• New Mechanic: To shatter this glass, launch a bird near the wooden semicircle in the sky — the bird will pull toward it, grab something from inside, and smash right through the armored glass!\n\n'
+            'As for what the bird grabs — you\'ll find out in the pre-level comic.',
+    },
+
+    // =========================================================================
     // СПРАВКА ПО УРОВНЯМ (КНОПКА «?» ПОД УРОВНЯМИ)
     // =========================================================================
     'lvl_help_close': {
