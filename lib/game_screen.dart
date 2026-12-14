@@ -686,20 +686,26 @@ class AngryMolluskGame extends FlameGame with DragCallbacks {
       pigs.add(MolluskMaksim(bx2 + 0.12, 0.53 - 0.019));  
     }
     
-    // =========================================================================
-    // ГЕОМЕТРИЯ УРОВНЯ 5 (ЦИТАДЕЛЬ ГЕНЕРАЛА СВИНОМАТКИНА — ИСПРАВЛЕННАЯ)
+        // =========================================================================
+    // ГЕОМЕТРИЯ УРОВНЯ 5 (ЦИТАДЕЛЬ ГЕНЕРАЛА СВИНОМАТКИНА + КАМЕННЫЙ ЩИТ ВВЫСЬ)
     // =========================================================================
     else if (currentLevel == 5) {
-      targetScore1Star = 350;
-      targetScore2Stars = 400;
-      targetScore3Stars = 450;
+      targetScore1Star = 300;
+      targetScore2Stars = 350;
+      targetScore3Stars = 400;
 
       // Включаем фоновый ливень
       AudioManager.startLevel5Rain();
 
-      final double bx = 1.25; // Стартовая точка крепости
+      // 🛡️ ПЕРЕДНИЙ КАМЕННЫЙ ЩИТ ВВЫСЬ ИЗ 3 БАЛОК (В самом начале острова на 1.17)
+      final double shieldX = 1.17;
+      blocks.add(GameBlock(shieldX, 0.59, 0.03, 0.14, true)); // Нижняя каменная балка (опирается на землю 0.73)
+      blocks.add(GameBlock(shieldX, 0.45, 0.03, 0.14, true)); // Средняя каменная балка
+      blocks.add(GameBlock(shieldX, 0.31, 0.03, 0.14, true)); // Верхняя каменная балка
 
-      // --- 1 ЯРУС КРЕПОСТИ (ИСПРАВЛЕНО: СДЕЛАЛИ ДВЕ ПОЛНОЦЕННЫЕ ДВОЙНЫЕ ОПОРЫ!) ---
+      final double bx = 1.32; // Крепость Генерала сразу за щитом
+
+      // --- 1 ЯРУС КРЕПОСТИ ---
       blocks.add(GameBlock(bx + 0.00, 0.59, 0.025, 0.14, true)); // Левая опора (слой 1)
       blocks.add(GameBlock(bx + 0.03, 0.59, 0.025, 0.14, true)); // Левая опора (слой 2)
       
@@ -708,7 +714,7 @@ class AngryMolluskGame extends FlameGame with DragCallbacks {
       
       blocks.add(GameBlock(bx - 0.01, 0.57, 0.20, 0.02, true));  // Перекрытие 1 яруса
 
-      // --- 2 ЯРУС КРЕПОСТИ (Поуже) ---
+      // --- 2 ЯРУС КРЕПОСТИ ---
       blocks.add(GameBlock(bx + 0.04, 0.43, 0.02, 0.14, true));  
       blocks.add(GameBlock(bx + 0.06, 0.43, 0.02, 0.14, true));  
       
@@ -717,17 +723,15 @@ class AngryMolluskGame extends FlameGame with DragCallbacks {
       
       blocks.add(GameBlock(bx + 0.03, 0.41, 0.12, 0.02, true));  
 
-            // 🐷 ИСПРАВЛЕНО: ПЕРЕМЕСТИЛИ ГЕНЕРАЛА ЕЩЁ ПРАВЕЕ И ПРИПОДНЯЛИ ЧУТЬ ПОВЫШЕ!
-      // Посадка скорректирована под новые тактические координаты
+      // Генерал Свиноматкин
       pigs.add(MolluskMaksim(bx + 0.165, 0.6));
 
-
-      // 🏯 ОДИН ЕДИНСТВЕННЫЙ ЗАМОК-БЛОК (СДВИHУТ ЕЩЁ ПРАВЕЕ, ЧТОБЫ УБРАТЬ ЛИШНИЙ ХЛАМ)
-      // Координата X изменена на bx + 0.22, чтобы он стоял впритирку к дому
+      // 🏯 НЕУЯЗВИМЫЙ ЗАМОК-МОНОЛИТ НА ФОНЕ СПРАВА
       final castleBlock = GameBlock(bx + 0.22, 0.15, 0.25, 0.58, true)
         ..isSleeping = true; 
       blocks.add(castleBlock);
     }
+
 
 
         
@@ -2572,7 +2576,7 @@ class GameBlock {
 
        void update(double dt, List<GameBlock> allBlocks, List<MolluskMaksim> allPigs, double groundY, AngryMolluskGame game) {
     
-       if (game.currentLevel == 5 && x >= 1.40) {
+       if (game.currentLevel == 5 && x >= 1.52) {
       isSleeping = true;
       isFalling = false;
       isBroken = false;
