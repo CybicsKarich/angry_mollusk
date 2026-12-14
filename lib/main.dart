@@ -1359,7 +1359,7 @@ SizedBox(
       else
         const SizedBox(height: 26),
            const SizedBox(height: 6),
-      if (levelNumber == '1')
+            if (['1', '2', '3', '4'].contains(levelNumber))
         GestureDetector(
           onTap: () => _showLevelHelpDialog(levelNumber),
           child: Container(
