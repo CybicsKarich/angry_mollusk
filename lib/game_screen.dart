@@ -491,6 +491,10 @@ class AngryMolluskGame extends FlameGame with DragCallbacks {
   }
 
 
+        if (isMounted && !AudioManager.isRainPlaying && !levelCleared && !levelFailed && !isPaused && !isVictorySequenceStarted) {
+        AudioManager.startLevel5Rain();
+      }
+
     void buildLevelStructures() {
     blocks.clear();
     pigs.clear();
