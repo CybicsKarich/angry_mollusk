@@ -2828,10 +2828,9 @@
             } else if (lvl === 14) {
                 subEl.innerText = "Коробки с дропом (70% / 30%):";
                 infoEl.innerHTML = "• Gloves Stream (1000$) — 70%<br>• Sticker Sandstone Gold (2500$) — 30%";
-            }
-            else if (lvl === 18) {
-                subEl.innerText = "Коробки с дропом (9.5% / 90.5%):";
-                infoEl.innerHTML = "• Chibi Joy (2000$) — 9.5%<br>• Sticker Anticamper (13390$) — 90.5%";
+            }  else if (lvl === 18) {
+                subEl.innerText = "Коробки с дропом (90.5% / 9.5%):";
+                infoEl.innerHTML = "• Chibi Joy (2000$) — 90.5%<br>• Sticker Anticamper (13390$) — 9.5%";
             }
             document.getElementById('pass-gift-overlay').style.display = 'flex';
         }
@@ -2847,10 +2846,10 @@
                 wonSkin = Math.random() < 0.7
                     ? { n: "Gloves Stream", p: 1000, c: "arcane", img: "skins/GlovesStream.png", scp: 555 }
                     : { n: "Sticker Sandstone Gold", p: 2500, c: "arcane", img: "skins/StickerSandstoneGold.png", scp: 300 };
-            } else if (currentGiftLevel === 18) {
+             } else if (currentGiftLevel === 18) {
                 wonSkin = Math.random() < 0.095
-                    ? { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 }
-                    : { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 };
+                    ? { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 }
+                    : { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 };
             } else {
                 // 50% / 50% (10 уровень)
                 wonSkin = Math.random() < 0.5
