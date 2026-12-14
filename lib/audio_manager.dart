@@ -83,6 +83,7 @@ class AudioManager {
 
     await _level6MusicPlayer.setAudioContext(gameMixContext);
     await _fxPlayer.setAudioContext(gameMixContext);
+    await _rainPlayer.setAudioContext(gameMixContext);
 
     _stretchPlayer.setReleaseMode(ReleaseMode.loop);
     _finalMenuPlayer.setReleaseMode(ReleaseMode.release);
@@ -376,20 +377,35 @@ static Future<void> playPaperRustle() async {
 
 
 
-        static Future<void> pauseAll() async {
+    static Future<void> pauseAll() async {
     try {
-      await _finalMenuPlayer.pause();    // Музыка главного меню
-      await _rainPlayer.pause();         // Ливень 5 уровня и капли замка
-      await _stretchPlayer.pause();      // Натяжение рогатки
-      await _bossMusicPlayer.pause();    // Резервный плеер босса
-      await _level6MusicPlayer.pause();  // Капли Фазы 1 и рок Фазы 2 (6 уровень)
-      await _skyFreedomPlayer.pause();   // Музыка 1-й части финала (хорошая концовка)
-      await _eternalLoopPlayer.pause();  // Музыка 2-й части финала (идеальная концовка)
-      print("Все звуковые потоки поставлены на паузу при сворачивании приложения.");
+      if (_finalMenuPlayer.state == PlayerState.playing) {
+        await _finalMenuPlayer.pause();
+      }
+      if (_rainPlayer.state == PlayerState.playing) {
+        await _rainPlayer.pause();
+      }
+      if (_stretchPlayer.state == PlayerState.playing) {
+        await _stretchPlayer.pause();
+      }
+      if (_bossMusicPlayer.state == PlayerState.playing) {
+        await _bossMusicPlayer.pause();
+      }
+      if (_level6MusicPlayer.state == PlayerState.playing) {
+        await _level6MusicPlayer.pause();
+      }
+      if (_skyFreedomPlayer.state == PlayerState.playing) {
+        await _skyFreedomPlayer.pause();
+      }
+      if (_eternalLoopPlayer.state == PlayerState.playing) {
+        await _eternalLoopPlayer.pause();
+      }
+      print("Активные звуковые потоки поставлены на паузу.");
     } catch (e) {
       print("Ошибка при паузе звуков: $e");
     }
   }
+
 
   static Future<void> resumeAll() async {
     try {
@@ -619,16 +635,23 @@ static Future<void> playPaperRustle() async {
 
 
 
-  // 3. Сочный раскат грома, который накладывается поверх дождя (вызывается вместе с молнией)
-  static Future<void> playThunderStrike() async {
+    static Future<void> playThunderStrike() async {
     try {
-      // Создаем отдельный временный плеер, чтобы звук грома накладывался на дождь
       final AudioPlayer thunderPlayer = AudioPlayer();
+      await thunderPlayer.setAudioContext(AudioContext(
+        android: const AudioContextAndroid(
+          contentType: AndroidContentType.sonification,
+          usageType: AndroidUsageType.game,
+          audioFocus: AndroidAudioFocus.none,
+        ),
+        iOS: AudioContextIOS(
+          category: AVAudioSessionCategory.ambient,
+        ),
+      ));
       await thunderPlayer.setReleaseMode(ReleaseMode.release);
       await thunderPlayer.setVolume(0.85 * masterVolume);
       await thunderPlayer.play(AssetSource('audio/thunder_strike.mp3'), mode: PlayerMode.lowLatency);
       
-      // Сами чистим память после окончания раската
       thunderPlayer.onPlayerComplete.listen((_) {
         thunderPlayer.dispose();
       });
@@ -636,6 +659,7 @@ static Future<void> playPaperRustle() async {
       print("Ошибка звука молнии: $e");
     }
   }
+
 
       static void stopAllLevelSounds() async {
     _isStretching = false;
