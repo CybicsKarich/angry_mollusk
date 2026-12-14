@@ -1358,7 +1358,7 @@ SizedBox(
         )
       else
         const SizedBox(height: 26),
-        const SizedBox(height: 6),
+                const SizedBox(height: 6),
       GestureDetector(
         onTap: () => _showLevelHelpDialog(levelNumber),
         child: Container(
@@ -1384,8 +1384,6 @@ SizedBox(
           ),
         ),
       ),
-      else
-        const SizedBox(height: 28),
     ],
   );
 }
