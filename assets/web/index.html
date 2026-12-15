@@ -4114,7 +4114,8 @@ function onDailyCaseResult(success, remainingSeconds) {
             };
         }
 
-                let jackpotVideoCallback = null;
+               let isJackpotVideoPlaying = false;
+        let jackpotVideoCallback = null;
         let jackpotCardRevealTimer = null;
         let jackpotVideoFallbackTimer = null;
 
@@ -4123,6 +4124,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             const video = document.getElementById('jackpot-video-player');
             const cardSlot = document.getElementById('jackpot-video-card-slot');
 
+            isJackpotVideoPlaying = true;
             jackpotVideoCallback = onComplete;
             cardSlot.style.display = 'none';
             cardSlot.innerHTML = `
@@ -4143,25 +4145,22 @@ function onDailyCaseResult(success, remainingSeconds) {
             if (jackpotCardRevealTimer) clearTimeout(jackpotCardRevealTimer);
             if (jackpotVideoFallbackTimer) clearTimeout(jackpotVideoFallbackTimer);
 
-            // На 3.6 секунде видео (когда кейс открыт и бьёт луч) проявляем карточку самого дорогого скина
             jackpotCardRevealTimer = setTimeout(() => {
                 cardSlot.style.display = 'block';
             }, 3600);
 
             video.onended = () => finishJackpotVideo();
             video.onerror = () => finishJackpotVideo();
-
-            // Страховочный таймер на 5.3 сек на случай сбоя события onended в WebView
             jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 5300);
 
             video.play().catch(() => {
-                // Если WebView запретил автозапуск со звуком, запускаем без звука
                 video.muted = true;
                 video.play().catch(() => finishJackpotVideo());
             });
         }
 
         function finishJackpotVideo() {
+            isJackpotVideoPlaying = false;
             if (jackpotCardRevealTimer) clearTimeout(jackpotCardRevealTimer);
             if (jackpotVideoFallbackTimer) clearTimeout(jackpotVideoFallbackTimer);
 
@@ -4185,6 +4184,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 cb();
             }
         }
+
 
         function spin(fast) {
             const c = config[curCase];
@@ -4261,6 +4261,7 @@ addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
             const playTickSound = () => {
+                if (isJackpotVideoPlaying) return;
                 tickStep++;
                 if (currentSoundPack === 'whistle') {
                     // Мелодичный свист, плавно угасающий к концу ленты (60 карточек)
@@ -4322,14 +4323,15 @@ addToHistory(winS.n);
                 updateUI(); if(curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') checkDailyTimer();
             };
 
-            const jackpotWins4x = wins.filter(s => !s.isMedal && c.price > 0 && s.p >= c.price * 4);
+                        const jackpotWins4x = wins.filter(s => !s.isMedal && c.price > 0 && s.p >= c.price * 4);
             if (curCase === 'darknight' && jackpotWins4x.length > 0) {
-                // Находим самый дорогой скин среди всех выпавших (если открыто сразу 2–5 кейсов)
                 const topJackpotSkin = [...wins].sort((a, b) => (b.p || 0) - (a.p || 0))[0];
-                // Запускаем видео-сцену со звуком, а после неё — рулетку и звон монет
-                playJackpotVideoReveal('vedeos/DARKNIGHT.mp4', topJackpotSkin, c.price, () => {
-                    showSpinResults();
-                });
+                // Запускаем видео ровно в середине кручения рулетки (через 2.6 сек)
+                setTimeout(() => {
+                    playJackpotVideoReveal('vedeos/DARKNIGHT.mp4', topJackpotSkin, c.price, () => {
+                        showSpinResults();
+                    });
+                }, fast ? 200 : 2600);
             } else {
                 setTimeout(showSpinResults, fast ? 200 : dur + 200);
             }
