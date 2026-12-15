@@ -1938,17 +1938,17 @@
         body.bg-darknight::after {
             content: "";
             position: absolute;
-            top: 64px;
-            right: 34px;
-            width: 56px;
-            height: 56px;
+            top: 98px;
+            right: 32px;
+            width: 76px;
+            height: 76px;
             border-radius: 50%;
             background:
                 radial-gradient(circle at 32% 35%, rgba(140, 130, 170, 0.45) 0%, transparent 18%),
                 radial-gradient(circle at 65% 58%, rgba(130, 120, 165, 0.4) 0%, transparent 22%),
                 radial-gradient(circle at 48% 72%, rgba(140, 130, 170, 0.35) 0%, transparent 14%),
                 radial-gradient(circle at 35% 30%, #ffffff 0%, #e4dcff 60%, #b8a8e8 100%);
-            filter: drop-shadow(0 0 14px rgba(180, 150, 255, 0.9)) drop-shadow(0 0 30px rgba(112, 161, 255, 0.65));
+            filter: drop-shadow(0 0 16px rgba(180, 150, 255, 0.9)) drop-shadow(0 0 34px rgba(112, 161, 255, 0.65));
             pointer-events: none;
             z-index: 0;
             animation: moonGlowPulse 5s infinite alternate ease-in-out;
@@ -1978,16 +1978,50 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            background: #000;
+            opacity: 0;
+            transition: opacity 0.18s ease-out;
+        }
+        #jackpot-video-player::-webkit-media-controls,
+        #jackpot-video-player::-webkit-media-controls-start-playback-button,
+        #jackpot-video-player::-webkit-media-controls-panel {
+            display: none !important;
+            -webkit-appearance: none;
         }
         #jackpot-video-card-slot {
             display: none;
             position: absolute;
-            top: 36%;
+            top: 38%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 30005;
             pointer-events: none;
+            text-align: center;
             animation: jackpotBeamPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .jackpot-beam-img {
+            width: 145px;
+            height: 145px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto;
+            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.95))
+                    drop-shadow(0 0 36px rgba(165, 94, 234, 0.95))
+                    drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9));
+        }
+        .jackpot-beam-price {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 16px;
+            background: rgba(10, 12, 18, 0.85);
+            border: 2px solid #f1c40f;
+            border-radius: 10px;
+            color: #f1c40f;
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 6px #000;
+            box-shadow: 0 0 20px rgba(241, 196, 15, 0.7);
         }
         @keyframes jackpotBeamPop {
             0% { transform: translate(-50%, -20%) scale(0.2); opacity: 0; filter: brightness(2.5); }
@@ -2660,10 +2694,11 @@
 
         <!-- ОВЕРЛЕЙ ВИДЕО-АНИМАЦИИ ДЖЕКПОТА -->
     <div id="jackpot-video-overlay">
-        <video id="jackpot-video-player" playsinline preload="auto"></video>
+        <video id="jackpot-video-player" playsinline preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs="></video>
         <div id="jackpot-video-card-slot"></div>
         <button id="jackpot-video-skip-btn" onclick="finishJackpotVideo()">ПРОПУСТИТЬ ⏭</button>
     </div>
+
 
     <script>
         let sdk = null;
@@ -4114,10 +4149,11 @@ function onDailyCaseResult(success, remainingSeconds) {
             };
         }
 
-               let isJackpotVideoPlaying = false;
+        let isJackpotVideoPlaying = false;
         let jackpotVideoCallback = null;
         let jackpotCardRevealTimer = null;
         let jackpotVideoFallbackTimer = null;
+        let jackpotFreezeTimer = null;
 
         function playJackpotVideoReveal(videoSrc, bestSkin, casePrice, onComplete) {
             const overlay = document.getElementById('jackpot-video-overlay');
@@ -4127,15 +4163,18 @@ function onDailyCaseResult(success, remainingSeconds) {
             isJackpotVideoPlaying = true;
             jackpotVideoCallback = onComplete;
             cardSlot.style.display = 'none';
+
+            // Только чистая картинка скина и стоимость в луче света
+            const imgHTML = bestSkin.img
+                ? `<img src="${bestSkin.img}" class="jackpot-beam-img" onerror="this.style.display='none'">`
+                : `<div style="font-size:22px; font-weight:900; color:#fff; text-shadow:0 0 15px #a55eea;">${bestSkin.n}</div>`;
+
             cardSlot.innerHTML = `
-                <div class="win-card rarity-${bestSkin.c} ${getGlowClass(bestSkin.n, bestSkin.p, casePrice)} ${getNameStyle(bestSkin.n)}" style="width:155px; padding:12px 8px; background:rgba(15,17,24,0.92); box-shadow: 0 0 35px rgba(165,94,234,0.95), 0 0 60px rgba(0,210,255,0.75);">
-                    ${getSkinImgHTML(bestSkin.img)}
-                    <div style="font-size:11px;">${bestSkin.n}</div>
-                    ${getSTBadge(bestSkin.n)}
-                    <div style="margin-top:4px; color:#f1c40f; font-size:13px;"><b>${bestSkin.p}$</b></div>
-                </div>
+                ${imgHTML}
+                <div class="jackpot-beam-price">${bestSkin.p}$</div>
             `;
 
+            video.style.opacity = '0';
             overlay.style.display = 'flex';
             video.src = videoSrc;
             video.muted = false;
@@ -4144,14 +4183,28 @@ function onDailyCaseResult(success, remainingSeconds) {
 
             if (jackpotCardRevealTimer) clearTimeout(jackpotCardRevealTimer);
             if (jackpotVideoFallbackTimer) clearTimeout(jackpotVideoFallbackTimer);
+            if (jackpotFreezeTimer) clearTimeout(jackpotFreezeTimer);
 
+            // Показываем сам видеоплеер только когда пошёл реальный кадр (без серого экрана)
+            video.onplaying = () => {
+                video.style.opacity = '1';
+            };
+
+            // На 3.6 секунде видео проявляем картинку и цену самого дорогого скина
             jackpotCardRevealTimer = setTimeout(() => {
                 cardSlot.style.display = 'block';
             }, 3600);
 
-            video.onended = () => finishJackpotVideo();
+            // Когда видео закончилось — ставим на паузу на последнем кадре на 1 секунду
+            video.onended = () => {
+                video.pause();
+                cardSlot.style.display = 'block';
+                jackpotFreezeTimer = setTimeout(() => finishJackpotVideo(), 1000);
+            };
             video.onerror = () => finishJackpotVideo();
-            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 5300);
+
+            // Страховочный таймер (5 сек видео + 1 сек паузы = 6.3 сек)
+            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 6300);
 
             video.play().catch(() => {
                 video.muted = true;
@@ -4163,6 +4216,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             isJackpotVideoPlaying = false;
             if (jackpotCardRevealTimer) clearTimeout(jackpotCardRevealTimer);
             if (jackpotVideoFallbackTimer) clearTimeout(jackpotVideoFallbackTimer);
+            if (jackpotFreezeTimer) clearTimeout(jackpotFreezeTimer);
 
             const overlay = document.getElementById('jackpot-video-overlay');
             const video = document.getElementById('jackpot-video-player');
@@ -4170,6 +4224,8 @@ function onDailyCaseResult(success, remainingSeconds) {
 
             if (video) {
                 video.pause();
+                video.style.opacity = '0';
+                video.onplaying = null;
                 video.onended = null;
                 video.onerror = null;
                 video.removeAttribute('src');
@@ -4184,6 +4240,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 cb();
             }
         }
+
 
 
         function spin(fast) {
