@@ -4195,16 +4195,17 @@ function onDailyCaseResult(success, remainingSeconds) {
                 cardSlot.style.display = 'block';
             }, 4200);
 
-            // Когда видео закончилось — ставим на паузу на последнем кадре на 2 секунды
+            // Когда видео закончилось — ставим на паузу на последнем кадре на 1 секунду
             video.onended = () => {
                 video.pause();
                 cardSlot.style.display = 'block';
-                jackpotFreezeTimer = setTimeout(() => finishJackpotVideo(), 2000);
+                jackpotFreezeTimer = setTimeout(() => finishJackpotVideo(), 1000);
             };
             video.onerror = () => finishJackpotVideo();
 
-            // Страховочный таймер (5 сек видео + 2 сек паузы = 7.3 сек)
-            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 7300);
+            // Страховочный таймер (5 сек видео + 1 сек паузы = 6.3 сек)
+            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 6300);
+
 
             video.play().catch(() => {
                 video.muted = true;
