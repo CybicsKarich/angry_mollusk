@@ -1988,10 +1988,10 @@
             display: none !important;
             -webkit-appearance: none;
         }
-        #jackpot-video-card-slot {
+                #jackpot-video-card-slot {
             display: none;
             position: absolute;
-            top: 38%;
+            top: 47%;
             left: 50%;
             transform: translate(-50%, -50%);
             z-index: 30005;
@@ -2000,8 +2000,8 @@
             animation: jackpotBeamPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         .jackpot-beam-img {
-            width: 145px;
-            height: 145px;
+            width: 105px;
+            height: 105px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
@@ -2011,13 +2011,13 @@
         }
         .jackpot-beam-price {
             display: inline-block;
-            margin-top: 8px;
-            padding: 4px 16px;
+            margin-top: 6px;
+            padding: 3px 13px;
             background: rgba(10, 12, 18, 0.85);
             border: 2px solid #f1c40f;
-            border-radius: 10px;
+            border-radius: 9px;
             color: #f1c40f;
-            font-size: 20px;
+            font-size: 16px;
             font-weight: 900;
             letter-spacing: 0.5px;
             text-shadow: 0 2px 6px #000;
@@ -4190,21 +4190,21 @@ function onDailyCaseResult(success, remainingSeconds) {
                 video.style.opacity = '1';
             };
 
-            // На 3.6 секунде видео проявляем картинку и цену самого дорогого скина
+                        // Проявляем картинку и цену на 4.2 секунде (строго после открытия крышки и удара луча)
             jackpotCardRevealTimer = setTimeout(() => {
                 cardSlot.style.display = 'block';
-            }, 3600);
+            }, 4200);
 
-            // Когда видео закончилось — ставим на паузу на последнем кадре на 1 секунду
+            // Когда видео закончилось — ставим на паузу на последнем кадре на 2 секунды
             video.onended = () => {
                 video.pause();
                 cardSlot.style.display = 'block';
-                jackpotFreezeTimer = setTimeout(() => finishJackpotVideo(), 1000);
+                jackpotFreezeTimer = setTimeout(() => finishJackpotVideo(), 2000);
             };
             video.onerror = () => finishJackpotVideo();
 
-            // Страховочный таймер (5 сек видео + 1 сек паузы = 6.3 сек)
-            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 6300);
+            // Страховочный таймер (5 сек видео + 2 сек паузы = 7.3 сек)
+            jackpotVideoFallbackTimer = setTimeout(() => finishJackpotVideo(), 7300);
 
             video.play().catch(() => {
                 video.muted = true;
