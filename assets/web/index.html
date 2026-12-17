@@ -4391,15 +4391,17 @@ addToHistory(winS.n);
                 updateUI(); if(curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') checkDailyTimer();
             };
 
-                        const jackpotVideos = {
+            const jackpotVideos = {
                 darknight: { src: 'vedeos/DARKNIGHT.mp4', top: 47, delay: 4200 },
                 ultra: { src: 'vedeos/ULTRA.mp4', top: 40, delay: 4200 },
                 knife: { src: 'vedeos/KNIFE.mp4', top: 48, delay: 3500 },
                 traktor: { src: 'vedeos/TRAKTOR.mp4', top: 45, delay: 4200 },
                 sniper: { src: 'vedeos/SNIPER.mp4', top: 63, delay: 3100 },
                 fortuna: { src: 'vedeos/FORTUNA.mp4', top: 48, delay: 4550 },
-                elite: { src: 'vedeos/ELITE.mp4', top: 38, delay: 4750 }
+                elite: { src: 'vedeos/ELITE.mp4', top: 38, delay: 4950 },
+                new: { src: 'vedeos/NEW.mp4', top: 36, delay: 4550 }
             };
+
 
 
             const jackpotWins4x = wins.filter(s => !s.isMedal && c.price > 0 && s.p >= c.price * 4);
