@@ -2737,6 +2737,8 @@
         let freeHackerOpens = 0;
         let freeFortunaOpens = 0;
         let ownedBorders = ['none']; // Массив купленных рамок
+        let freeDarknightOpens = 0;
+        let passMusicAudio = null;
         let currentBorder = 'none';  // Текущая активная рамка
         let equippedMedals = [null, null, null], currentSlotSelection = 0;
         let kingMountainMedalUnlocked = false;
@@ -2799,7 +2801,7 @@
                 ]
             },
             pro: { price: 100, skins: [{n: "Sticker Snow Meteor", p: 15, c: "rare", w: 4, img: "skins/StickerSnowMeteor.png"},{n: "Nightmare Pack", p: 35, c: "hunter", w: 7, img: "skins/NightmarePack.png"},{n: "M4A1 Overdrive", p: 46, c: "legendary", w: 8, img: "skins/M4A1Overdrive.png"},{n: "Sticker Frostbite", p: 52, c: "epic", w: 9, img: "skins/StickerFrostbite.png"},{n: "Sticker Sector B", p: 83, c: "epic", w: 13.5, img: "skins/StickerSectorB.png"},{n: "MP7 Lich ST", p: 96, c: "legendary", w: 15, img: "skins/MP7Lich.png"},{n: "Charm Katana", p: 110, c: "epic", w: 10.5, img: "skins/CharmKatana.png"},{n: "P350 Raider", p: 120, c: "epic", w: 10, img: "skins/P350Raider.png"},{n: "Charm Drakeling", p: 141, c: "legendary", w: 6.5, img: "skins/CharmDrakeling.png"},{n: "Sticker Flake", p: 170, c: "rare", w: 6, img: "skins/StickerFlake.png"},{n: "Charm Metal Rat", p: 219, c: "arcane", w: 5.5, img: "skins/CharmMetalRat.png"},{n: "Sticker Oops Color", p: 320, c: "legendary", w: 2, img: "skins/StickerOopsColor.png"},{n: "Sticker Sandstone", p: 440, c: "legendary", w: 1.5, img: "skins/StickerSandstone.png"},{n: "Scorpion Veil", p: 550, c: "arcane", w: 1, img: "skins/ScorpionVeil.png"},{n: "Sticker Legends Gold", p: 1010, c: "arcane", w: 0.5, img: "skins/StickerLegendsGold.png"}]},
-            hacker: { price: 555, skins: [{n: "Desert Eagle Dragon Glass", p: 55, c: "epic", w: 2, img: "skins/DesertEagleDragonGlass.png"},{n: "Chibi Crunch", p: 75, c: "epic", w: 3, img: "skins/ChibiCrunch.png"},{n: "Sticker Akuma", p: 120, c: "epic", w: 3.9, img: "skins/StickerAkuma.png"},{n: "F/S Rush ST", p: 230, c: "epic", w: 10, img: "skins/FSRush.png"},{n: "Charm Claw", p: 440, c: "legendary", w: 21, img: "skins/CharmClaw.png"},{n: "Scorpion Ahau", p: 500, c: "arcane", w: 20, img: "skins/ScorpionAhau.png"},{n: "Sticker Rage", p: 580, c: "legendary", w: 14, img: "skins/StickerRage.png"},{n: "Kukri Prophet", p: 630, c: "arcane", w: 11.5, img: "skins/KukriProphet.png"},{n: "Charm Cone", p: 750, c: "legendary", w: 7, img: "skins/CharmCone.png"},{n: "Gloves Stream", p: 1000, c: "arcane", w: 5, img: "skins/GlovesStream.png"},{n: "Mantis Eclipse", p: 1380, c: "arcane", w: 1.5, img: "skins/MantisEclipse.png"},{n: "Chibi Joy", p: 2220, c: "arcane", w: 1, img: "skins/ChibiJoy.png"},{n: "Sticker Boom", p: 5000, c: "rare", w: 0.1, img: "skins/StickerBoom.png"}]},
+            hacker: { price: 555, skins: [{n: "Desert Eagle Dragon Glass", p: 55, c: "epic", w: 2, img: "skins/DesertEagleDragonGlass.png"},{n: "Chibi Crunch", p: 75, c: "epic", w: 3, img: "skins/ChibiCrunch.png"},{n: "Sticker Akuma", p: 120, c: "epic", w: 3.9, img: "skins/StickerAkuma.png"},{n: "F/S Rush ST", p: 230, c: "epic", w: 10, img: "skins/FSRush.png"},{n: "Charm Claw", p: 440, c: "legendary", w: 20.5, img: "skins/CharmClaw.png"},{n: "Scorpion Ahau", p: 500, c: "arcane", w: 20, img: "skins/ScorpionAhau.png"},{n: "Sticker Rage", p: 580, c: "legendary", w: 14, img: "skins/StickerRage.png"},{n: "Kukri Prophet", p: 630, c: "arcane", w: 11.5, img: "skins/KukriProphet.png"},{n: "Charm Cone", p: 750, c: "legendary", w: 7, img: "skins/CharmCone.png"},{n: "Gloves Stream", p: 1000, c: "arcane", w: 5, img: "skins/GlovesStream.png"},{n: "Mantis Eclipse", p: 1380, c: "arcane", w: 1.5, img: "skins/MantisEclipse.png"},{n: "Chibi Joy", p: 2220, c: "arcane", w: 1, img: "skins/ChibiJoy.png"},{n: "Sticker Dragon", p: 3300, c: "arcane", w: 0.5, img: "skins/StickerDragon.png"},{n: "Sticker Boom", p: 5000, c: "rare", w: 0.1, img: "skins/StickerBoom.png"}]},
             elite: { price: 5555, skins: [{n: "Kunai Reaper", p: 1250, c: "arcane", w: 3, img: "skins/KunaiReaper.png"},{n: "USP Stone Cold", p: 1500, c: "epic", w: 3.5, img: "skins/USPStoneCold.png"},{n: "Flip Vortex", p: 1979, c: "arcane", w: 7, img: "skins/FlipFortex.png"},{n: "Kunai Poison", p: 2700, c: "arcane", w: 15, img: "skins/KunaiPoison.png"},{n: "P350 Impact ST", p: 4100, c: "arcane", w: 18.35, img: "skins/P350Impact.png"},{n: "Sticker Rush", p: 5555, c: "rare", w: 10, img: "skins/StickerRush.png"},{n: "Sticker Sakura Swap", p: 6200, c: "arcane", w: 8.1, img: "skins/StickerSakuraSwap.png"},{n: "Gloves Geometric", p: 6800, c: "arcane", w: 7, img: "skins/GlovesGeometric.png"},{n: "Mantis Impact", p: 7500, c: "arcane", w: 6.93, img: "skins/MantisImpact.png"},{n: "M9 Bayonet Ancient", p: 8500, c: "arcane", w: 3.9, img: "skins/M9BayonetAncient.png"},{n: "Sticker Snot", p: 9999, c: "epic", w: 3, img: "skins/StickerSnot.png"},{n: "Gloves Impulse", p: 12595, c: "arcane", w: 1.9, img: "skins/GlovesImpulse.png"},{n: "F/S Poison", p: 14975, c: "arcane", w: 1.25, img: "skins/FSPoison.png"},{n: "M9 Bayonet Blue Blood", p: 22220, c: "arcane", w: 11, img: "skins/M9BayonetBlueBlood.png"},{n: "Karambit Gold", p: 138000, c: "hunter", w: 0.02, img: "skins/KarambitGold.png"}]},
             ultra: { price: 1000, skins: [{n: "Akr Sport", p: 95, c: "epic", w: 6, img: "skins/AKRSport.png"},{n: "F/S Venom ST", p: 210, c: "arcane", w: 7, img: "skins/FSVenom.png"},{n: "Sticker Sigma Swap", p: 500, c: "arcane", w: 10, img: "skins/StickerSigmaSwap.png"},{n: "Tanto Solstice", p: 610, c: "arcane", w: 10.5, img: "skins/TantoSolstice.png"},{n: "Stilleto Flux", p: 850, c: "arcane", w: 11, img: "skins/StilletoFlux.png"},{n: "Mp5 Zone", p: 935, c: "legendary", w: 9.8, img: "skins/MP5Zone.png"},{n: "M4A1 Bubblegum ST", p: 1100, c: "arcane", w: 8.2, img: "skins/MA41Bubblegum.png"},{n: "Akr Fabric Storm", p: 1200, c: "legendary", w: 8, img: "skins/AKRFabricStorm.png"},{n: "G22 Impulse", p: 1500, c: "arcane", w: 7.5, img: "skins/G22Impulse.png"},{n: "Sticker Gorgon", p: 1600, c: "arcane", w: 6, img: "skins/StickerGorgon.png"},{n: "Sticker Infected", p: 1800, c: "arcane", w: 5, img: "skins/StickerInfected.png"},{n: "Tec-9 Necromancer", p: 2000, c: "legendary", w: 6, img: "skins/TEC-9Necromancer.png"},{n: "Fun&Sun Knife Case", p: 3010, c: "hunter", w: 4, img: "skins/Fun&SunKnifeCase.png"},{n: "Sticker Toxic Swap", p: 5250, c: "legendary", w: 0.92, img: "skins/StickerToxicSwap.png"},{n: "FN FAL Leather", p: 40000, c: "hunter", w: 0.08, img: "skins/FNFalLeather.png"}]},
             darknight: { price: 10000, skins: [{n: "P350 Neon ST", p: 2528, c: "epic", w: 1.5, img: "skins/P350Neon.png"},{n: "Sticker Ghosty", p: 3016, c: "rare", w: 1.85, img: "skins/StickerGhosty.png"},{n: "Syndicate Knife Case", p: 3898, c: "hunter", w: 3.5, img: "skins/SyndicateKnifeCase.png"},{n: "P350 Blizzard ST", p: 4665, c: "legendary", w: 3.55, img: "skins/P350Blizzard.png"},{n: "Sticker Evil Pumpkin", p: 5977, c: "rare", w: 5.2, img: "skins/StickerEvilPumpkin.png"},{n: "Charm Year of Ox", p: 7100, c: "arcane", w: 6.8, img: "skins/CharmYearofOx.png"},{n: "Karambit Universe", p: 7946, c: "arcane", w: 8.5, img: "skins/KarambitUniverse.png"},{n: "Mantis Scratch V2", p: 8625, c: "arcane", w: 10.5, img: "skins/MantisScratchV2.png"},{n: "G22 Impulse ST", p: 9000, c: "arcane", w: 12.0, img: "skins/G22Impulse.png"},{n: "S3 Mantis Ink Wash", p: 9525, c: "arcane", w: 11.5, img: "skins/S3MantisInkWash.png"},{n: "USP Digital Burst ST", p: 10370, c: "epic", w: 10.2, img: "skins/USPDigitalBurst.png"},{n: "Dia de Muertos Event Case", p: 11750, c: "hunter", w: 7.5, img: "skins/DiadeMuertosEventCase.png"},{n: "Charm Black Spot", p: 12987, c: "hunter", w: 3.7, img: "skins/CharmBlackSpot.png"},{n: "Tec-9 Necromancer ST", p: 15000, c: "legendary", w: 3.2, img: "skins/TEC-9Necromancer.png"},{n: "Sticker Ghoul", p: 17500, c: "legendary", w: 3.0, img: "skins/StickerGhoul.png"},{n: "AKR Orchid ST", p: 20474, c: "arcane", w: 2.6, img: "skins/AKROrchid.png"},{n: "Famas Monster ST", p: 25098, c: "legendary", w: 1.7, img: "skins/FamasMonster.png"},{n: "Sticker Hurry Ghost", p: 29999, c: "epic", w: 1.35, img: "skins/StickerHurryGhost.png"},{n: "Charm Suspicious Spider", p: 37777, c: "arcane", w: 0.85, img: "skins/StickerSuspiciousSpider.png"},{n: "New Year 2019 Gift Box", p: 44444, c: "hunter", w: 0.55, img: "skins/NewYear2019GiftBox.png"},{n: "Sticker Devilish", p: 57502, c: "epic", w: 0.25, img: "skins/StickerDevilish.png"},{n: "Dual Daggers Harmony", p: 74886, c: "hunter", w: 0.12, img: "skins/DualDaggersHarmony.png"},{n: "Sticker Punisher", p: 90200, c: "arcane", w: 0.05, img: "skins/StickerPunisher.png"},{n: "Sticker Z9 Mask Swap", p: 150000, c: "arcane", w: 0.02, img: "skins/StickerZ9MaskSwap.png"},{n: "Sticker Gold Skull", p: 440000, c: "arcane", w: 0.01, img: "skins/goldskull.png"}]}
@@ -2907,7 +2909,7 @@
             { id: 'med_4', title: 'Дойди до 3 ступени в башне', xp: 3800, getCur: () => passTower3StepReached ? 1 : 0, max: 1, isBool: true },
             { id: 'med_5', title: 'Выбить скин x2 с кейса Traktor', xp: 4000, getCur: () => passTraktor2xWon ? 1 : 0, max: 1, isBool: true }
         ];
-         const passLevelsConfig = {
+                 const passLevelsConfig = {
             1: { xp: 250, type: 'money', amount: 20, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             2: { xp: 500, type: 'bal_gray', burstClass: 'burst-gray', burstHTML: '<div style="font-size:20px; letter-spacing:2px; text-shadow:0 2px 6px #000;">КАСТОМ</div>' },
             3: { xp: 900, type: 'skin', skin: { n: "UMP45 Industrial ST", p: 44, c: "epic", img: "skins/UMP45Industrial.png" }, burstClass: 'burst-purple', burstHTML: '<img src="skins/UMP45Industrial.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
@@ -2927,15 +2929,26 @@
             17: { xp: 27000, type: 'free_fortuna', burstClass: 'burst-gold', burstHTML: '<div style="font-size:15px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>FORTUNA</div>' },
             18: { xp: 31000, type: 'gift_box_18', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
             19: { xp: 35500, type: 'sound_whistle', burstClass: 'burst-purple', burstHTML: '<div style="font-size:18px; letter-spacing:1px; text-shadow:0 2px 6px #000;">🔊 СВИСТ</div>' },
-            20: { xp: 40000, type: 'safe_20', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🔐</div>' }
+            20: { xp: 40000, type: 'safe_20', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🔐</div>' },
+            21: { xp: 50000, type: 'free_darknight', burstClass: 'burst-purple', burstHTML: '<div style="font-size:14px; font-weight:900; line-height:1.2; text-shadow:0 2px 6px #000;">FREE CASE<br>DARK NIGHT</div>' },
+            22: { xp: 59000, type: 'skin', skin: { n: "USP Top Secret ST", p: 15000, c: "arcane", img: "skins/USPTopSecret.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/USPTopSecret.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            23: { xp: 67000, type: 'music_pass', burstClass: 'burst-purple', burstHTML: '<div style="font-size:16px; letter-spacing:1px; text-shadow:0 2px 6px #000;">🎵 МУЗЫКА</div>' },
+            24: { xp: 75000, type: 'money', amount: 23400, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            25: { xp: 80000, type: 'gift_box_25', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
+            26: { xp: 85000, type: 'skin', skin: { n: "Sticker Mad Santa", p: 30000, c: "arcane", img: "skins/StickerMadSanta.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/StickerMadSanta.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
+            27: { xp: 93000, type: 'money', amount: 39000, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            28: { xp: 100000, type: 'gift_box_28', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
+            29: { xp: 105000, type: 'money', amount: 50000, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
+            30: { xp: 111000, type: 'skin', customText: 'Ты нашёл его!', skin: { n: "Charm Don Mollusk", p: 100000, c: "hunter", img: "skins/CharmDonMollusk.png" }, burstClass: 'burst-gold', burstHTML: '<img src="skins/CharmDonMollusk.png" style="width:78px; height:78px; object-fit:contain; filter:drop-shadow(0 4px 10px #000);">' }
         };
+
 
 
 
         let giftPicked = false;
         let currentGiftLevel = 10;
 
-        function openPassGiftModal(lvl) {
+                function openPassGiftModal(lvl) {
             giftPicked = false;
             currentGiftLevel = lvl;
             const subEl = document.getElementById('pass-gift-subtitle');
@@ -2947,9 +2960,15 @@
             } else if (lvl === 14) {
                 subEl.innerText = "Коробки с дропом (70% / 30%):";
                 infoEl.innerHTML = "• Gloves Stream (1000$) — 70%<br>• Sticker Sandstone Gold (2500$) — 30%";
-            }  else if (lvl === 18) {
+            } else if (lvl === 18) {
                 subEl.innerText = "Коробки с дропом (90.5% / 9.5%):";
                 infoEl.innerHTML = "• Chibi Joy (2000$) — 90.5%<br>• Sticker Anticamper (13390$) — 9.5%";
+            } else if (lvl === 25) {
+                subEl.innerText = "Коробки с дропом (50% / 50%):";
+                infoEl.innerHTML = "• Sticker Feed (18279$) — 50%<br>• Charm Suspicious Spider (37777$) — 50%";
+            } else if (lvl === 28) {
+                subEl.innerText = "Коробки с дропом (70% / 30%):";
+                infoEl.innerHTML = "• Famas Monster ST (25098$) — 70%<br>• Sticker Devilish (57502$) — 30%";
             }
             document.getElementById('pass-gift-overlay').style.display = 'flex';
         }
@@ -2959,18 +2978,24 @@
             giftPicked = true;
             document.getElementById('pass-gift-overlay').style.display = 'none';
 
-                        let wonSkin;
+            let wonSkin;
             if (currentGiftLevel === 14) {
-                // 70% — Gloves Stream (1000$), 30% — Sticker Sandstone Gold (2500$)
                 wonSkin = Math.random() < 0.7
                     ? { n: "Gloves Stream", p: 1000, c: "arcane", img: "skins/GlovesStream.png", scp: 555 }
                     : { n: "Sticker Sandstone Gold", p: 2500, c: "arcane", img: "skins/StickerSandstoneGold.png", scp: 300 };
-             } else if (currentGiftLevel === 18) {
+            } else if (currentGiftLevel === 18) {
                 wonSkin = Math.random() < 0.095
                     ? { n: "Sticker Anticamper", p: 13390, c: "epic", img: "skins/StickerAnticamper.png", scp: 3000 }
                     : { n: "Chibi Joy", p: 2000, c: "arcane", img: "skins/ChibiJoy.png", scp: 555 };
+            } else if (currentGiftLevel === 25) {
+                wonSkin = Math.random() < 0.5
+                    ? { n: "Sticker Feed", p: 18279, c: "epic", img: "skins/StickerFeed.png", scp: 3000 }
+                    : { n: "Charm Suspicious Spider", p: 37777, c: "arcane", img: "skins/StickerSuspiciousSpider.png", scp: 10000 };
+            } else if (currentGiftLevel === 28) {
+                wonSkin = Math.random() < 0.7
+                    ? { n: "Famas Monster ST", p: 25098, c: "legendary", img: "skins/FamasMonster.png", scp: 10000 }
+                    : { n: "Sticker Devilish", p: 57502, c: "epic", img: "skins/StickerDevilish.png", scp: 10000 };
             } else {
-                // 50% / 50% (10 уровень)
                 wonSkin = Math.random() < 0.5
                     ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
                     : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
@@ -2986,6 +3011,7 @@
                     <div class="win-card rarity-${wonSkin.c} ${getGlowClass(wonSkin.n, wonSkin.p, wonSkin.scp)}" style="width:145px; padding:12px 8px;">
                         ${getSkinImgHTML(wonSkin.img)}
                         <div>${wonSkin.n}</div>
+                        ${getSTBadge(wonSkin.n)}
                         <br><b>${wonSkin.p}$</b>
                     </div>
                 </div>
@@ -2997,6 +3023,7 @@
                 confirmText: 'ЗАБРАТЬ'
             });
         }
+
 
 
         function addPassXP(amount) {
@@ -3158,21 +3185,25 @@ if (tasksBtn) {
                         type: 'gold',
                         confirmText: 'ОК'
                     });
-                } else if (cfg.type === 'skin') {
+               } else if (cfg.type === 'skin') {
                     const sk = { ...cfg.skin, scp: 0 };
                     inv.push(sk);
                     addToHistory(sk.n);
                     if (sk.p > bestDrop.p) bestDrop = { n: sk.n, p: sk.p };
                     updateUI();
-                    const glowColor = sk.c === 'arcane' ? '#ff0000' : (sk.c === 'legendary' ? '#d32ee6' : '#9b59b6');
+                    const glowColor = sk.c === 'hunter' ? '#f1c40f' : (sk.c === 'arcane' ? '#ff0000' : (sk.c === 'legendary' ? '#d32ee6' : '#9b59b6'));
+                    const extraTextHTML = cfg.customText
+                        ? `<div style="margin-top:12px; font-size:15px; font-weight:900; color:#f1c40f; text-shadow:0 0 10px rgba(241,196,15,0.6);">${cfg.customText}</div>`
+                        : '';
                     const cardHTML = `
-                        <div style="display:flex; justify-content:center; margin-top:8px;">
+                        <div style="display:flex; flex-direction:column; align-items:center; margin-top:8px;">
                             <div class="win-card rarity-${sk.c}" style="width:140px; padding:12px 8px; box-shadow: 0 0 20px ${glowColor};">
                                 ${getSkinImgHTML(sk.img)}
                                 <div>${sk.n}</div>
                                 ${getSTBadge(sk.n)}
                                 <br><b>${sk.p}$</b>
                             </div>
+                            ${extraTextHTML}
                         </div>
                     `;
                     showDialog({
@@ -3181,6 +3212,28 @@ if (tasksBtn) {
                         type: 'gold',
                         confirmText: 'ОК'
                     });
+                } else if (cfg.type === 'free_darknight') {
+                    freeDarknightOpens += 1;
+                    updateUI();
+                    showDialog({
+                        title: `🌑 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили 1 бесплатное открытие кейса DARK NIGHT!`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'music_pass') {
+                    if (!ownedMusic.includes('pass_music')) ownedMusic.push('pass_music');
+                    updateUI();
+                    showDialog({
+                        title: `🎵 НАГРАДА УРОВНЯ ${lvl}`,
+                        text: `Вы получили эксклюзивный трек «PassMusic»! Он добавлен в раздел «Кастомизация».`,
+                        type: 'gold',
+                        confirmText: 'ОК'
+                    });
+                } else if (cfg.type === 'gift_box_25') {
+                    openPassGiftModal(25);
+                } else if (cfg.type === 'gift_box_28') {
+                    openPassGiftModal(28);
                 } else if (cfg.type === 'pass_case_5') {
                     passCase5Unlocked = true;
                     updateUI();
@@ -3394,7 +3447,7 @@ if (tasksBtn) {
             if(name === "BOSS OF CASE-BATTLES") return "glow-ancient";
             if(name === "BOSS OF UPGRADE") return "glow-v2";
             if(name === "Sticker Time is Over Color" || name === "Kunai Diffusion") return "glow-blood";
-                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "Sticker Z9 Mask Swap":"glow-toxic", "Sticker Punisher":"glow-skull", "Sticker Devilish":"glow-blood", "New Year 2019 Gift Box":"glow-gold-chest", "Charm Suspicious Spider":"glow-sakura", "Sticker Hurry Ghost":"glow-fire", "Famas Monster ST":"glow-poison", "AKR Orchid ST":"glow-sakura", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Bayonet Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Sticker Anticamper":"glow-anticamper", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "AKR12 Riot StatTrack":"glow-toxic", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Mantis Eclipse":"glow-boom", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 R.O.N.I.N. mk9 StatTrack":"glow-red-black", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
+                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "Sticker Z9 Mask Swap":"glow-toxic", "Sticker Punisher":"glow-skull", "Sticker Devilish":"glow-blood", "New Year 2019 Gift Box":"glow-gold-chest", "Charm Suspicious Spider":"glow-sakura", "Charm Don Mollusk":glow-gold-chest, "Sticker Hurry Ghost":"glow-fire", "Famas Monster ST":"glow-poison", "AKR Orchid ST":"glow-sakura", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Bayonet Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Sticker Anticamper":"glow-anticamper", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "AKR12 Riot StatTrack":"glow-toxic", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Mantis Eclipse":"glow-boom", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 R.O.N.I.N. mk9 StatTrack":"glow-red-black", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
             return glows[name] || "";
         }
 
@@ -4073,17 +4126,18 @@ function onDailyCaseResult(success, remainingSeconds) {
             document.getElementById('result-summary').style.display = 'none';
             document.getElementById('action-btns').style.display = 'block';
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
+            let isFreeDarknight = (curCase === 'darknight' && freeDarknightOpens >= qty);
             let isFreeFortuna = (curCase === 'fortuna' && freeFortunaOpens >= qty);
             if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15') {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО";
-            } else if (isFreeHacker || isFreeFortuna) {
+            } else if (isFreeHacker || isFreeFortuna || isFreeDarknight) {
                 document.getElementById('open-cost-display').innerText = "БЕСПЛАТНО (БОНУС)";
             } else {
                 document.getElementById('open-cost-display').innerText = `СТОИМОСТЬ: ${(config[curCase].price * qty).toFixed(2)}$`;
             }
             const xpEl = document.getElementById('case-xp-display');
             if (xpEl) {
-            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || isFreeFortuna || config[curCase].price === 0) {
+            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || isFreeDarkNight || isFreeFortuna || config[curCase].price === 0) {
                 xpEl.innerText = "+0 XP";
             } else {
                     const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
@@ -4258,8 +4312,9 @@ function onDailyCaseResult(success, remainingSeconds) {
             const c = config[curCase];
             let isFreeHacker = (curCase === 'hacker' && freeHackerOpens >= qty);
             let isFreeFortuna = (curCase === 'fortuna' && freeFortunaOpens >= qty);
-
-         if (curCase === 'daily') { 
+            let isFreeDarknight = (curCase === 'darknight' && freeDarknightOpens >= qty);
+         
+            if (curCase === 'daily') { 
                 if (Date.now() < dailyLastOpen + 36000000) return; 
                 dailyLastOpen = Date.now(); 
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_daily_click');
@@ -4271,7 +4326,7 @@ function onDailyCaseResult(success, remainingSeconds) {
                 if (Date.now() < pass5LastOpen + 86400000) return;
                 pass5LastOpen = Date.now();
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass5_click');
-            }  else if (!isFreeHacker && !isFreeFortuna && bal < c.price * qty) {
+            }  else if (!isFreeHacker && !isFreeFortuna && !isFreeDarknight && bal < c.price * qty) {
     return showToast("Мало денег!", "warn");
 }
 if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
@@ -4279,7 +4334,9 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         freeHackerOpens -= qty;
     } else if (isFreeFortuna) {
         freeFortunaOpens -= qty;
-    } else {
+    } else if (isFreeDarknight)  { 
+    freeDarknightOpens -= qty;
+    }  else {
         bal -= c.price * qty;
         addPassXP(Number((c.price * qty * 0.1).toFixed(1)));
     }
@@ -5351,6 +5408,7 @@ function processPromoLogic(p) {
 
                 const musicStore = [
             { id: 'none', name: 'Без музыки', price: 0 },
+            { id: 'pass_music', name: 'PassMusic', price: 0, passOnly: true },
             { id: 'synthwave', name: '«Neo Cyberpunk Synthwave»', price: 75000 },
             { id: 'lofi', name: '«Lofi Gaming Chill»', price: 100000 },
             { id: 'rock', name: '«Action Industrial Rock»', price: 150000 },
@@ -5446,11 +5504,12 @@ function processPromoLogic(p) {
                     card.style.background = '#222';
                     card.style.border = isActive ? '2px solid #9b59b6' : '1px solid #444';
                     card.style.padding = '15px 10px';
-                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВКЛЮЧИТЬ" : `КУПИТЬ ${m.price}$`);
-                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : "background:var(--green);");
+                    let actionBtnText = isActive ? "АКТИВЕН" : (isOwned ? "ВКЛЮЧИТЬ" : (m.passOnly ? "ТОЛЬКО В PASS" : `КУПИТЬ ${m.price}$`));
+                    let btnStyle = isActive ? "background:#222; border:1px solid #555; color:#aaa;" : (isOwned ? "background:var(--rare);" : (m.passOnly ? "background:#222; color:#666; cursor:not-allowed;" : "background:var(--green);"));
+                    let clickAttr = (!isOwned && m.passOnly) ? "" : `onclick="handleMusicAction('${m.id}', ${m.price})"`;
                     card.innerHTML = `
                         <b style="font-size:11px; display:block; margin-bottom:10px;">${m.name}</b>
-                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" onclick="handleMusicAction('${m.id}', ${m.price})">${actionBtnText}</button>
+                        <button class="btn" style="font-size:9px; padding:5px 10px; margin:0; width:100%; ${btnStyle}" ${clickAttr}>${actionBtnText}</button>
                     `;
                     musicGrid.appendChild(card);
                 });
