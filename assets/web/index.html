@@ -234,7 +234,111 @@
             display: inline-block;
             color: #fff !important;
         }
-                .line {
+                /* ВЕРТИКАЛЬНЫЕ БАРАБАНЫ ДЛЯ 5 И 10 КЕЙСОВ */
+        .vertical-reels-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 96%;
+            max-width: 660px;
+            margin: 0 auto 10px auto;
+        }
+        .vertical-reels-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            background: rgba(12, 14, 18, 0.88);
+            border: 2px solid #2c323d;
+            border-radius: 12px;
+            padding: 8px 14px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9), 0 4px 14px rgba(0, 0, 0, 0.75);
+        }
+        /* Белые боковые стрелочки только слева и справа у крайних карточек ряда */
+        .vertical-reels-row::before {
+            content: '';
+            position: absolute;
+            left: 2px;
+            top: 50%;
+            width: 10px;
+            height: 18px;
+            margin-top: -9px;
+            background: #ffffff;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            z-index: 25;
+            pointer-events: none;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+        }
+        .vertical-reels-row::after {
+            content: '';
+            position: absolute;
+            right: 2px;
+            top: 50%;
+            width: 10px;
+            height: 18px;
+            margin-top: -9px;
+            background: #ffffff;
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            z-index: 25;
+            pointer-events: none;
+            filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8));
+        }
+        .v-roulette-container {
+            position: relative;
+            width: 100%;
+            height: 146px; /* 100px карточка по центру + по 23px соседних скинов сверху и снизу */
+            border: 1.5px solid #333;
+            overflow: hidden;
+            background: #111;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        /* Мягкая тень сверху и снизу барабана для глубины */
+        .v-roulette-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, transparent 22%, transparent 78%, rgba(0,0,0,0.65) 100%);
+            z-index: 15;
+            pointer-events: none;
+        }
+        .v-tape {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            transition: none;
+        }
+        .v-item {
+            width: calc(100% - 8px);
+            height: 100px;
+            margin: 5px 0; /* Шаг карточки ровно 110px (100px высота + 10px отступы) */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border-radius: 6px;
+            font-size: 9.5px;
+            font-weight: bold;
+            text-align: center;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            padding: 4px;
+            box-sizing: border-box;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .v-item .skin-thumb {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 3px;
+        }
+        .line {
             position: absolute;
             left: 50%;
             top: 0;
@@ -2203,12 +2307,13 @@
        <div id="case-screen" style="display:none; text-align:center; width:100%; position: relative; min-height: 80vh;">
         <h2 id="case-title">Кейс</h2>
        <div style="display:flex; align-items:center; justify-content:center; margin-bottom:10px;">
-      <div id="qty-selector" style="margin-bottom:0;">
+       <div id="qty-selector" style="margin-bottom:0;">
                 <button class="btn-select active" onclick="setQty(1, this)">1</button>
                 <button class="btn-select" onclick="setQty(2, this)">2</button>
                 <button class="btn-select" onclick="setQty(3, this)">3</button>
                 <button class="btn-select" onclick="setQty(4, this)">4</button>
                 <button class="btn-select" onclick="setQty(5, this)">5</button>
+                <button class="btn-select" onclick="setQty(10, this)">10</button>
             </div>
             <div id="case-xp-display">+0 XP</div>
         </div>
@@ -4121,7 +4226,7 @@ function onDailyCaseResult(success, remainingSeconds) {
             resetUI();
         }
 
-        function resetUI() {
+                function resetUI() {
             wins = [];
             const area = document.getElementById('case-area');
             area.innerHTML = "";
@@ -4139,53 +4244,80 @@ function onDailyCaseResult(success, remainingSeconds) {
             }
             const xpEl = document.getElementById('case-xp-display');
             if (xpEl) {
-            if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || isFreeDarknight || isFreeFortuna || config[curCase].price === 0) {
-                xpEl.innerText = "+0 XP";
-            } else {
+                if (curCase === 'daily' || curCase === 'pass5' || curCase === 'pass15' || isFreeHacker || isFreeDarknight || isFreeFortuna || config[curCase].price === 0) {
+                    xpEl.innerText = "+0 XP";
+                } else {
                     const xpGain = Number((config[curCase].price * qty * 0.1).toFixed(1));
                     xpEl.innerText = `+${xpGain} XP`;
                 }
             }
-            for(let i=0; i<qty; i++) {
-                area.innerHTML += `<div class="roulette-container"><div class="line"></div><div class="tape" id="t-${i}"></div></div>`;
-             const tape = document.getElementById(`t-${i}`);
-                for(let j=0; j<40; j++) {
-                    const s = config[curCase].skins[Math.floor(Math.random()*config[curCase].skins.length)];
-                    tape.innerHTML += `<div class="item rarity-${s.c} ${getGlowClass(s.n, s.p, config[curCase].price)} ${getNameStyle(s.n)}" style="flex-direction:column;">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}</div>`;
+
+            const isVerticalMode = (qty >= 5);
+            if (isVerticalMode) {
+                let gridHTML = '<div class="vertical-reels-grid">';
+                const rowsCount = Math.ceil(qty / 5);
+                for (let r = 0; r < rowsCount; r++) {
+                    gridHTML += '<div class="vertical-reels-row">';
+                    for (let c = 0; c < 5; c++) {
+                        const idx = r * 5 + c;
+                        if (idx < qty) {
+                            gridHTML += `<div class="v-roulette-container"><div class="v-tape" id="t-${idx}"></div></div>`;
+                        }
+                    }
+                    gridHTML += '</div>';
+                }
+                gridHTML += '</div>';
+                area.innerHTML = gridHTML;
+
+                for (let i = 0; i < qty; i++) {
+                    const tape = document.getElementById(`t-${i}`);
+                    for (let j = 0; j < 12; j++) {
+                        const s = config[curCase].skins[Math.floor(Math.random() * config[curCase].skins.length)];
+                        tape.innerHTML += `<div class="v-item rarity-${s.c} ${getGlowClass(s.n, s.p, config[curCase].price)} ${getNameStyle(s.n)}">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}</div>`;
+                    }
+                }
+            } else {
+                for (let i = 0; i < qty; i++) {
+                    area.innerHTML += `<div class="roulette-container"><div class="line"></div><div class="tape" id="t-${i}"></div></div>`;
+                    const tape = document.getElementById(`t-${i}`);
+                    for (let j = 0; j < 40; j++) {
+                        const s = config[curCase].skins[Math.floor(Math.random() * config[curCase].skins.length)];
+                        tape.innerHTML += `<div class="item rarity-${s.c} ${getGlowClass(s.n, s.p, config[curCase].price)} ${getNameStyle(s.n)}" style="flex-direction:column;">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}</div>`;
+                    }
                 }
             }
         }
 
-                        function playRoulettePattern(tape, mode, targetX, dur, fast, onTick) {
+
+            function playRoulettePattern(tape, mode, targetPos, dur, fast, onTick, isVertical = false) {
+            const tr = (val) => isVertical ? `translateY(-${val}px)` : `translateX(-${val}px)`;
+
             if (fast) {
                 tape.style.transition = `transform ${dur}ms cubic-bezier(0.1, 0, 0.1, 1)`;
-                tape.style.transform = `translateX(-${targetX}px)`;
+                tape.style.transform = tr(targetPos);
                 return;
             }
 
-            // Граница между 54-м и 55-м скином (5750px) — одинаковая точка остановки для обоих байтов
-            const seamX = 5750;
+            // Граница между 54-м и 55-м скином: для горизонтали 5750px, для вертикали (высота окна 146px) 5977px
+            const seamPos = isVertical ? 5977 : 5750;
 
             let keyframes = [];
             if (mode === 'classic') {
                 keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.12, 0.85, 0.25, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                    { transform: tr(0), offset: 0, easing: 'cubic-bezier(0.12, 0.85, 0.25, 1)' },
+                    { transform: tr(targetPos), offset: 1 }
                 ];
             } else if (mode === 'crawler') {
-                // Единая непрерывная кривая (без стыков и телепортов): сверхбыстрый старт + долгое плавное дотягивание на 1 карточку дальше (56-й слот)
                 keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.03, 0.94, 0.16, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                    { transform: tr(0), offset: 0, easing: 'cubic-bezier(0.03, 0.94, 0.16, 1)' },
+                    { transform: tr(targetPos), offset: 1 }
                 ];
             } else if (mode === 'bait_forward' || mode === 'bait_back') {
-                // Одинаковый разгон и замирание ровно на стыке (5750px)
-                // В конце: bait_forward дотягивает вперёд на 55-й (5805px), bait_back откатывается назад на 54-й (5695px)
                 keyframes = [
-                    { transform: 'translateX(0px)', offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
-                    { transform: `translateX(-${seamX}px)`, offset: 0.72, easing: 'ease-in-out' },
-                    { transform: `translateX(-${seamX + 1}px)`, offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
-                    { transform: `translateX(-${targetX}px)`, offset: 1 }
+                    { transform: tr(0), offset: 0, easing: 'cubic-bezier(0.15, 0.88, 0.3, 1)' },
+                    { transform: tr(seamPos), offset: 0.72, easing: 'ease-in-out' },
+                    { transform: tr(seamPos + 1), offset: 0.85, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+                    { transform: tr(targetPos), offset: 1 }
                 ];
             }
 
@@ -4198,8 +4330,9 @@ function onDailyCaseResult(success, remainingSeconds) {
             const trackSound = () => {
                 if (document.getElementById('case-screen').style.display === 'none') return;
                 const matrix = new WebKitCSSMatrix(getComputedStyle(tape).transform);
-                const curX = Math.abs(matrix.m41);
-                const curCardIdx = Math.floor((curX + 300) / 110);
+                const curPos = Math.abs(isVertical ? matrix.m42 : matrix.m41);
+                const halfWin = isVertical ? 73 : 300;
+                const curCardIdx = Math.floor((curPos + halfWin) / 110);
                 if (curCardIdx !== lastCardIdx) {
                     lastCardIdx = curCardIdx;
                     onTick();
@@ -4209,9 +4342,10 @@ function onDailyCaseResult(success, remainingSeconds) {
             requestAnimationFrame(trackSound);
 
             anim.onfinish = () => {
-                tape.style.transform = `translateX(-${targetX}px)`;
+                tape.style.transform = tr(targetPos);
             };
         }
+
 
         let isJackpotVideoPlaying = false;
         let jackpotVideoCallback = null;
@@ -4350,22 +4484,24 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 passTotalCasesSpent = Number((passTotalCasesSpent + c.price * qty).toFixed(2));
             }
 
-            const dur = fast ? 100 : 5600;
+                        const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
+            const isVerticalMode = (qty >= 5);
 
             let tickStep = 0;
             for(let i=0; i<qty; i++) {
                 const tape = document.getElementById(`t-${i}`);
                 tape.getAnimations().forEach(a => a.cancel());
                 tape.style.transition = 'none'; 
-                tape.style.transform = 'translateX(0)'; 
+                tape.style.transform = isVerticalMode ? 'translateY(0)' : 'translateX(0)'; 
                 tape.innerHTML = "";
 
                 const mode = fast ? 'classic' : patterns[Math.floor(Math.random() * patterns.length)];
                 let winIdx = 55;
                 if (mode === 'bait_back') winIdx = 54;
-                if (mode === 'crawler') winIdx = 56; // На 1 карточку больше вправо, чем в классике!
-                const targetX = winIdx * 110 + 55 - 300;
+                if (mode === 'crawler') winIdx = 56;
+                // Центр горизонтального окна 600px -> 300; центр вертикального барабана 146px -> 73
+                const targetPos = winIdx * 110 + 55 - (isVerticalMode ? 73 : 300);
 
                 let pool = [];
                 for(let j=0; j<62; j++) {
@@ -4379,41 +4515,45 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                     }
                     let finalSkin = {...sk, scp: c.price};
                     pool.push(finalSkin);
-                    tape.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+                    if (isVerticalMode) {
+                        tape.innerHTML += `<div class="v-item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+                    } else {
+                        tape.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)} ${getNameStyle(finalSkin.n)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+                    }
                 }
                 const winS = { ...pool[winIdx], _uid: Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 7) };
-wins.push(winS);
-inv.push({ ...winS });
-addToHistory(winS.n);
+                wins.push(winS);
+                inv.push({ ...winS });
+                addToHistory(winS.n);
                 if(winS.p > bestDrop.p) bestDrop = {n: winS.n, p: winS.p};
 
-            const playTickSound = () => {
-                if (isJackpotVideoPlaying) return;
-                tickStep++;
-                if (currentSoundPack === 'whistle') {
-                    // Мелодичный свист, плавно угасающий к концу ленты (60 карточек)
-                    const progress = Math.min(1, tickStep / 58);
-                    const vol = Math.max(0.008, 0.085 * (1 - progress * 0.85));
-                    const notes = [880, 987.77, 1174.66, 1318.51, 1174.66, 987.77];
-                    const freq = notes[tickStep % notes.length];
-                    playSnd(freq, 'sine', 0.16, vol);
-                } else if (currentSoundPack === 'stealth') {
-                    playSnd(750, 'sine', 0.02, 0.004); 
-                } else if (currentSoundPack === 'retro') {
-                    playSnd(520, 'triangle', 0.035, 0.02);
-                } else if (currentSoundPack === 'casino') {
-                    playSnd(1100, 'square', 0.02, 0.015);
-                } else if (currentSoundPack === 'standoff') {
-                    playSnd(115, 'sawtooth', 0.03, 0.03);
-                } else {   
-                    playSnd(380, 'sine', 0.04, 0.02); 
-                }
-            };
+                const playTickSound = () => {
+                    if (isJackpotVideoPlaying) return;
+                    tickStep++;
+                    if (currentSoundPack === 'whistle') {
+                        const progress = Math.min(1, tickStep / 58);
+                        const vol = Math.max(0.008, 0.085 * (1 - progress * 0.85));
+                        const notes = [880, 987.77, 1174.66, 1318.51, 1174.66, 987.77];
+                        const freq = notes[tickStep % notes.length];
+                        playSnd(freq, 'sine', 0.16, vol);
+                    } else if (currentSoundPack === 'stealth') {
+                        playSnd(750, 'sine', 0.02, 0.004); 
+                    } else if (currentSoundPack === 'retro') {
+                        playSnd(520, 'triangle', 0.035, 0.02);
+                    } else if (currentSoundPack === 'casino') {
+                        playSnd(1100, 'square', 0.02, 0.015);
+                    } else if (currentSoundPack === 'standoff') {
+                        playSnd(115, 'sawtooth', 0.03, 0.03);
+                    } else {   
+                        playSnd(380, 'sine', 0.04, 0.02); 
+                    }
+                };
 
-                                setTimeout(() => {
-                    playRoulettePattern(tape, mode, targetX, dur, fast, playTickSound);
+                setTimeout(() => {
+                    playRoulettePattern(tape, mode, targetPos, dur, fast, playTickSound, isVerticalMode);
                 }, 40);
             }
+
 
                         const showSpinResults = () => {
                 document.getElementById('result-summary').style.display = 'flex';
