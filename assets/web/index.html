@@ -243,6 +243,38 @@
             max-width: 660px;
             margin: 0 auto 10px auto;
         }
+                /* КОМПАКТНЫЕ ВЕРТИКАЛЬНЫЕ БАРАБАНЫ ДЛЯ КЕЙС-БАТТЛА (4, 5 И 10 КЕЙСОВ) */
+        #battle-screen .battle-area {
+            padding: 10px 8px !important;
+            gap: 10px;
+            box-sizing: border-box;
+        }
+        #battle-screen .battle-column {
+            width: 49% !important;
+        }
+        #battle-screen .vertical-reels-grid {
+            width: 100% !important;
+            max-width: 100% !important;
+            gap: 6px;
+        }
+        #battle-screen .vertical-reels-row {
+            gap: 4px;
+            padding: 6px 10px;
+        }
+        #battle-screen .v-roulette-container {
+            height: 126px; /* Карточка 86px по центру + по 20px соседних скинов сверху и снизу */
+        }
+        #battle-screen .v-item {
+            height: 86px;
+            margin: 4px 0; /* Шаг карточки ровно 94px (86px + 8px отступы) */
+            font-size: 8px;
+            padding: 2px;
+        }
+        #battle-screen .v-item .skin-thumb {
+            width: 38px !important;
+            height: 38px !important;
+            margin-bottom: 2px !important;
+        }
         .vertical-reels-row {
             position: relative;
             display: grid;
@@ -2623,10 +2655,13 @@
         <h1>🔥 КЕЙС-БАТТЛ</h1>
         <div id="battle-cases-list" style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;"></div>
         <h2 style="margin-top:30px;">КОЛИЧЕСТВО КЕЙСОВ:</h2>
-        <div id="battle-rounds-sel">
+                <div id="battle-rounds-sel">
             <button class="btn-select active" onclick="setBattleRounds(1, this)">1</button>
             <button class="btn-select" onclick="setBattleRounds(2, this)">2</button>
             <button class="btn-select" onclick="setBattleRounds(3, this)">3</button>
+            <button class="btn-select" onclick="setBattleRounds(4, this)">4</button>
+            <button class="btn-select" onclick="setBattleRounds(5, this)">5</button>
+            <button class="btn-select" onclick="setBattleRounds(10, this)">10</button>
         </div>
         <button class="btn fixed-back-btn" onclick="toggleModal('battle-menu')">ЗАКРЫТЬ</button>
     </div></div>
@@ -3936,7 +3971,7 @@ function loadGame() {
             btn.classList.add('active');
         }
 
-        async function startBattle(k) {
+            async function startBattle(k) {
             const c = config[k];
             const totalCost = c.price * battleRounds;
             if(bal < totalCost) return showToast("Мало денег!", "warn");
@@ -3947,7 +3982,7 @@ function loadGame() {
             updateUI();
             document.getElementById('battle-menu').style.display = 'none';
             document.getElementById('games-modal').style.display = 'none';
-            document.body.style.overflow = ''; // Возвращаем прокрутку страницы во время баттла
+            document.body.style.overflow = '';
             document.getElementById('case-screen').style.display = 'none';
             document.getElementById('main-menu').style.display = 'none';
             document.getElementById('promo-btn').style.display = 'none';
@@ -3956,18 +3991,43 @@ function loadGame() {
             document.getElementById('battle-sum-user').innerText = "0.00$";
             document.getElementById('battle-sum-bot').innerText = "0.00$";
             document.getElementById('battle-status-overlay').style.display = 'none';
+
             const uArea = document.getElementById('battle-area-user');
             const bArea = document.getElementById('battle-area-bot');
             uArea.innerHTML = ""; bArea.innerHTML = "";
-           for(let r=0; r<battleRounds; r++) {
-                uArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-u-${r}"></div></div>`;
-                bArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-b-${r}"></div></div>`;
+
+            const isVertBattle = (battleRounds >= 4);
+
+            if (isVertBattle) {
+                const buildVertGrid = (prefix) => {
+                    let html = '<div class="vertical-reels-grid">';
+                    const rowsCount = Math.ceil(battleRounds / 5);
+                    for (let r = 0; r < rowsCount; r++) {
+                        const colsInRow = Math.min(5, battleRounds - r * 5);
+                        html += `<div class="vertical-reels-row" style="grid-template-columns: repeat(${colsInRow}, 1fr);">`;
+                        for (let col = 0; col < colsInRow; col++) {
+                            const idx = r * 5 + col;
+                            html += `<div class="v-roulette-container"><div class="v-tape" id="${prefix}-${idx}"></div></div>`;
+                        }
+                        html += '</div>';
+                    }
+                    html += '</div>';
+                    return html;
+                };
+                uArea.innerHTML = buildVertGrid('bt-u');
+                bArea.innerHTML = buildVertGrid('bt-b');
+            } else {
+                for(let r=0; r<battleRounds; r++) {
+                    uArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-u-${r}"></div></div>`;
+                    bArea.innerHTML += `<div class="roulette-container" style="width:310px; height:115px; margin:6px auto;"><div class="line"></div><div class="tape" id="bt-b-${r}"></div></div>`;
+                }
             }
+
             for(let r=0; r<battleRounds; r++) {
                 const uTape = document.getElementById(`bt-u-${r}`);
                 const bTape = document.getElementById(`bt-b-${r}`);
                 [uTape, bTape].forEach((t, idx) => {
-               for(let j=0; j<60; j++) {
+                    for(let j=0; j<60; j++) {
                         let sk;
                         if (j === 55) {
                             let rnd = Math.random() * 100, s = 0;
@@ -3979,16 +4039,28 @@ function loadGame() {
                         let finalSkin = {...sk, scp: c.price};
                         if(idx === 0 && j === 55) { battleItemsUser.push(finalSkin); addToHistory(finalSkin.n); }
                         if(idx === 1 && j === 55) { battleItemsBot.push(finalSkin); addToHistory(finalSkin.n); }
-                        t.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+
+                        if (isVertBattle) {
+                            t.innerHTML += `<div class="v-item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)}">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+                        } else {
+                            t.innerHTML += `<div class="item rarity-${finalSkin.c} ${getGlowClass(finalSkin.n, finalSkin.p, finalSkin.scp)}" style="flex-direction:column;">${getSkinImgHTML(finalSkin.img)}<div>${finalSkin.n}</div>${getSTBadge(finalSkin.n)}</div>`;
+                        }
                     }
                 });
                 setTimeout(() => {
                     uTape.style.transition = bTape.style.transition = 'transform 4s cubic-bezier(0.1, 0, 0.1, 1)';
-                    let shift = 55 * 110 + 55 - 155;
-                    uTape.style.transform = bTape.style.transform = `translateX(-${shift}px)`;
+                    if (isVertBattle) {
+                        // Шаг вертикальной карточки в баттле 94px (86px + 8px отступы), центр окна 126px -> 63px
+                        let shiftY = 55 * 94 + 47 - 63;
+                        uTape.style.transform = bTape.style.transform = `translateY(-${shiftY}px)`;
+                    } else {
+                        let shiftX = 55 * 110 + 55 - 155;
+                        uTape.style.transform = bTape.style.transform = `translateX(-${shiftX}px)`;
+                    }
                     for(let i=0; i<30; i++) setTimeout(() => playSnd(400, 'sine', 0.05, 0.01), i*130);
                 }, 100);
             }
+
             setTimeout(() => {
                 battleUserSum = battleItemsUser.reduce((a,b)=>a+b.p, 0);
                 battleBotSum = battleItemsBot.reduce((a,b)=>a+b.p, 0);
@@ -4023,6 +4095,7 @@ function loadGame() {
                 updateUI();
             }, 4500);
         }
+
 
         function closeBattleResult() {
             document.getElementById('battle-result-popup').style.display = 'none';
@@ -4610,15 +4683,17 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
 
 
 
-            const jackpotWins4x = wins.filter(s => !s.isMedal && c.price > 0 && s.p >= c.price * 4);
+           const jackpotWins4x = wins.filter(s => !s.isMedal && c.price > 0 && s.p >= c.price * 4);
             if (jackpotVideos[curCase] && jackpotWins4x.length > 0) {
                 const topJackpotSkin = [...wins].sort((a, b) => (b.p || 0) - (a.p || 0))[0];
                 const vCfg = jackpotVideos[curCase];
+                // 50% шанс запуска в середине прокрута (2600 мс) и 50% шанс за 0.5 сек до остановки (5100 мс)
+                const videoStartDelay = fast ? 200 : (Math.random() < 0.5 ? 2600 : 5100);
                 setTimeout(() => {
                     playJackpotVideoReveal(vCfg.src, topJackpotSkin, c.price, () => {
                         showSpinResults();
                     }, vCfg.top, vCfg.delay);
-                }, fast ? 200 : 2600);
+                }, videoStartDelay);
             } else {
                 setTimeout(showSpinResults, fast ? 200 : dur + 200);
             }
