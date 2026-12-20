@@ -3042,6 +3042,12 @@
         let passKnife3xWon = false;
         let passCraft3xWon = false;
         let passBalColorPurchased = false;
+        let passStage4UnlockTime = 0; // Время (timestamp), когда откроется 4-й этап заданий
+        let passKnifeOpens = 0;
+        let passBorderPurchased = false;
+        let passMines2xStreak = 0;
+        let passMines2xStreakReached = false;
+        let passDarknight3xWon = false;
 
 
         const passEasyTasks = [
@@ -3065,6 +3071,14 @@
             { id: 'hard_3', title: 'Выбей окуп 3x с кейса Knife', xp: 8000, getCur: () => passKnife3xWon ? 1 : 0, max: 1, isBool: true },
             { id: 'hard_4', title: 'Окупись в 3 раза или больше в крафте', xp: 9500, getCur: () => passCraft3xWon ? 1 : 0, max: 1, isBool: true },
             { id: 'hard_5', title: 'Купи любой цвет шрифта баланса', xp: 10500, getCur: () => passBalColorPurchased ? 1 : 0, max: 1, isBool: true }
+        ];
+
+        const passExtremeTasks = [
+            { id: 'ext_1', title: 'Открой 10 раз кейс Knife', xp: 25000, getCur: () => Math.min(10, passKnifeOpens), max: 10 },
+            { id: 'ext_2', title: 'Купи любую рамку статистики', xp: 30000, getCur: () => passBorderPurchased ? 1 : 0, max: 1, isBool: true },
+            { id: 'ext_3', title: 'Забери 3 раза подряд от 2x в сапёре', xp: 35000, getCur: () => passMines2xStreakReached ? 1 : 0, max: 1, isBool: true },
+            { id: 'ext_4', title: 'Выбей окуп 3x или больше с кейса Dark Night', xp: 40000, getCur: () => passDarknight3xWon ? 1 : 0, max: 1, isBool: true },
+            { id: 'ext_5', title: 'Купи любую рамку статистики', xp: 45000, getCur: () => passBorderPurchased ? 1 : 0, max: 1, isBool: true }
         ];
 
         const passLevelsConfig = {
@@ -3509,7 +3523,7 @@ if (tasksBtn) {
             }, 1050);
         }
 
-              function getCurrentTaskStageInfo() {
+                function getCurrentTaskStageInfo() {
             const allEasyClaimed = passEasyTasks.every(t => passClaimedTasks.includes(t.id));
             if (!allEasyClaimed) {
                 return { stage: 1, title: '📋 ЭТАП 1: ЛЁГКИЕ ЗАДАНИЯ', tasks: passEasyTasks, locked: false, remSec: 0 };
@@ -3536,8 +3550,25 @@ if (tasksBtn) {
             if (remMs3 > 0) {
                 return { stage: 3, title: '⏳ ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs3 / 1000), prevStage: 2, nextLabel: 'Усложнённые задания' };
             }
-            return { stage: 3, title: '🔥 ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: passHardTasks, locked: false, remSec: 0 };
+
+            const allHardClaimed = passHardTasks.every(t => passClaimedTasks.includes(t.id));
+            if (!allHardClaimed) {
+                return { stage: 3, title: '🔥 ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: passHardTasks, locked: false, remSec: 0 };
+            }
+
+            if (!passStage4UnlockTime) {
+                passStage4UnlockTime = Date.now() + 3600000;
+                saveGame();
+            }
+            const remMs4 = passStage4UnlockTime - Date.now();
+            if (remMs4 > 0) {
+                return { stage: 4, title: '⏳ ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs4 / 1000), prevStage: 3, nextLabel: 'Экстремальные задания' };
+            }
+
+            const allExtClaimed = passExtremeTasks.every(t => passClaimedTasks.includes(t.id));
+            return { stage: 4, title: '💀 ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: passExtremeTasks, locked: false, remSec: 0, allCompleted: allExtClaimed };
         }
+
 
 
         function isPassStageActive(stageNum) {
@@ -3630,7 +3661,7 @@ if (tasksBtn) {
             list.innerHTML = html;
         }
 
-       function claimPassTask(taskId) {
+      function claimPassTask(taskId) {
             if (passClaimedTasks.includes(taskId)) return;
             const info = getCurrentTaskStageInfo();
             if (info.locked) return;
@@ -3649,11 +3680,15 @@ if (tasksBtn) {
             } else if (info.stage === 2 && passMediumTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage3UnlockTime = Date.now() + 3600000;
                 setTimeout(() => showToast("⏳ Усложнённые задания откроются через 1 час!", "warn"), 1100);
+            } else if (info.stage === 3 && passHardTasks.every(t => passClaimedTasks.includes(t.id))) {
+                passStage4UnlockTime = Date.now() + 3600000;
+                setTimeout(() => showToast("⏳ Экстремальные задания откроются через 1 час!", "warn"), 1100);
             }
 
             renderPassTasks();
             updateUI();
         }
+
 
 
         function getGlowClass(name, price, sourceCasePrice) {
@@ -3779,6 +3814,12 @@ function saveGame() {
         passCrash4xReached: passCrash4xReached,
         passTotalCasesSpent: passTotalCasesSpent,
         passStage3UnlockTime: passStage3UnlockTime,
+        passStage4UnlockTime: passStage4UnlockTime,
+        passKnifeOpens: passKnifeOpens,
+        passBorderPurchased: passBorderPurchased,
+        passMines2xStreak: passMines2xStreak,
+        passMines2xStreakReached: passMines2xStreakReached,
+        passDarknight3xWon: passDarknight3xWon,
         passUltraOpens: passUltraOpens,
         passBattleWinStreak3: passBattleWinStreak3,
         passBattle3StreakReached: passBattle3StreakReached,
@@ -3860,6 +3901,12 @@ function loadGame() {
         if(s.currentBackground !== undefined) currentBackground = s.currentBackground;
         if(s.freeHackerOpens !== undefined) freeHackerOpens = s.freeHackerOpens;
         if(s.freeFortunaOpens !== undefined) freeFortunaOpens = s.freeFortunaOpens;
+        if(s.passStage4UnlockTime !== undefined) passStage4UnlockTime = s.passStage4UnlockTime;
+        if(s.passKnifeOpens !== undefined) passKnifeOpens = s.passKnifeOpens;
+        if(s.passBorderPurchased !== undefined) passBorderPurchased = s.passBorderPurchased;
+        if(s.passMines2xStreak !== undefined) passMines2xStreak = s.passMines2xStreak;
+        if(s.passMines2xStreakReached !== undefined) passMines2xStreakReached = s.passMines2xStreakReached;
+        if(s.passDarknight3xWon !== undefined) passDarknight3xWon = s.passDarknight3xWon;
         if(s.passMedCustomPurchased !== undefined) passMedCustomPurchased = s.passMedCustomPurchased;
         if(s.pass5LastOpen !== undefined) pass5LastOpen = s.pass5LastOpen;
         if(s.ownedMusic !== undefined) ownedMusic = s.ownedMusic;
@@ -4673,7 +4720,10 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
            if (curCase === 'ultra' && isPassStageActive(3)) {
                 passUltraOpens += qty;
             }
-        
+          if (curCase === 'knife' && isPassStageActive(4)) {
+                passKnifeOpens += qty;
+            }
+
             const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
             const isVerticalMode = (qty >= 5);
@@ -4756,6 +4806,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 wins.forEach(s => {
                     if (curCase === 'traktor' && s.p >= c.price * 2 && isPassStageActive(2)) passTraktor2xWon = true;
                     if (curCase === 'knife' && s.p >= c.price * 3 && isPassStageActive(3)) passKnife3xWon = true;
+                    if (curCase === 'darknight' && s.p >= c.price * 3 && isPassStageActive(4)) passDarknight3xWon = true;
                     area.innerHTML += `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)} ${getNameStyle(s.n)}">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}<br>${s.p > 0 ? s.p+'$' : ''}</div>`;
                     t += (s.p || 0);
                 });
@@ -4907,6 +4958,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 cells[idx].innerText = "💣"; 
                 cells[idx].style.background = "red"; 
                 mineActive = false;
+                if (isPassStageActive(4)) passMines2xStreak = 0;
                 // Подсвечиваем остальные бомбы на поле, чтобы игрок видел расклад
                 mineBombs.forEach(bIdx => {
                     if (bIdx !== idx && cells[bIdx]) {
@@ -4944,6 +4996,14 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
        function takeMines() {
             if(!mineActive || mineSteps === 0) return;
             let currentMult = mineMults[mineCount][mineSteps-1] || 1;
+            if (isPassStageActive(4)) {
+                if (currentMult >= 2.0) {
+                    passMines2xStreak++;
+                    if (passMines2xStreak >= 3) passMines2xStreakReached = true;
+                } else {
+                    passMines2xStreak = 0;
+                }
+            }
             if(currentMult >= 12.0) minesMedalUnlocked = true;
             let win = (mineBet || 0) * currentMult; 
             bal += win; 
@@ -5958,6 +6018,7 @@ function processPromoLogic(p) {
                 bal -= price;
                 totalCustomSpend += price;
                 if (isPassStageActive(2)) passMedCustomPurchased = true;
+                if (isPassStageActive(4)) passBorderPurchased = true;
                 ownedBorders.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
