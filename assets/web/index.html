@@ -2811,37 +2811,32 @@
         </div>
     </div>
 
-        <!-- ОКНО ЗАВОДСКОГО ЖЕЛЕЗНОГО СЕЙФА (20 УРОВЕНЬ PASS) -->
+        <!-- ОКНО ЗАВОДСКОГО ЖЕЛЕЗНОГО СЕЙФА (20 И 29 УРОВНИ PASS) -->
     <div id="pass-safe-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:25500; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;">
         <div class="dialog-gold" style="background:#12151a; color:#fff; max-width:400px; width:100%; padding:20px 18px; border-radius:16px; text-align:center; animation: dialogPop 0.25s ease-out;">
             <div style="font-size:18px; font-weight:900; color:#f1c40f; text-transform:uppercase; letter-spacing:1px;">🔐 ЗАВОДСКОЙ СЕЙФ</div>
             <div style="font-size:12px; color:#9aa5b4; margin-top:4px;">Выберите один из 4 бронированных отсеков:</div>
             <div class="factory-safe-box">
                 <div class="safe-cells-grid">
-                    <div class="safe-door-cell" onclick="pickPassSafe20(0)">
+                    <div class="safe-door-cell" onclick="pickPassSafe(0)">
                         <div class="safe-wheel">⚙️</div>
                         <div class="safe-cell-num">ОТСЕК №1</div>
                     </div>
-                    <div class="safe-door-cell" onclick="pickPassSafe20(1)">
+                    <div class="safe-door-cell" onclick="pickPassSafe(1)">
                         <div class="safe-wheel">⚙️</div>
                         <div class="safe-cell-num">ОТСЕК №2</div>
                     </div>
-                    <div class="safe-door-cell" onclick="pickPassSafe20(2)">
+                    <div class="safe-door-cell" onclick="pickPassSafe(2)">
                         <div class="safe-wheel">⚙️</div>
                         <div class="safe-cell-num">ОТСЕК №3</div>
                     </div>
-                    <div class="safe-door-cell" onclick="pickPassSafe20(3)">
+                    <div class="safe-door-cell" onclick="pickPassSafe(3)">
                         <div class="safe-wheel">⚙️</div>
                         <div class="safe-cell-num">ОТСЕК №4</div>
                     </div>
                 </div>
             </div>
-           <div style="font-size:11px; color:#f1c40f; font-weight:bold; line-height:1.45; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;">
-                <b>ШАНСЫ НА ДРОП ИЗ СЕЙФА:</b><br>
-                • Sticker Rush (5555$) — 20%<br>
-                • Karambit Scratch (7100$) — 60%<br>
-                • Sticker Snot (9999$) — 20%
-            </div>
+            <div id="pass-safe-chances-info" style="font-size:11px; color:#f1c40f; font-weight:bold; line-height:1.45; background:rgba(255,255,255,0.05); padding:8px; border-radius:8px; border:1px solid #333;"></div>
         </div>
     </div>
 
@@ -3083,8 +3078,8 @@
             26: { xp: 85000, type: 'skin', skin: { n: "Sticker Mad Santa", p: 30000, c: "arcane", img: "skins/StickerMadSanta.png" }, burstClass: 'burst-red', burstHTML: '<img src="skins/StickerMadSanta.png" style="width:76px; height:76px; object-fit:contain; filter:drop-shadow(0 4px 8px #000);">' },
             27: { xp: 93000, type: 'money', amount: 39000, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
             28: { xp: 100000, type: 'gift_box_28', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' },
-            29: { xp: 105000, type: 'money', amount: 50000, burstClass: 'burst-green', burstHTML: '<div style="font-size:48px;">💵</div>' },
-            30: { xp: 111000, type: 'skin', customText: 'Ты нашёл его!', skin: { n: "Charm Don Mollusk", p: 100000, c: "hunter", img: "skins/CharmDonMollusk.png" }, burstClass: 'burst-gold', burstHTML: '<img src="skins/CharmDonMollusk.png" style="width:78px; height:78px; object-fit:contain; filter:drop-shadow(0 4px 10px #000);">' }
+            29: { xp: 105000, type: 'safe_29', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🔐</div>' },
+            30: { xp: 111000, type: 'gift_box_30', burstClass: 'burst-gold', burstHTML: '<div style="font-size:48px;">🎁</div>' }
         };
 
 
@@ -3114,6 +3109,9 @@
             } else if (lvl === 28) {
                 subEl.innerText = "Коробки с дропом (70% / 30%):";
                 infoEl.innerHTML = "• Famas Monster ST (25098$) — 70%<br>• Sticker Devilish (57502$) — 30%";
+            } else if (lvl === 30) {
+                subEl.innerText = "Финальные коробки (99.9% / 0.1%):";
+                infoEl.innerHTML = "• Charm Don Mollusk (100000$) — 99.9%<br>• Rare Fragment (0.25$) — 0.1%";
             }
             document.getElementById('pass-gift-overlay').style.display = 'flex';
         }
@@ -3144,6 +3142,10 @@
                 wonSkin = Math.random() < 0.5
                     ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
                     : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
+            } else if (currentGiftLevel === 30) {
+                wonSkin = Math.random() < 0.001
+                    ? { n: "Rare Fragment", p: 0.25, c: "rare", img: "skins/RareFragment.png", scp: 0 }
+                    : { n: "Charm Don Mollusk", p: 100000, c: "hunter", img: "skins/CharmDonMollusk.png", scp: 0 };
             }
             inv.push({ ...wonSkin });
             addToHistory(wonSkin.n);
@@ -3151,14 +3153,19 @@
             updateUI();
             playSnd(880, 'triangle', 0.45, 0.14);
 
+          const extraMsg = (currentGiftLevel === 30)
+                ? `<div style="margin-top:12px; font-size:15px; font-weight:900; color:#f1c40f; text-shadow:0 0 10px rgba(241,196,15,0.6);">${wonSkin.n === 'Rare Fragment' ? 'НЕВЕРОЯТНО! 0.1% — ТЫ НАШЁЛ САМЫЙ РЕДКИЙ ТРОФЕЙ В ИГРЕ!' : 'Ты нашёл его!'}</div>`
+                : '';
+
             const cardHTML = `
-                <div style="display:flex; justify-content:center; margin-top:8px;">
+                <div style="display:flex; flex-direction:column; align-items:center; margin-top:8px;">
                     <div class="win-card rarity-${wonSkin.c} ${getGlowClass(wonSkin.n, wonSkin.p, wonSkin.scp)}" style="width:145px; padding:12px 8px;">
                         ${getSkinImgHTML(wonSkin.img)}
                         <div>${wonSkin.n}</div>
                         ${getSTBadge(wonSkin.n)}
                         <br><b>${wonSkin.p}$</b>
                     </div>
+                    ${extraMsg}
                 </div>
             `;
             showDialog({
@@ -3238,21 +3245,49 @@ if (tasksBtn) {
             row.innerHTML = html;
         }
 
-                        let safe20Picked = false;
-        function pickPassSafe20(cellIdx) {
-            if (safe20Picked) return;
-            safe20Picked = true;
+                 let safePicked = false;
+        let currentSafeLevel = 20;
+
+        function openPassSafeModal(lvl) {
+            safePicked = false;
+            currentSafeLevel = lvl;
+            const infoEl = document.getElementById('pass-safe-chances-info');
+            if (lvl === 29) {
+                infoEl.innerHTML = `<b>ШАНСЫ НА ДРОП ИЗ СЕЙФА:</b><br>• M9 Bayonet Universe (33555$) — 30%<br>• New Year 2019 Gift Box (44444$) — 40%<br>• Sticker Devilish (57502$) — 20%<br>• Dual Daggers Harmony (74886$) — 10%`;
+            } else {
+                infoEl.innerHTML = `<b>ШАНСЫ НА ДРОП ИЗ СЕЙФА:</b><br>• Sticker Rush (5555$) — 20%<br>• Karambit Scratch (7100$) — 60%<br>• Sticker Snot (9999$) — 20%`;
+            }
+            document.getElementById('pass-safe-overlay').style.display = 'flex';
+        }
+
+        function pickPassSafe(cellIdx) {
+            if (safePicked) return;
+            safePicked = true;
             document.getElementById('pass-safe-overlay').style.display = 'none';
 
-            // 20% — Sticker Rush (5555$), 60% — Karambit Scratch (7100$), 20% — Sticker Snot (9999$)
             const r = Math.random() * 100;
             let wonSkin;
-            if (r < 20) {
-                wonSkin = { n: "Sticker Rush", p: 5555, c: "rare", img: "skins/StickerRush.png", scp: 5555 };
-            } else if (r < 80) {
-                wonSkin = { n: "Karambit Scratch", p: 7100, c: "arcane", img: "skins/KarambitScratch.png", scp: 2000 };
+
+            if (currentSafeLevel === 29) {
+                // 30% — M9 Bayonet Universe, 40% — New Year 2019 Gift Box, 20% — Sticker Devilish, 10% — Dual Daggers Harmony
+                if (r < 30) {
+                    wonSkin = { n: "M9 Bayonet Universe", p: 33555, c: "arcane", img: "skins/M9BayonetUniverse.png", scp: 2000 };
+                } else if (r < 70) {
+                    wonSkin = { n: "New Year 2019 Gift Box", p: 44444, c: "hunter", img: "skins/NewYear2019GiftBox.png", scp: 10000 };
+                } else if (r < 90) {
+                    wonSkin = { n: "Sticker Devilish", p: 57502, c: "epic", img: "skins/StickerDevilish.png", scp: 10000 };
+                } else {
+                    wonSkin = { n: "Dual Daggers Harmony", p: 74886, c: "hunter", img: "skins/DualDaggersHarmony.png", scp: 10000 };
+                }
             } else {
-                wonSkin = { n: "Sticker Snot", p: 9999, c: "epic", img: "skins/StickerSnot.png", scp: 5555 };
+                // 20 уровень: 20% — Sticker Rush, 60% — Karambit Scratch, 20% — Sticker Snot
+                if (r < 20) {
+                    wonSkin = { n: "Sticker Rush", p: 5555, c: "rare", img: "skins/StickerRush.png", scp: 5555 };
+                } else if (r < 80) {
+                    wonSkin = { n: "Karambit Scratch", p: 7100, c: "arcane", img: "skins/KarambitScratch.png", scp: 2000 };
+                } else {
+                    wonSkin = { n: "Sticker Snot", p: 9999, c: "epic", img: "skins/StickerSnot.png", scp: 5555 };
+                }
             }
 
             inv.push({ ...wonSkin });
@@ -3447,8 +3482,11 @@ if (tasksBtn) {
                         confirmText: 'ОК'
                     });
                 } else if (cfg.type === 'safe_20') {
-                    safe20Picked = false;
-                    document.getElementById('pass-safe-overlay').style.display = 'flex';
+                    openPassSafeModal(20);
+                } else if (cfg.type === 'safe_29') {
+                    openPassSafeModal(29);
+                } else if (cfg.type === 'gift_box_30') {
+                    openPassGiftModal(30);
                 }
             }, 1050);
         }
