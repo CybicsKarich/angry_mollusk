@@ -3134,18 +3134,18 @@
                 wonSkin = Math.random() < 0.5
                     ? { n: "Sticker Feed", p: 18279, c: "epic", img: "skins/StickerFeed.png", scp: 3000 }
                     : { n: "Charm Suspicious Spider", p: 37777, c: "arcane", img: "skins/StickerSuspiciousSpider.png", scp: 10000 };
-            } else if (currentGiftLevel === 28) {
+           } else if (currentGiftLevel === 28) {
                 wonSkin = Math.random() < 0.7
                     ? { n: "Famas Monster ST", p: 25098, c: "legendary", img: "skins/FamasMonster.png", scp: 10000 }
                     : { n: "Sticker Devilish", p: 57502, c: "epic", img: "skins/StickerDevilish.png", scp: 10000 };
-            } else {
-                wonSkin = Math.random() < 0.5
-                    ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
-                    : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
             } else if (currentGiftLevel === 30) {
                 wonSkin = Math.random() < 0.001
                     ? { n: "Rare Fragment", p: 0.25, c: "rare", img: "skins/RareFragment.png", scp: 0 }
                     : { n: "Charm Don Mollusk", p: 100000, c: "hunter", img: "skins/CharmDonMollusk.png", scp: 0 };
+            } else {
+                wonSkin = Math.random() < 0.5
+                    ? { n: "Sticker Zone Spatter Reflex", p: 435, c: "arcane", img: "skins/StickerZoneSpatterReflex.png", scp: 300 }
+                    : { n: "Sticker Legends Gold", p: 1010, c: "arcane", img: "skins/StickerLegendsGold.png", scp: 100 };
             }
             inv.push({ ...wonSkin });
             addToHistory(wonSkin.n);
