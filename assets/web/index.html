@@ -243,7 +243,7 @@
             max-width: 660px;
             margin: 0 auto 10px auto;
         }
-                /* КОМПАКТНЫЕ ВЕРТИКАЛЬНЫЕ БАРАБАНЫ ДЛЯ КЕЙС-БАТТЛА (4, 5 И 10 КЕЙСОВ) */
+                        /* КОМПАКТНЫЕ ВЕРТИКАЛЬНЫЕ БАРАБАНЫ ДЛЯ КЕЙС-БАТТЛА (4, 5 И 10 КЕЙСОВ) */
         #battle-screen .battle-area {
             padding: 10px 8px !important;
             gap: 10px;
@@ -252,14 +252,19 @@
         #battle-screen .battle-column {
             width: 49% !important;
         }
+        #battle-area-user, #battle-area-bot {
+            width: 100% !important;
+        }
         #battle-screen .vertical-reels-grid {
             width: 100% !important;
             max-width: 100% !important;
             gap: 6px;
         }
         #battle-screen .vertical-reels-row {
+            width: 100%;
+            box-sizing: border-box;
             gap: 4px;
-            padding: 6px 10px;
+            padding: 6px 12px;
         }
         #battle-screen .v-roulette-container {
             height: 126px; /* Карточка 86px по центру + по 20px соседних скинов сверху и снизу */
