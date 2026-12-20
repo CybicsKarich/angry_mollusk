@@ -3073,12 +3073,12 @@
             { id: 'hard_5', title: 'Купи любой цвет шрифта баланса', xp: 10500, getCur: () => passBalColorPurchased ? 1 : 0, max: 1, isBool: true }
         ];
 
-        const passExtremeTasks = [
+          const passExtremeTasks = [
             { id: 'ext_1', title: 'Открой 10 раз кейс Knife', xp: 25000, getCur: () => Math.min(10, passKnifeOpens), max: 10 },
             { id: 'ext_2', title: 'Купи любую рамку статистики', xp: 30000, getCur: () => passBorderPurchased ? 1 : 0, max: 1, isBool: true },
             { id: 'ext_3', title: 'Забери 3 раза подряд от 2x в сапёре', xp: 35000, getCur: () => passMines2xStreakReached ? 1 : 0, max: 1, isBool: true },
             { id: 'ext_4', title: 'Выбей окуп 3x или больше с кейса Dark Night', xp: 40000, getCur: () => passDarknight3xWon ? 1 : 0, max: 1, isBool: true },
-            { id: 'ext_5', title: 'Купи любую рамку статистики', xp: 45000, getCur: () => passBorderPurchased ? 1 : 0, max: 1, isBool: true }
+            { id: 'ext_5', title: 'Получи медаль BOSS OF IVANDROP', xp: 45000, getCur: () => inv.some(x => x.n === 'BOSS OF IVANDROP') ? 1 : 0, max: 1, isBool: true }
         ];
 
         const passLevelsConfig = {
