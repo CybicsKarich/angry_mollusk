@@ -4246,7 +4246,7 @@ function loadGame() {
                 if(m.n === "RISKY GUY") inner = '<div class="m-risky-pit"><div class="m-risky-skull"></div></div>' + inner;
                 if(m.n === "BOSS OF CRASH") inner = '<div class="m-crash-bg"><div class="m-rocket">🚀</div></div>' + inner;
                 if(m.n === "BOSS OF MINES") inner = '<div class="m-mines-exp-wrap"><div class="m-big-bomb">💣</div><div class="m-explosion-flash"></div><div class="m-fire-fx">🔥</div></div>' + inner;
-                if(m.n === "ИНЖЕНЕР ЗАВОДА") innerContent = '<div class="m-engineer-wrap"><div class="m-engineer-gear"><div class="m-engineer-core"></div></div></div>' + innerContent;
+                if(m.n === "ИНЖЕНЕР ЗАВОДА") inner = '<div class="m-engineer-wrap"><div class="m-engineer-gear"><div class="m-engineer-core"></div></div></div>' + inner;
                 if(m.n === "BOSS OF CASE-BATTLES") inner = '<div class="m-robot">🤖</div>' + inner;
                 if(m.n === "BOSS OF UPGRADE") inner = '<div class="m-up-break-wrap"><div class="m-up-half m-up-top"></div><div class="m-up-half m-up-bot"></div></div>' + inner;
                 div.innerHTML = inner;
@@ -5733,12 +5733,13 @@ function processPromoLogic(p) {
                     if (res.p > bestCraft) bestCraft = res.p;
                     if (isRisky) riskyMedalUnlocked = true;
 
-                   const boxStatus = document.getElementById('box-status');
+                    const boxStatus = document.getElementById('box-status');
                     if (boxStatus) {
                         const resImg = res.img ? `<img src="${res.img}" style="width:46px; height:46px; object-fit:contain; margin-bottom:2px; filter:drop-shadow(0 2px 4px #000);" onerror="this.style.display='none'">` : '';
                         boxStatus.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; margin-top:12px; position:relative; z-index:5;">${resImg}<div style="font-size: 9px; color: white; line-height:1.1; text-shadow:1px 1px 2px #000;" class="${getNameStyle(res.n)}">${res.n}</div><div style="font-size: 8px; color: #000; font-weight: 900; margin-top:3px; background:rgba(255,255,255,0.75); padding:1px 5px; border-radius:3px;">${res.p.toFixed(2)}$</div></div>`;
-                    
+                    }
                     playSnd(880, 'sine', 0.8, 0.2);
+
 
                     setTimeout(() => {
                         if (isRisky) {
