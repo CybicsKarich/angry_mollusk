@@ -2220,6 +2220,81 @@
             margin-bottom: 1px !important;
         }
 
+                /* ФИНАЛЬНАЯ МЕДАЛЬ ЗА ВСЕ 5 ЭТАПОВ PASS: «ИНЖЕНЕР ЗАВОДА» */
+        .m-engineer-wrap {
+            width: 64px;
+            height: 64px;
+            position: relative;
+            margin: 0 auto 2px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .m-engineer-gear {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, #f1c40f, #ff9f1a, #ffe066, #d4a017, #f1c40f);
+            border: 3px dashed #fff3b0;
+            box-shadow: 0 0 14px rgba(241, 196, 15, 0.9), inset 0 0 8px rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: engineerGearSpin 6s linear infinite;
+        }
+        .m-engineer-core {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffffff 0%, #ff9f1a 55%, #d35400 100%);
+            border: 2px solid #1a1a1a;
+            box-shadow: 0 0 12px #ff8c00, 0 0 22px #f1c40f;
+            animation: engineerCorePulse 1.4s infinite alternate ease-in-out;
+        }
+        @keyframes engineerGearSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes engineerCorePulse {
+            0% { transform: scale(0.88); filter: brightness(0.95); }
+            100% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
+        /* ЭКСКЛЮЗИВНЫЙ ФОН ЗА ВСЕ 5 ЭТАПОВ PASS: «ЗАВОДСКОЙ РЕАКТОР» */
+        body.bg-factory {
+            position: relative;
+            background:
+                radial-gradient(circle at 50% 88%, rgba(255, 140, 0, 0.24) 0%, rgba(212, 160, 23, 0.08) 38%, transparent 70%),
+                linear-gradient(rgba(255, 215, 0, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.035) 1px, transparent 1px),
+                radial-gradient(circle at 50% 25%, #1d2128 0%, #0d0f13 65%, #050608 100%) !important;
+            background-size: 100% 100%, 42px 42px, 42px 42px, 100% 100% !important;
+            background-attachment: fixed !important;
+        }
+        /* Летящие вверх золотые искры цеха */
+        body.bg-factory::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(2px 2px at 12% 85%, rgba(255, 200, 55, 0.9) 50%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 24% 62%, rgba(255, 140, 0, 0.85) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 35% 78%, rgba(255, 230, 120, 0.95) 50%, transparent 100%),
+                radial-gradient(2px 2px at 48% 44%, rgba(255, 165, 0, 0.8) 50%, transparent 100%),
+                radial-gradient(2px 2px at 63% 88%, rgba(255, 210, 80, 0.9) 50%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 75% 54%, rgba(255, 140, 0, 0.85) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 87% 72%, rgba(255, 235, 140, 0.9) 50%, transparent 100%),
+                radial-gradient(2px 2px at 93% 36%, rgba(255, 175, 40, 0.8) 50%, transparent 100%);
+            animation: factorySparksFloat 5s infinite linear;
+        }
+        @keyframes factorySparksFloat {
+            0% { transform: translateY(18px); opacity: 0.35; }
+            50% { opacity: 0.95; }
+            100% { transform: translateY(-28px); opacity: 0.35; }
+        }
+
 </style>
 </head>
 <body>
@@ -3078,7 +3153,7 @@
         let passTopCaseDropWon = false;
         let passSoundOrMusicPurchased = false;
         let passDarknightOpens = 0;
-
+        let passAllTasksRewardClaimed = false;
 
 
         const passEasyTasks = [
@@ -3712,6 +3787,21 @@ if (tasksBtn) {
                     </div>
                 `;
             });
+          if (info.stage === 5 && info.allCompleted) {
+                const rewardBtnHTML = passAllTasksRewardClaimed
+                    ? `<button class="btn btn-disabled" disabled style="min-width:130px;">ПОЛУЧЕНО</button>`
+                    : `<button class="btn" style="background:linear-gradient(180deg, #ff9f1a 0%, #d35400 100%); color:#fff; border:2px solid #ffe066; font-weight:900; min-width:130px; box-shadow:0 0 16px rgba(241,196,15,0.8);" onclick="claimAllPassTasksReward()">ЗАБРАТЬ НАГРАДУ</button>`;
+
+                html += `
+                    <div class="task-card completed" style="margin-top:8px; border:2px solid #f1c40f; background:linear-gradient(180deg, rgba(38,30,14,0.96) 0%, rgba(18,15,10,0.98) 100%);">
+                        <div class="task-info">
+                            <div class="task-title" style="color:#f1c40f; font-size:14px;">👑 ВСЕ 5 ЭТАПОВ ЗАДАНИЙ ВЫПОЛНЕНЫ!</div>
+                            <div class="task-reward-tag" style="color:#fff;">Финальный трофей: Медаль «ИНЖЕНЕР ЗАВОДА» + Фон «Заводской Реактор»</div>
+                        </div>
+                        ${rewardBtnHTML}
+                    </div>
+                `;
+            }
             list.innerHTML = html;
         }
 
@@ -3746,7 +3836,40 @@ if (tasksBtn) {
             updateUI();
         }
 
+                function claimAllPassTasksReward() {
+            if (passAllTasksRewardClaimed) return;
+            const info = getCurrentTaskStageInfo();
+            if (info.stage !== 5 || !info.allCompleted) return;
 
+            passAllTasksRewardClaimed = true;
+            if (!inv.some(x => x.n === "ИНЖЕНЕР ЗАВОДА")) {
+                inv.push({ n: "ИНЖЕНЕР ЗАВОДА", p: 0, c: "hunter", isMedal: true });
+            }
+            if (!ownedBackgrounds.includes('factory')) {
+                ownedBackgrounds.push('factory');
+            }
+
+            playSnd(1046.5, 'triangle', 0.6, 0.15);
+            renderPassTasks();
+            updateUI();
+
+            showDialog({
+                title: '🏆 ЛЕГЕНДА ЗАВОДСКОГО PASS!',
+                html: `
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:6px;">
+                        <div class="inv-card rarity-hunter glow-gold-chest" style="width:125px; height:110px; margin:0; font-size:9px;">
+                            <div class="m-engineer-wrap"><div class="m-engineer-gear"><div class="m-engineer-core"></div></div></div>
+                            <b>ИНЖЕНЕР ЗАВОДА</b>
+                        </div>
+                        <div style="font-size:12.5px; color:#f1c40f; font-weight:bold;">
+                            Получена эксклюзивная медаль «ИНЖЕНЕР ЗАВОДА» и секретный фон «Заводской Реактор» в Кастомизации!
+                        </div>
+                    </div>
+                `,
+                type: 'gold',
+                confirmText: 'ОТЛИЧНО'
+            });
+        }
 
 
         function getGlowClass(name, price, sourceCasePrice) {
@@ -3756,6 +3879,7 @@ if (tasksBtn) {
             if(name === "RISKY GUY") return "glow-blood";
             if(name === "BOSS OF CRASH") return "glow-karambit";
             if(name === "BOSS OF MINES") return "glow-skull";
+            if(name === "ИНЖЕНЕР ЗАВОДА") return "glow-gold-chest";
             if(name === "BOSS OF CASE-BATTLES") return "glow-ancient";
             if(name === "BOSS OF UPGRADE") return "glow-v2";
             if(name === "Sticker Time is Over Color" || name === "Kunai Diffusion") return "glow-blood";
@@ -3764,14 +3888,15 @@ if (tasksBtn) {
         }
 
            function getNameStyle(name) {
-            const medals = [
+           const medals = [
                 "BOSS OF IVANDROP",
                 "COLLECTOR MEDAL",
                 "RISKY GUY",
                 "BOSS OF CRASH",
                 "BOSS OF MINES",
                 "BOSS OF CASE-BATTLES",
-                "BOSS OF UPGRADE"
+                "BOSS OF UPGRADE",
+                "ИНЖЕНЕР ЗАВОДА"
             ];
             return medals.includes(name) ? "expensive-text" : "";
         }
@@ -3839,7 +3964,8 @@ if (tasksBtn) {
             if(m.n === "BOSS OF UPGRADE") innerContent = '<div class="m-up-break-wrap"><div class="m-up-half m-up-top"></div><div class="m-up-half m-up-bot"></div></div>' + innerContent;
             if(m.n === "ЦАРЬ ГОРЫ") innerContent = '<div class="m-king-wrap"><div class="m-king-crown">👑<div class="m-king-emerald"></div></div><div class="m-king-pyramid"></div></div>' + innerContent;
             if(m.n === "ШЕЙХ КАСТОМИЗАЦИИ") innerContent = `<div class="m-sheikh-wrap">${getSheikhRainHTML()}</div>` + innerContent;
-        slot.innerHTML = `<div class="inv-card rarity-${m.c} ${getGlowClass(m.n, 1000, 1)}" style="width:100%; height:100%; margin:0; font-size:7px; display:flex; flex-direction:column; justify-content:center;">${innerContent}</div>`;
+            if(m.n === "ИНЖЕНЕР ЗАВОДА") innerContent = '<div class="m-engineer-wrap"><div class="m-engineer-gear"><div class="m-engineer-core"></div></div></div>' + innerContent;
+            slot.innerHTML = `<div class="inv-card rarity-${m.c} ${getGlowClass(m.n, 1000, 1)}" style="width:100%; height:100%; margin:0; font-size:7px; display:flex; flex-direction:column; justify-content:center;">${innerContent}</div>`;
         } else { slot.innerHTML = ""; }
     });
 
@@ -3865,6 +3991,7 @@ function saveGame() {
         currentBalColor: currentBalColor,
         ownedBackgrounds: ownedBackgrounds,
         currentBackground: currentBackground,
+        passAllTasksRewardClaimed: passAllTasksRewardClaimed,
         passCase15Unlocked: passCase15Unlocked,
         pass15LastOpen: pass15LastOpen,
         passXP: passXP,
@@ -3961,6 +4088,7 @@ function loadGame() {
         if(s.passDarknightOpens !== undefined) passDarknightOpens = s.passDarknightOpens;
         if(s.passKnife3xWon !== undefined) passKnife3xWon = s.passKnife3xWon;
         if(s.passCraft3xWon !== undefined) passCraft3xWon = s.passCraft3xWon;
+        if(s.passAllTasksRewardClaimed !== undefined) passAllTasksRewardClaimed = s.passAllTasksRewardClaimed;
         if(s.passBalColorPurchased !== undefined) passBalColorPurchased = s.passBalColorPurchased;
         if(s.pass15LastOpen !== undefined) pass15LastOpen = s.pass15LastOpen;
         if(s.ownedBackgrounds !== undefined) ownedBackgrounds = s.ownedBackgrounds;
@@ -4118,6 +4246,7 @@ function loadGame() {
                 if(m.n === "RISKY GUY") inner = '<div class="m-risky-pit"><div class="m-risky-skull"></div></div>' + inner;
                 if(m.n === "BOSS OF CRASH") inner = '<div class="m-crash-bg"><div class="m-rocket">🚀</div></div>' + inner;
                 if(m.n === "BOSS OF MINES") inner = '<div class="m-mines-exp-wrap"><div class="m-big-bomb">💣</div><div class="m-explosion-flash"></div><div class="m-fire-fx">🔥</div></div>' + inner;
+                if(m.n === "ИНЖЕНЕР ЗАВОДА") innerContent = '<div class="m-engineer-wrap"><div class="m-engineer-gear"><div class="m-engineer-core"></div></div></div>' + innerContent;
                 if(m.n === "BOSS OF CASE-BATTLES") inner = '<div class="m-robot">🤖</div>' + inner;
                 if(m.n === "BOSS OF UPGRADE") inner = '<div class="m-up-break-wrap"><div class="m-up-half m-up-top"></div><div class="m-up-half m-up-bot"></div></div>' + inner;
                 div.innerHTML = inner;
@@ -5877,6 +6006,7 @@ function processPromoLogic(p) {
           const bgStore = [
             { id: 'default', name: 'Стандартный фон', price: 0, cssClass: 'bg-default' },
             { id: 'gray', name: 'Серый фон (PASS)', price: 0, cssClass: 'bg-gray', passOnly: true },
+            { id: 'factory', name: 'Заводской Реактор (PASS)', price: 0, cssClass: 'bg-factory', passOnly: true },
             { id: 'yellow', name: 'Жёлтый фон', price: 500, cssClass: 'bg-yellow' },
             { id: 'pink', name: 'Розовый фон', price: 1500, cssClass: 'bg-pink' },
             { id: 'blue', name: 'Синий фон', price: 4000, cssClass: 'bg-blue' },
