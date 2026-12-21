@@ -3048,6 +3048,11 @@
         let passMines2xStreak = 0;
         let passMines2xStreakReached = false;
         let passDarknight3xWon = false;
+        let passStage5UnlockTime = 0; // Время (timestamp), когда откроется 5-й этап заданий
+        let passTopCaseDropWon = false;
+        let passSoundOrMusicPurchased = false;
+        let passDarknightOpens = 0;
+
 
 
         const passEasyTasks = [
@@ -3079,6 +3084,14 @@
             { id: 'ext_3', title: 'Забери 3 раза подряд от 2x в сапёре', xp: 35000, getCur: () => passMines2xStreakReached ? 1 : 0, max: 1, isBool: true },
             { id: 'ext_4', title: 'Выбей окуп 3x или больше с кейса Dark Night', xp: 40000, getCur: () => passDarknight3xWon ? 1 : 0, max: 1, isBool: true },
             { id: 'ext_5', title: 'Получи медаль BOSS OF IVANDROP', xp: 45000, getCur: () => inv.some(x => x.n === 'BOSS OF IVANDROP') ? 1 : 0, max: 1, isBool: true }
+        ];
+
+       const passLegendaryTasks = [
+            { id: 'leg_1', title: 'Выбей самый дорогой предмет с любого из кейсов', xp: 100000, getCur: () => passTopCaseDropWon ? 1 : 0, max: 1, isBool: true },
+            { id: 'leg_2', title: 'Купи любой звук рулетки или любую музыку', xp: 100000, getCur: () => passSoundOrMusicPurchased ? 1 : 0, max: 1, isBool: true },
+            { id: 'leg_3', title: 'Открой 10 кейсов Dark Night', xp: 100000, getCur: () => Math.min(10, passDarknightOpens), max: 10 },
+            { id: 'leg_4', title: 'Получи медаль Risky Guy', xp: 150000, getCur: () => inv.some(x => x.n === 'RISKY GUY') ? 1 : 0, max: 1, isBool: true },
+            { id: 'leg_5', title: 'Получи медаль Collector Medal', xp: 150000, getCur: () => inv.some(x => x.n === 'COLLECTOR MEDAL') ? 1 : 0, max: 1, isBool: true }
         ];
 
         const passLevelsConfig = {
@@ -3566,8 +3579,23 @@ if (tasksBtn) {
             }
 
             const allExtClaimed = passExtremeTasks.every(t => passClaimedTasks.includes(t.id));
-            return { stage: 4, title: '💀 ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: passExtremeTasks, locked: false, remSec: 0, allCompleted: allExtClaimed };
+            if (!allExtClaimed) {
+                return { stage: 4, title: '💀 ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: passExtremeTasks, locked: false, remSec: 0 };
+            }
+
+            if (!passStage5UnlockTime) {
+                passStage5UnlockTime = Date.now() + 3600000;
+                saveGame();
+            }
+            const remMs5 = passStage5UnlockTime - Date.now();
+            if (remMs5 > 0) {
+                return { stage: 5, title: '⏳ ЭТАП 5: ЛЕГЕНДАРНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs5 / 1000), prevStage: 4, nextLabel: 'Легендарные задания' };
+            }
+
+            const allLegClaimed = passLegendaryTasks.every(t => passClaimedTasks.includes(t.id));
+            return { stage: 5, title: '👑 ЭТАП 5: ЛЕГЕНДАРНЫЕ ЗАДАНИЯ', tasks: passLegendaryTasks, locked: false, remSec: 0, allCompleted: allLegClaimed };
         }
+
 
 
 
@@ -3661,7 +3689,7 @@ if (tasksBtn) {
             list.innerHTML = html;
         }
 
-      function claimPassTask(taskId) {
+              function claimPassTask(taskId) {
             if (passClaimedTasks.includes(taskId)) return;
             const info = getCurrentTaskStageInfo();
             if (info.locked) return;
@@ -3683,11 +3711,15 @@ if (tasksBtn) {
             } else if (info.stage === 3 && passHardTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage4UnlockTime = Date.now() + 3600000;
                 setTimeout(() => showToast("⏳ Экстремальные задания откроются через 1 час!", "warn"), 1100);
+            } else if (info.stage === 4 && passExtremeTasks.every(t => passClaimedTasks.includes(t.id))) {
+                passStage5UnlockTime = Date.now() + 3600000;
+                setTimeout(() => showToast("⏳ Легендарные задания откроются через 1 час!", "warn"), 1100);
             }
 
             renderPassTasks();
             updateUI();
         }
+
 
 
 
@@ -3824,6 +3856,10 @@ function saveGame() {
         passBattleWinStreak3: passBattleWinStreak3,
         passBattle3StreakReached: passBattle3StreakReached,
         passKnife3xWon: passKnife3xWon,
+        passStage5UnlockTime: passStage5UnlockTime,
+        passTopCaseDropWon: passTopCaseDropWon,
+        passSoundOrMusicPurchased: passSoundOrMusicPurchased,
+        passDarknightOpens: passDarknightOpens,
         passCraft3xWon: passCraft3xWon,
         passBalColorPurchased: passBalColorPurchased,
         passTower3StepReached: passTower3StepReached,
@@ -3893,6 +3929,10 @@ function loadGame() {
         if(s.passUltraOpens !== undefined) passUltraOpens = s.passUltraOpens;
         if(s.passBattleWinStreak3 !== undefined) passBattleWinStreak3 = s.passBattleWinStreak3;
         if(s.passBattle3StreakReached !== undefined) passBattle3StreakReached = s.passBattle3StreakReached;
+        if(s.passStage5UnlockTime !== undefined) passStage5UnlockTime = s.passStage5UnlockTime;
+        if(s.passTopCaseDropWon !== undefined) passTopCaseDropWon = s.passTopCaseDropWon;
+        if(s.passSoundOrMusicPurchased !== undefined) passSoundOrMusicPurchased = s.passSoundOrMusicPurchased;
+        if(s.passDarknightOpens !== undefined) passDarknightOpens = s.passDarknightOpens;
         if(s.passKnife3xWon !== undefined) passKnife3xWon = s.passKnife3xWon;
         if(s.passCraft3xWon !== undefined) passCraft3xWon = s.passCraft3xWon;
         if(s.passBalColorPurchased !== undefined) passBalColorPurchased = s.passBalColorPurchased;
@@ -4723,14 +4763,16 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
           if (curCase === 'knife' && isPassStageActive(4)) {
                 passKnifeOpens += qty;
             }
-
+           if (curCase === 'darknight' && isPassStageActive(5)) {
+                passDarknightOpens += qty;
+            }
             const dur = fast ? 100 : 5600;
             const patterns = ['classic', 'crawler', 'bait_forward', 'bait_back'];
             const isVerticalMode = (qty >= 5);
 
             let tickStep = 0;
             for(let i=0; i<qty; i++) {
-                const tape = document.getElementById(`t-${i}`);
+            const tape = document.getElementById(`t-${i}`);
                 tape.getAnimations().forEach(a => a.cancel());
                 tape.style.transition = 'none'; 
                 tape.style.transform = isVerticalMode ? 'translateY(0)' : 'translateX(0)'; 
@@ -4807,6 +4849,10 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                     if (curCase === 'traktor' && s.p >= c.price * 2 && isPassStageActive(2)) passTraktor2xWon = true;
                     if (curCase === 'knife' && s.p >= c.price * 3 && isPassStageActive(3)) passKnife3xWon = true;
                     if (curCase === 'darknight' && s.p >= c.price * 3 && isPassStageActive(4)) passDarknight3xWon = true;
+                    const maxPriceInCase = Math.max(...c.skins.map(item => item.p || 0));
+                    if (maxPriceInCase > 0 && s.p >= maxPriceInCase && isPassStageActive(5)) {
+                        passTopCaseDropWon = true;
+                    }
                     area.innerHTML += `<div class="win-card rarity-${s.c} ${getGlowClass(s.n, s.p, s.scp)} ${getNameStyle(s.n)}">${getSkinImgHTML(s.img)}<div>${s.n}</div>${getSTBadge(s.n)}<br>${s.p > 0 ? s.p+'$' : ''}</div>`;
                     t += (s.p || 0);
                 });
@@ -5985,6 +6031,7 @@ function processPromoLogic(p) {
                 bal -= price;
                 totalCustomSpend += price;
                 if (isPassStageActive(2)) passMedCustomPurchased = true;
+                if (isPassStageActive(5)) passSoundOrMusicPurchased = true;
                 ownedSounds.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
@@ -6001,6 +6048,7 @@ function processPromoLogic(p) {
                 bal -= price;
                 totalCustomSpend += price;
                 if (isPassStageActive(2)) passMedCustomPurchased = true;
+                if (isPassStageActive(5)) passSoundOrMusicPurchased = true;
                 ownedMusic.push(id);
                 showToast("✅ Успешно куплено!", "win");
             }
