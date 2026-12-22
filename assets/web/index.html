@@ -413,8 +413,125 @@
         @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-100px); opacity: 0; } }
         #mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 20px auto; width: 320px; }
         .mine-cell { width: 58px; height: 58px; background: #333; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; border-bottom: 4px solid #1a1a1a; transition: 0.2s; }
-        #crash-area { width: 320px; height: 220px; background: #000; border: 2px solid #333; position: relative; margin: 20px auto; border-radius: 10px; overflow: hidden; }
-        #crash-mult-display { position: absolute; width: 100%; text-align: center; top: 35%; font-size: 45px; font-weight: bold; color: white; z-index: 10; pointer-events: none; }
+                /* РЕДИЗАЙН МИНИ-ИГРЫ КРАШ (НЕОНОВЫЙ РАДАР) */
+        .crash-history-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 94%;
+            max-width: 540px;
+            min-height: 26px;
+            margin: 0 auto 8px auto;
+            overflow: hidden;
+            flex-wrap: nowrap;
+        }
+        .crash-hist-pill {
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            flex-shrink: 0;
+            background: rgba(20, 24, 32, 0.9);
+            border: 1px solid #333;
+        }
+        .crash-hist-pill.low { color: #ff6b6b; border-color: rgba(231, 76, 60, 0.55); }
+        .crash-hist-pill.mid { color: #2ecc71; border-color: rgba(46, 204, 113, 0.55); }
+        .crash-hist-pill.high { color: #f1c40f; border-color: #f1c40f; box-shadow: 0 0 10px rgba(241, 196, 15, 0.45); }
+
+        #crash-area {
+            width: 94%;
+            max-width: 540px;
+            height: 205px;
+            background: radial-gradient(circle at 50% 85%, #161d29 0%, #090c10 75%, #050608 100%);
+            border: 2px solid #2e3746;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9), 0 6px 20px rgba(0, 0, 0, 0.75);
+            position: relative;
+            margin: 0 auto 12px auto;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        #crash-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #crash-mult-display {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 30%;
+            font-size: 46px;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(255, 140, 0, 0.65), 0 3px 8px #000;
+            z-index: 10;
+            pointer-events: none;
+            transition: color 0.15s ease, transform 0.15s ease;
+        }
+        #crash-sub-status {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 58%;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #9aa5b4;
+            text-transform: uppercase;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .crash-controls-panel {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 94%;
+            max-width: 540px;
+            margin: 0 auto;
+            background: rgba(18, 22, 29, 0.92);
+            border: 1.5px solid #353f4f;
+            border-radius: 12px;
+            padding: 10px 14px;
+            box-sizing: border-box;
+        }
+        .crash-input-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #cbd5e1;
+        }
+        .crash-input-group input {
+            width: 64px;
+            padding: 6px;
+            border-radius: 6px;
+            border: 1.5px solid #4b5563;
+            background: #0b0e13;
+            color: #fff;
+            font-weight: 900;
+            text-align: center;
+            outline: none;
+        }
+        .crash-quick-btn {
+            background: #252c38;
+            border: 1px solid #4b5563;
+            color: #f1c40f;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 6px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .crash-quick-btn:active {
+            transform: scale(0.94);
+            background: #f1c40f;
+            color: #000;
+        }
         .upgrade-arrow {
             position: absolute;
             top: 12px; /* Вплотную к внутреннему краю 10px цветного ободка */
@@ -2514,19 +2631,39 @@
                 <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
 
-            <div id="crash-game" style="display:none; text-align:center;">
-                <h1 id="crash-bal-display" style="color:var(--green)">0.00$</h1>
+               <div id="crash-game" style="display:none; text-align:center; width:100%;">
+                <h1 id="crash-bal-display" style="color:var(--green); margin-bottom:6px !important;">0.00$</h1>
+                
+                <!-- Лента последних множителей -->
+                <div id="crash-history-bar" class="crash-history-bar"></div>
+
+                <!-- Широкий радар-график -->
                 <div id="crash-area">
                     <div id="crash-mult-display">1.00x</div>
-                    <canvas id="crash-canvas" width="320" height="220"></canvas>
+                    <div id="crash-sub-status">ГОТОВ К ЗАПУСКУ</div>
+                    <canvas id="crash-canvas" width="540" height="205"></canvas>
                 </div>
-                <div style="margin:10px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
-                    <div>Ставка: <input type="number" id="crash-bet" value="10" min="1" style="width:60px;"> Автовывод: <input type="number" id="crash-auto" value="2" style="width:60px;"></div>
-                    <button id="crash-start-btn" class="btn" style="width: 200px;" onclick="startCrash()">ИГРАТЬ</button>
-                    <button id="crash-take-btn" class="btn" style="display:none; background:var(--green); width: 200px;" onclick="takeCrash()">ЗАБРАТЬ 0.00$</button>
+
+                <!-- Панель управления ставкой -->
+                <div class="crash-controls-panel">
+                    <div class="crash-input-group">
+                        <span>Ставка:</span>
+                        <input type="number" id="crash-bet" value="10" min="1">
+                        <button class="crash-quick-btn" onclick="adjustCrashBet('half')">1/2</button>
+                        <button class="crash-quick-btn" onclick="adjustCrashBet('double')">x2</button>
+                        <button class="crash-quick-btn" onclick="adjustCrashBet('max')">MAX</button>
+                    </div>
+                    <div class="crash-input-group">
+                        <span>Авто:</span>
+                        <input type="number" id="crash-auto" value="2" step="0.5" min="1.1">
+                    </div>
+                    <button id="crash-start-btn" class="btn" style="min-width: 150px; padding: 10px 20px; margin: 0; font-size: 13px;" onclick="startCrash()">🚀 ЗАПУСТИТЬ</button>
+                    <button id="crash-take-btn" class="btn" style="display:none; background:var(--green); color:#000; font-weight:900; min-width: 170px; padding: 10px 20px; margin: 0; font-size: 13px;" onclick="takeCrash()">ЗАБРАТЬ 0.00$</button>
                 </div>
+
                 <button class="btn fixed-back-btn" onclick="switchGame('menu')">НАЗАД</button>
             </div>
+
 
                         <!-- ОКНО ИГРЫ БАШНЯ УДАЧИ -->
             <div id="tower-game" style="display:none; text-align:center; width:100%;">
@@ -2961,6 +3098,8 @@
         let towerStep = 0;       // Текущая ступень (от 0 до 5)
         let towerBombs = [];     // Массив, хранящий индексы бомб для каждого уровня
         let crashActive = false, crashBet = 0, crashCurMult = 1.00, crashLimit = 0, crashInterval, crashPoint = 0, crashPoints = [];
+        let crashHistory = [];
+        let crashCrashedState = false;
         let clickLimit = 15.00, clickEarnedThisHour = 0, clickResetTime = 0, totalClicks = 0;
         let dailyLastOpen = 0, promoLastTime = 0, medalCaseOpened = false, adsLastTime = 0;
         let upLeftIdx = -1, upRightSkin = null, upChance = 0, upActive = false, bestUp = 0, bestCraft = 0, bestCrash = 0;
@@ -3998,6 +4137,7 @@ function saveGame() {
         passStage2UnlockTime: passStage2UnlockTime,
         passCrash4xReached: passCrash4xReached,
         passTotalCasesSpent: passTotalCasesSpent,
+        crashHistory: crashHistory,
         passStage3UnlockTime: passStage3UnlockTime,
         passStage4UnlockTime: passStage4UnlockTime,
         passKnifeOpens: passKnifeOpens,
@@ -4083,6 +4223,7 @@ function loadGame() {
         if(s.passBattleWinStreak3 !== undefined) passBattleWinStreak3 = s.passBattleWinStreak3;
         if(s.passBattle3StreakReached !== undefined) passBattle3StreakReached = s.passBattle3StreakReached;
         if(s.passStage5UnlockTime !== undefined) passStage5UnlockTime = s.passStage5UnlockTime;
+        if(s.crashHistory !== undefined) crashHistory = s.crashHistory;
         if(s.passTopCaseDropWon !== undefined) passTopCaseDropWon = s.passTopCaseDropWon;
         if(s.passSoundOrMusicPurchased !== undefined) passSoundOrMusicPurchased = s.passSoundOrMusicPurchased;
         if(s.passDarknightOpens !== undefined) passDarknightOpens = s.passDarknightOpens;
@@ -5246,77 +5387,275 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
 
 
 
+                function adjustCrashBet(mode) {
+            if (crashActive) return;
+            const input = document.getElementById('crash-bet');
+            let cur = parseFloat(input.value) || 10;
+            if (mode === 'half') cur = Math.max(1, Number((cur / 2).toFixed(2)));
+            else if (mode === 'double') cur = Math.min(bal, Number((cur * 2).toFixed(2)));
+            else if (mode === 'max') cur = Math.max(1, Number(bal.toFixed(2)));
+            input.value = cur;
+            playSnd(550, 'sine', 0.05, 0.04);
+        }
+
+        function renderCrashHistory() {
+            const bar = document.getElementById('crash-history-bar');
+            if (!bar) return;
+            if (!crashHistory.length) {
+                bar.innerHTML = `<span style="font-size:11px; color:#64748b;">История раундов пуста</span>`;
+                return;
+            }
+            bar.innerHTML = crashHistory.slice(0, 9).map(val => {
+                const cls = val >= 10 ? 'high' : (val >= 2 ? 'mid' : 'low');
+                return `<div class="crash-hist-pill ${cls}">${val.toFixed(2)}x</div>`;
+            }).join('');
+        }
+
         function drawCrash() {
-            const canvas = document.getElementById('crash-canvas'); if(!canvas) return;
-            const ctx = canvas.getContext('2d'); ctx.clearRect(0,0,320,220);
-            ctx.strokeStyle = '#ff8c00'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 220);
-            crashPoints.forEach((p, i) => { ctx.lineTo(i*2, 220 - (p-1)*50); }); ctx.stroke();
+            const canvas = document.getElementById('crash-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            // Резиновый потолок по Y: минимум 2.00x, при росте плавно поднимается выше текущего множителя
+            const maxY = Math.max(2.0, crashCurMult * 1.18);
+            const padLeft = 44;
+            const padRight = 28;
+            const padTop = 22;
+            const padBottom = 18;
+            const plotW = W - padLeft - padRight;
+            const plotH = H - padTop - padBottom;
+
+            // 1. Сетка координат слева (4 горизонтальных уровня)
+            ctx.font = 'bold 10px Arial';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const gridSteps = 4;
+            for (let i = 0; i <= gridSteps; i++) {
+                const ratio = i / gridSteps;
+                const val = 1.0 + (maxY - 1.0) * ratio;
+                const y = H - padBottom - ratio * plotH;
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padLeft, y);
+                ctx.lineTo(W - 8, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#64748b';
+                ctx.fillText(val.toFixed(1) + 'x', padLeft - 6, y);
+            }
+
+            if (crashPoints.length < 1) return;
+
+            // Переводим массив точек в координаты внутри окна графика (линия никогда не выйдет за края)
+            const totalPts = Math.max(2, crashPoints.length);
+            const coords = crashPoints.map((p, idx) => {
+                const xRatio = crashPoints.length === 1 ? 0 : idx / (totalPts - 1);
+                const yRatio = Math.min(1, Math.max(0, (p - 1.0) / (maxY - 1.0)));
+                return {
+                    x: padLeft + xRatio * plotW,
+                    y: H - padBottom - yRatio * plotH
+                };
+            });
+
+            const mainColor = crashCrashedState ? '#e74c3c' : (crashCurMult >= 10 ? '#f1c40f' : (crashCurMult >= 2 ? '#2ecc71' : '#ff8c00'));
+
+            // 2. Градиентная заливка под кривой
+            const grad = ctx.createLinearGradient(0, padTop, 0, H - padBottom);
+            if (crashCrashedState) {
+                grad.addColorStop(0, 'rgba(231, 76, 60, 0.35)');
+                grad.addColorStop(1, 'rgba(231, 76, 60, 0.0)');
+            } else if (crashCurMult >= 10) {
+                grad.addColorStop(0, 'rgba(241, 196, 15, 0.35)');
+                grad.addColorStop(1, 'rgba(241, 196, 15, 0.0)');
+            } else if (crashCurMult >= 2) {
+                grad.addColorStop(0, 'rgba(46, 204, 113, 0.32)');
+                grad.addColorStop(1, 'rgba(46, 204, 113, 0.0)');
+            } else {
+                grad.addColorStop(0, 'rgba(255, 140, 0, 0.35)');
+                grad.addColorStop(1, 'rgba(255, 140, 0, 0.0)');
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, H - padBottom);
+            coords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+            ctx.lineTo(coords[coords.length - 1].x, H - padBottom);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // 3. Светящаяся кривая графика
+            ctx.save();
+            ctx.strokeStyle = mainColor;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = mainColor;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.moveTo(coords[0].x, coords[0].y);
+            coords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+            ctx.stroke();
+            ctx.restore();
+
+            // 4. Ракета или вспышка взрыва на кончике кривой
+            const tip = coords[coords.length - 1];
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (crashCrashedState) {
+                ctx.fillText('💥', tip.x, tip.y);
+            } else {
+                let angle = -0.35;
+                if (coords.length >= 2) {
+                    const prev = coords[coords.length - 2];
+                    angle = Math.atan2(tip.y - prev.y, tip.x - prev.x) + Math.PI / 4;
+                }
+                ctx.save();
+                ctx.translate(tip.x, tip.y);
+                ctx.rotate(angle);
+                ctx.fillText('🚀', 0, 0);
+                ctx.restore();
+            }
         }
 
         function startCrash() {
-            let val = parseFloat(document.getElementById('crash-bet').value); crashLimit = parseFloat(document.getElementById('crash-auto').value);
-            if(isNaN(val) || val < 1 || bal < val) return showToast("Мало денег!", "warn");
-            bal -= val; crashBet = val; crashActive = true; crashCurMult = 1.00; crashPoints = [1.00];
-                        const rCrash = Math.random();
+            let val = parseFloat(document.getElementById('crash-bet').value);
+            crashLimit = parseFloat(document.getElementById('crash-auto').value);
+            if (isNaN(val) || val < 1 || bal < val) return showToast("Мало денег!", "warn");
+
+            bal -= val;
+            crashBet = val;
+            crashActive = true;
+            crashCrashedState = false;
+            crashCurMult = 1.00;
+            crashPoints = [1.00];
+
+            const rCrash = Math.random();
             if (rCrash < 0.60) {
-                crashPoint = 1.01 + Math.random() * 0.98; // 60%: падает до 2x (1.01x - 1.99x)
+                crashPoint = 1.01 + Math.random() * 0.98;
             } else if (rCrash < 0.92) {
-                crashPoint = 2.0 + Math.pow(Math.random(), 1.5) * 10.99; // 32%: от 2.00x до 12.99x (итого 92% ниже 13x)
+                crashPoint = 2.0 + Math.pow(Math.random(), 1.5) * 10.99;
             } else {
-                crashPoint = 13.0 + Math.pow(Math.random(), 2.2) * 87.0; // 8%: от 13.00x до 100.00x
+                crashPoint = 13.0 + Math.pow(Math.random(), 2.2) * 87.0;
             }
+
+            const multEl = document.getElementById('crash-mult-display');
+            const subEl = document.getElementById('crash-sub-status');
             const takeBtn = document.getElementById('crash-take-btn');
+            multEl.style.color = '#ffffff';
+            if (subEl) subEl.innerText = 'ПОЛЁТ В ПРОЦЕССЕ...';
+
             document.getElementById('crash-start-btn').style.display = 'none';
-            takeBtn.style.display = 'block'; takeBtn.disabled = false;
+            takeBtn.style.display = 'inline-block';
+            takeBtn.disabled = false;
+            updateUI();
+
             crashInterval = setInterval(() => {
-                crashCurMult += 0.01; crashPoints.push(crashCurMult);
-                document.getElementById('crash-mult-display').innerText = crashCurMult.toFixed(2) + 'x';
+                // Плавное ускорение набора множителя на высоких иксах
+                const stepInc = crashCurMult < 2 ? 0.01 : (crashCurMult < 10 ? 0.02 : 0.05);
+                crashCurMult = Number((crashCurMult + stepInc).toFixed(2));
+                crashPoints.push(crashCurMult);
+
+                multEl.innerText = crashCurMult.toFixed(2) + 'x';
+                if (crashCurMult >= 10) multEl.style.color = '#f1c40f';
+                else if (crashCurMult >= 2) multEl.style.color = '#2ecc71';
+
                 takeBtn.innerText = `ЗАБРАТЬ ${(crashBet * crashCurMult).toFixed(2)}$`;
-                drawCrash(); playSnd(200 + (crashCurMult * 50), 'sine', 0.05, 0.01);
+                drawCrash();
+                playSnd(200 + Math.min(800, crashCurMult * 40), 'sine', 0.05, 0.01);
+
                 if (crashCurMult >= 4.0 && isPassStageActive(2)) passCrash4xReached = true;
-                if(crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
-                if(crashCurMult >= crashPoint) {
-                    clearInterval(crashInterval); crashActive = false;
+                if (crashActive && crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
+
+                if (crashCurMult >= crashPoint) {
+                    clearInterval(crashInterval);
+                    crashActive = false;
+                    crashCrashedState = true;
                     takeBtn.disabled = true;
-                    document.getElementById('crash-mult-display').style.color = 'red'; playSnd(100, 'sawtooth', 0.5, 0.1);
-                    setTimeout(() => { 
-                        showToast("📈 КРАШ!", "lose"); 
+
+                    const finalCrashVal = Number(crashPoint.toFixed(2));
+                    multEl.innerText = finalCrashVal.toFixed(2) + 'x';
+                    multEl.style.color = '#e74c3c';
+                    if (subEl) subEl.innerText = '💥 КРАШ! РАКЕТА ВЗОРВАЛАСЬ';
+                    drawCrash();
+
+                    crashHistory.unshift(finalCrashVal);
+                    if (crashHistory.length > 10) crashHistory.pop();
+                    renderCrashHistory();
+
+                    playSnd(100, 'sawtooth', 0.5, 0.12);
+                    setTimeout(() => {
+                        showToast(`💥 КРАШ на ${finalCrashVal.toFixed(2)}x!`, "lose");
                         const loseXP = Number((crashBet * 0.1).toFixed(1));
                         if (loseXP > 0) {
                             addPassXP(loseXP);
                             setTimeout(() => showToast(`⚡ +${loseXP} XP в PASS!`, "win"), 1100);
                         }
-                        resetCrashUI(); 
-                    }, 500);
+                        resetCrashUI();
+                    }, 900);
                 }
-
-            }, 60);
+            }, 55);
         }
 
-         function takeCrash() {
-            if(!crashActive) return;
-            if(crashCurMult >= 10.0) crashMedalUnlocked = true;
-            let win = (crashBet || 0) * crashCurMult; 
-            bal += win; 
-            if(win > bestCrash) bestCrash = win;
+        function takeCrash() {
+            if (!crashActive) return;
+            if (crashCurMult >= 10.0) crashMedalUnlocked = true;
+            let win = Number(((crashBet || 0) * crashCurMult).toFixed(2));
+            bal = Number((bal + win).toFixed(2));
+            if (win > bestCrash) bestCrash = win;
 
-            if (crashCurMult >= 1.5) {
+            const tookMult = crashCurMult;
+            const subEl = document.getElementById('crash-sub-status');
+            if (subEl) subEl.innerText = `✅ ЗАБРАНО: +${win.toFixed(2)}$ (${tookMult.toFixed(2)}x)`;
+
+            showToast(`✅ Вы забрали ${win.toFixed(2)}$ (${tookMult.toFixed(2)}x)!`, "win");
+            playSnd(880, 'triangle', 0.35, 0.12);
+
+            if (tookMult >= 1.5) {
                 const winXP = Number(((win - crashBet) * 0.1).toFixed(1));
                 if (winXP > 0) {
                     addPassXP(winXP);
-                    showToast(`⚡ +${winXP} XP в PASS!`, "win");
+                    setTimeout(() => showToast(`⚡ +${winXP} XP в PASS!`, "win"), 1100);
                 }
             }
 
-            crashActive = false; 
-            clearInterval(crashInterval); 
-            resetCrashUI();
+            // Записываем точку краша в историю раундов и завершаем раунд
+            crashHistory.unshift(Number(crashPoint.toFixed(2)));
+            if (crashHistory.length > 10) crashHistory.pop();
+            renderCrashHistory();
+
+            crashActive = false;
+            clearInterval(crashInterval);
+            setTimeout(() => resetCrashUI(), 650);
+            updateUI();
         }
 
+        function resetCrashUI() {
+            clearInterval(crashInterval);
+            crashActive = false;
+            crashCrashedState = false;
+            crashCurMult = 1.00;
+            crashPoints = [1.00];
 
+            const multEl = document.getElementById('crash-mult-display');
+            const subEl = document.getElementById('crash-sub-status');
+            if (multEl) {
+                multEl.innerText = '1.00x';
+                multEl.style.color = '#ffffff';
+            }
+            if (subEl) subEl.innerText = 'ГОТОВ К ЗАПУСКУ';
 
-        function resetCrashUI() { clearInterval(crashInterval); document.getElementById('crash-start-btn').style.display = 'block'; document.getElementById('crash-take-btn').style.display = 'none'; document.getElementById('crash-mult-display').style.color = 'white'; updateUI(); }
-
+            document.getElementById('crash-start-btn').style.display = 'inline-block';
+            document.getElementById('crash-take-btn').style.display = 'none';
+            renderCrashHistory();
+            drawCrash();
+            updateUI();
+        }
 
 
         function showPromoInput() {
