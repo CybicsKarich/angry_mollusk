@@ -5536,13 +5536,18 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             crashPoints = [1.00];
 
             const rCrash = Math.random();
-            if (rCrash < 0.60) {
-                crashPoint = 1.01 + Math.random() * 0.98;
-            } else if (rCrash < 0.92) {
-                crashPoint = 2.0 + Math.pow(Math.random(), 1.5) * 10.99;
+            if (rCrash < 0.62) {
+                crashPoint = 1.01 + Math.random() * 0.98; // 62%: от 1.01x до 1.99x
+            } else if (rCrash < 0.72) {
+                crashPoint = 2.0 + Math.random() * 2.99;  // 10% (накопительно 72%): от 2.00x до 4.99x
+            } else if (rCrash < 0.83) {
+                crashPoint = 5.0 + Math.random() * 2.99;  // 11% (накопительно 83%): от 5.00x до 7.99x
+            } else if (rCrash < 0.93) {
+                crashPoint = 8.0 + Math.random() * 3.99;  // 10% (накопительно 93%): от 8.00x до 11.99x
             } else {
-                crashPoint = 13.0 + Math.pow(Math.random(), 2.2) * 87.0;
+                crashPoint = 12.0 + Math.pow(Math.random(), 2.2) * 88.0; // 7%: от 12.00x до 100.00x
             }
+
 
             const multEl = document.getElementById('crash-mult-display');
             const subEl = document.getElementById('crash-sub-status');
