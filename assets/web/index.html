@@ -5218,8 +5218,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             if (jackpotVideos[curCase] && jackpotWins4x.length > 0) {
                 const topJackpotSkin = [...wins].sort((a, b) => (b.p || 0) - (a.p || 0))[0];
                 const vCfg = jackpotVideos[curCase];
-                // 50% шанс запуска в середине прокрута (2600 мс) и 50% шанс за 0.5 сек до остановки (5100 мс)
-                const videoStartDelay = fast ? 200 : (Math.random() < 0.5 ? 2600 : 5100);
+                const videoStartDelay = fast ? 200 : (Math.random() < 0.5 ? 2600 : 5550);
                 setTimeout(() => {
                     playJackpotVideoReveal(vCfg.src, topJackpotSkin, c.price, () => {
                         showSpinResults();
