@@ -5574,9 +5574,9 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                 drawCrash();
                 playSnd(200 + Math.min(800, crashCurMult * 40), 'sine', 0.05, 0.01);
 
-                if (crashCurMult >= 4.0 && isPassStageActive(2)) passCrash4xReached = true;
-                if (crashActive && crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
+                                if (crashCurMult >= 4.0 && isPassStageActive(2)) passCrash4xReached = true;
 
+                // 1. Сначала проверяем, не взорвалась ли ракета (чтобы автовывод 1.01 не спасал от краша)
                 if (crashCurMult >= crashPoint) {
                     clearInterval(crashInterval);
                     crashActive = false;
@@ -5603,7 +5603,11 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                         }
                         resetCrashUI();
                     }, 900);
+                    return;
                 }
+
+                // 2. Если ракета ещё летит и достигнут порог автовывода — забираем выигрыш
+                if (crashActive && crashCurMult >= crashLimit && crashLimit > 1) takeCrash();
             }, 55);
         }
 
@@ -5716,7 +5720,7 @@ function processPromoLogic(p) {
     
     // Промокод Вани Лихого
     if (code === "VANYALYCHIY") {
-        freeHackerOpens += qty;
+        freeHackerOpens += 1;
         if (window.FlutterIvanDrop) {
             window.FlutterIvanDrop.postMessage('save_promo_activation');
         } else {
@@ -5726,6 +5730,7 @@ function processPromoLogic(p) {
         showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
         return;
     }
+
 
     if (r > 0) { 
         bal += r; 
