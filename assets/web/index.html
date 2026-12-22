@@ -5218,7 +5218,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
             if (jackpotVideos[curCase] && jackpotWins4x.length > 0) {
                 const topJackpotSkin = [...wins].sort((a, b) => (b.p || 0) - (a.p || 0))[0];
                 const vCfg = jackpotVideos[curCase];
-                const videoStartDelay = fast ? 200 : (Math.random() < 0.5 ? 2600 : 5480);
+                const videoStartDelay = fast ? 200 : (Math.random() < 0.5 ? 2600 : 5350);
                 setTimeout(() => {
                     playJackpotVideoReveal(vCfg.src, topJackpotSkin, c.price, () => {
                         showSpinResults();
