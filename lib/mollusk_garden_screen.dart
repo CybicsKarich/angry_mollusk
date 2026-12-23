@@ -20,238 +20,227 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  // =========================================================================
-  // ЛОКАЦИЯ 1: ОГОРОД МОЛЛЮСКА (ГРЯДКА С 6 ЛУНКАМИ + МАГАЗИН/ИНВЕНТАРЬ + ЛОПАТА/ЛЕЙКА)
+    // =========================================================================
+  // ЛОКАЦИЯ 1: ОГОРОД МОЛЛЮСКА (СОЧНАЯ ТРАВА НА ВЕСЬ ЭКРАН + ЗАБОРЧИК + ГРЯДКА С 6 ЛУНКАМИ)
   // =========================================================================
   Widget _buildGardenView() {
     final size = MediaQuery.of(context).size;
 
-    return Stack(
-      children: [
-        // 1. Фон неба, солнца и зелёного луга вокруг грядки
-        Positioned.fill(
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0xFF4FC3F7),
-                  Color(0xFFB3E5FC),
-                  Color(0xFF66BB6A),
-                  Color(0xFF2E7D32),
+    return SizedBox.expand(
+      child: Stack(
+        children: [
+          // 1. Эстетичный фон сочной травы на весь экран с текстурой травинок, камушков и цветов
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GardenLawnPainter(),
+            ),
+          ),
+
+          // 2. ЦЕНТРАЛЬНАЯ ВСКОПАННАЯ ГРЯДКА В ДЕРЕВЯННОЙ ОКАНТОВКЕ С 6 ЛУНКАМИ (2x3)
+          Center(
+            child: Container(
+              width: size.width * 0.56,
+              height: size.height * 0.58,
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                // Деревянный садовый короб вокруг грядки
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF8D6E63), Color(0xFF5D4037), Color(0xFF4E342E)],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: const Color(0xFF261612), width: 3.5),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black54, blurRadius: 16, offset: Offset(0, 8)),
                 ],
-                stops: [0.0, 0.35, 0.36, 1.0],
               ),
-            ),
-          ),
-        ),
-
-        // Декоративное солнце и облака на горизонте
-        Positioned(
-          top: -18,
-          right: 60,
-          child: Container(
-            width: 64,
-            height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFFF176),
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Color(0x88FFF176), blurRadius: 20, spreadRadius: 6)],
-            ),
-          ),
-        ),
-        Positioned(
-          top: 18,
-          left: size.width * 0.24,
-          child: Icon(Icons.cloud_rounded, size: 54, color: Colors.white.withValues(alpha: 0.65)),
-        ),
-        Positioned(
-          top: 28,
-          right: size.width * 0.26,
-          child: Icon(Icons.cloud_rounded, size: 46, color: Colors.white.withValues(alpha: 0.55)),
-        ),
-
-        // 2. ЦЕНТРАЛЬНАЯ ВСКОПАННАЯ ГРЯДКА С 6 ЛУНКАМИ (2x3)
-        Center(
-          child: Container(
-            width: size.width * 0.54,
-            height: size.height * 0.56,
-            margin: const EdgeInsets.only(top: 18),
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
-            decoration: BoxDecoration(
-              color: const Color(0xFF5D4037), // Вскопанная коричневая земля
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFF3E2723), width: 4.5),
-              boxShadow: const [
-                BoxShadow(color: Colors.black45, blurRadius: 12, offset: Offset(0, 6)),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Верхний ряд: 3 лунки
-                Row(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                decoration: BoxDecoration(
+                  // Глубокая вскопанная плодородная земля с мягким внутренним затенением
+                  gradient: const RadialGradient(
+                    center: Alignment.center,
+                    radius: 0.95,
+                    colors: [
+                      Color(0xFF6D4C41),
+                      Color(0xFF4E342E),
+                      Color(0xFF3E2723),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFF2B1914), width: 2.5),
+                ),
+                child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(3, (i) => _buildSoilHole(i + 1)),
+                  children: [
+                    // Верхний ряд: 3 лунки
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(3, (i) => _buildSoilHole(i + 1)),
+                    ),
+                    // Нижний ряд: 3 лунки
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(3, (i) => _buildSoilHole(i + 4)),
+                    ),
+                  ],
                 ),
-                // Нижний ряд: 3 лунки
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(3, (i) => _buildSoilHole(i + 4)),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
 
-        // 3. ВЕРХНЯЯ ПАНЕЛЬ: Кнопка НАЗАД и заголовок локации
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
-                  label: const Text(
-                    'НАЗАД',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFD32F2F),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: Colors.black, width: 2),
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF1B1E26).withValues(alpha: 0.88),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFFFB300), width: 2),
-                  ),
-                  child: const Text(
-                    '🌱 ОГОРОД МОЛЛЮСКА',
-                    style: TextStyle(
-                      color: Color(0xFFFFD54F),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                // Баланс из IvanDrop (заглушка визуала)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.82),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFF2ECC71), width: 2),
-                  ),
-                   child: const Text(
-                    r'0.00$',
-                    style: TextStyle(
-                      color: Color(0xFF2ECC71),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // 4. СЛЕВА ПО ЭКРАНУ: МАГАЗИН И ИНВЕНТАРЬ (ПОКА ВИЗУАЛ БЕЗ ДЕЙСТВИЙ)
-        Positioned(
-          left: 18,
-          top: size.height * 0.28,
-          child: Column(
-            children: [
-              _buildSideToolButton(
-                icon: Icons.storefront_rounded,
-                label: 'МАГАЗИН',
-                bgColor: const Color(0xFFFF8F00),
-              ),
-              const SizedBox(height: 16),
-              _buildSideToolButton(
-                icon: Icons.backpack_rounded,
-                label: 'РЮКЗАК (0/5)',
-                bgColor: const Color(0xFF0288D1),
-              ),
-            ],
-          ),
-        ),
-
-        // 5. СПРАВА ПО ЭКРАНУ: ЛОПАТА И ЛЕЙКА (ПОКА ВИЗУАЛ БЕЗ ДЕЙСТВИЙ)
-        Positioned(
-          right: 18,
-          top: size.height * 0.28,
-          child: Column(
-            children: [
-              _buildSideToolButton(
-                customPainter: _ShovelIconPainter(),
-                label: 'ЛОПАТА',
-                bgColor: const Color(0xFF455A64),
-              ),
-              const SizedBox(height: 16),
-              _buildSideToolButton(
-                customPainter: _WateringCanIconPainter(),
-                label: 'ЛЕЙКА',
-                bgColor: const Color(0xFF00897B),
-              ),
-            ],
-          ),
-        ),
-
-        // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ
-        Positioned(
-          bottom: 12,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: ElevatedButton.icon(
-              onPressed: () {
-                setState(() => _isThroneRoom = true);
-              },
-              icon: const Icon(Icons.castle_rounded, color: Colors.white, size: 22),
-              label: const Row(
-                mainAxisSize: MainAxisSize.min,
+          // 3. ВЕРХНЯЯ ПАНЕЛЬ: Кнопка НАЗАД, заголовок и баланс
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
                 children: [
-                  Text(
-                    'В ТРОННЫЙ ЗАЛ',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 14,
-                      letterSpacing: 1.0,
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                    label: const Text(
+                      'НАЗАД',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFD32F2F),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: Colors.black, width: 2),
+                      ),
                     ),
                   ),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1B1E26).withValues(alpha: 0.90),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: const Color(0xFFFFB300), width: 2),
+                      boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8)],
+                    ),
+                    child: const Text(
+                      '🌱 ОГОРОД МОЛЛЮСКА',
+                      style: TextStyle(
+                        color: Color(0xFFFFD54F),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFF2ECC71), width: 2),
+                      boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8)],
+                    ),
+                    child: const Text(
+                      r'0.00$',
+                      style: TextStyle(
+                        color: Color(0xFF2ECC71),
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4A148C),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  side: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
-                ),
-                elevation: 8,
               ),
             ),
           ),
-        ),
-      ],
+
+          // 4. СЛЕВА ПО ЭКРАНУ: МАГАЗИН И ИНВЕНТАРЬ
+          Positioned(
+            left: 18,
+            top: size.height * 0.28,
+            child: Column(
+              children: [
+                _buildSideToolButton(
+                  icon: Icons.storefront_rounded,
+                  label: 'МАГАЗИН',
+                  bgColor: const Color(0xFFFF8F00),
+                ),
+                const SizedBox(height: 16),
+                _buildSideToolButton(
+                  icon: Icons.backpack_rounded,
+                  label: 'РЮКЗАК (0/5)',
+                  bgColor: const Color(0xFF0288D1),
+                ),
+              ],
+            ),
+          ),
+
+          // 5. СПРАВА ПО ЭКРАНУ: ЛОПАТА И ЛЕЙКА
+          Positioned(
+            right: 18,
+            top: size.height * 0.28,
+            child: Column(
+              children: [
+                _buildSideToolButton(
+                  customPainter: _ShovelIconPainter(),
+                  label: 'ЛОПАТА',
+                  bgColor: const Color(0xFF455A64),
+                ),
+                const SizedBox(height: 16),
+                _buildSideToolButton(
+                  customPainter: _WateringCanIconPainter(),
+                  label: 'ЛЕЙКА',
+                  bgColor: const Color(0xFF00897B),
+                ),
+              ],
+            ),
+          ),
+
+          // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ
+          Positioned(
+            bottom: 12,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: ElevatedButton.icon(
+                onPressed: () {
+                  setState(() => _isThroneRoom = true);
+                },
+                icon: const Icon(Icons.castle_rounded, color: Colors.white, size: 22),
+                label: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'В ТРОННЫЙ ЗАЛ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    SizedBox(width: 8),
+                    Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+                  ],
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4A148C),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
+                  ),
+                  elevation: 8,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+
 
   // Одна лунка в земле
   Widget _buildSoilHole(int index) {
@@ -327,217 +316,210 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  // =========================================================================
-  // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА (БОЛЬШОЙ ТРОН + МОЛЛЮСК + СЫТОСТЬ + ИНВЕНТАРЬ + ДНЕВНИК)
+    // =========================================================================
+  // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА (ТОЛЬКО БОЛЬШОЙ ТРОН + МОЛЛЮСК + СЫТОСТЬ + ИНВЕНТАРЬ + ДНЕВНИК)
   // =========================================================================
   Widget _buildThroneRoomView() {
-    final size = MediaQuery.of(context).size;
-
-    return Stack(
-      children: [
-        // 1. Тёмные гранитные стены тронного зала
-        Positioned.fill(
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF14141E), Color(0xFF06060A)],
-              ),
-            ),
-          ),
-        ),
-
-        // 2. Готический свод крыши сверху
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: CustomPaint(
-            size: const Size(double.infinity, 44),
-            painter: _GardenThroneCeilingPainter(),
-          ),
-        ),
-
-        // 3. Каменная плитка пола снизу
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: CustomPaint(
-            size: const Size(double.infinity, 34),
-            painter: _GardenThroneFloorPainter(),
-          ),
-        ),
-
-        // 4. Золотой тотем слева от трона
-        Positioned(
-          bottom: 30,
-          left: size.width * 0.24,
-          child: _buildGardenGoldTotem(56),
-        ),
-
-        // 5. УВЕЛИЧЕННЫЙ ТРОН И ДОН МОЛЛЮСК, СИДЯЩИЙ НА НЁМ ПО ЦЕНТРУ
-        Positioned(
-          bottom: 28,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: SizedBox(
-              width: 170,
-              height: 215,
-              child: Stack(
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                children: [
-                  // Большой трон (увеличенная версия трона из 6-го уровня)
-                  _buildLargeRoyalThrone(),
-                  // Дон Моллюск сидит прямо на троне
-                  Positioned(
-                    bottom: 44,
-                    child: _buildSittingDonMollusk(118),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-        // 6. ШКАЛА СЫТОСТИ НАД ДОНОМ МОЛЛЮСКОМ (0 / 8)
-        Positioned(
-          top: 14,
-          left: 0,
-          right: 0,
-          child: Center(
+    return SizedBox.expand(
+      child: Stack(
+        children: [
+          // 1. Тёмные гранитные стены тронного зала
+          Positioned.fill(
             child: Container(
-              width: 240,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFF12151C).withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFFB300), width: 2),
-                boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 8)],
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF14141E), Color(0xFF06060A)],
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'СЫТОСТЬ ДОНА: 0 / 8',
-                    style: TextStyle(
-                      color: Color(0xFFFFD54F),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.0,
+            ),
+          ),
+
+          // 2. Готический свод крыши сверху (строго 44px по высоте)
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 44,
+            child: CustomPaint(
+              painter: _GardenThroneCeilingPainter(),
+            ),
+          ),
+
+          // 3. Каменная плитка пола снизу (строго 34px по высоте)
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: 34,
+            child: CustomPaint(
+              painter: _GardenThroneFloorPainter(),
+            ),
+          ),
+
+          // 4. БОЛЬШОЙ ТРОН И ДОН МОЛЛЮСК, СИДЯЩИЙ НА НЁМ ПО ЦЕНТРУ ЗАЛА
+          Positioned(
+            bottom: 68,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: SizedBox(
+                width: 165,
+                height: 195,
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  clipBehavior: Clip.none,
+                  children: [
+                    // Большой трон (увеличенная версия трона из 6-го уровня)
+                    _buildLargeRoyalThrone(),
+                    // Дон Моллюск сидит прямо на красной подушке трона
+                    Positioned(
+                      bottom: 48,
+                      child: _buildSittingDonMollusk(115),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: List.generate(8, (idx) {
-                      return Expanded(
-                        child: Container(
-                          height: 10,
-                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF262B36),
-                            borderRadius: BorderRadius.circular(3),
-                            border: Border.all(color: Colors.black, width: 1),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 5. ШКАЛА СЫТОСТИ НАД ДОНОМ МОЛЛЮСКОМ (0 / 8)
+          Positioned(
+            top: 12,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                width: 240,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12151C).withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFFB300), width: 2),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 8)],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'СЫТОСТЬ ДОНА: 0 / 8',
+                      style: TextStyle(
+                        color: Color(0xFFFFD54F),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      children: List.generate(8, (idx) {
+                        return Expanded(
+                          child: Container(
+                            height: 10,
+                            margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF262B36),
+                              borderRadius: BorderRadius.circular(3),
+                              border: Border.all(color: Colors.black, width: 1),
+                            ),
                           ),
-                        ),
-                      );
-                    }),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // 6. ВЕРХНЯЯ ПАНЕЛЬ: Кнопка «В ОГОРОД» слева и «ДНЕВНИК» справа
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      setState(() => _isThroneRoom = false);
+                    },
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                    label: const Text(
+                      'В ОГОРОД',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: Colors.black, width: 2),
+                      ),
+                    ),
+                  ),
+
+                  ElevatedButton.icon(
+                    onPressed: () {},
+                    icon: const Icon(Icons.menu_book_rounded, color: Colors.black, size: 20),
+                    label: const Text(
+                      'ДНЕВНИК',
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFFFD54F),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: const BorderSide(color: Colors.black, width: 2),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-        ),
 
-        // 7. ВЕРХНЯЯ ПАНЕЛЬ: Кнопка «В ОГОРОД» слева и «ДНЕВНИК» справа
-        SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                ElevatedButton.icon(
-                  onPressed: () {
-                    setState(() => _isThroneRoom = false);
-                  },
-                  icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
-                  label: const Text(
-                    'В ОГОРОД',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2E7D32),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: Colors.black, width: 2),
-                    ),
-                  ),
+          // 7. ВНИЗУ ПО ЦЕНТРУ: ИНВЕНТАРЬ (РЮКЗАК) ВЫРАЩЕННЫХ РАСТЕНИЙ (5 СЛОТОВ)
+          Positioned(
+            bottom: 8,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF141821).withValues(alpha: 0.94),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF5C6BC0), width: 2.2),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 10)],
                 ),
-
-                // Кнопка ДНЕВНИК справа (пока визуал без действия)
-                ElevatedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.menu_book_rounded, color: Colors.black, size: 20),
-                  label: const Text(
-                    'ДНЕВНИК',
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFFFD54F),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      side: const BorderSide(color: Colors.black, width: 2),
-                    ),
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: List.generate(5, (slotIdx) {
+                    return Container(
+                      width: 44,
+                      height: 44,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0B0D12),
+                        borderRadius: BorderRadius.circular(9),
+                        border: Border.all(color: const Color(0xFF394252), width: 1.5),
+                      ),
+                      child: const Center(
+                        child: Icon(Icons.eco_outlined, color: Colors.white12, size: 20),
+                      ),
+                    );
+                  }),
                 ),
-              ],
-            ),
-          ),
-        ),
-
-        // 8. ВНИЗУ ПО ЦЕНТРУ: ИНВЕНТАРЬ (РЮКЗАК) ВЫРАЩЕННЫХ РАСТЕНИЙ (5 СЛОТОВ)
-        Positioned(
-          bottom: 10,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF141821).withValues(alpha: 0.94),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFF5C6BC0), width: 2.2),
-                boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 10)],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(5, (slotIdx) {
-                  return Container(
-                    width: 48,
-                    height: 48,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0B0D12),
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: const Color(0xFF394252), width: 1.5),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.eco_outlined, color: Colors.white12, size: 20),
-                    ),
-                  );
-                }),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
+
 
   // Большой королевский трон (увеличенная версия трона из 6-го уровня)
   Widget _buildLargeRoyalThrone() {
@@ -791,50 +773,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
-
-  Widget _buildGardenGoldTotem(double size) {
-    return SizedBox(
-      width: size,
-      height: size * 1.1,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          Positioned(
-            bottom: 0,
-            child: Container(
-              width: size * 0.75,
-              height: size * 0.16,
-              decoration: BoxDecoration(
-                color: const Color(0xFF111116),
-                borderRadius: BorderRadius.circular(2),
-                border: Border.all(color: Colors.black, width: 1.5),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: size * 0.14,
-            child: Container(
-              width: size * 0.14,
-              height: size * 0.32,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFFE5A632), Color(0xFFFFD54F), Color(0xFFB57C1E)],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: size * 0.38,
-            child: SizedBox(
-              width: size * 1.05,
-              height: size * 0.65,
-              child: CustomPaint(painter: _GardenWingsPainter()),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // =========================================================================
@@ -1061,3 +999,128 @@ class _GardenClawPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+class _GardenLawnPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+
+    // 1. Основной сочный градиент газона (светлее по центру, глубже по краям)
+    final lawnPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment.center,
+        radius: 0.9,
+        colors: [
+          Color(0xFF558B2F),
+          Color(0xFF33691E),
+          Color(0xFF1B5E20),
+        ],
+      ).createShader(rect);
+    canvas.drawRect(rect, lawnPaint);
+
+    // 2. Мягкие светлые и тёмные пятна мха/травы для объёма
+    final rnd = Random(42);
+    for (int i = 0; i < 28; i++) {
+      final cx = rnd.nextDouble() * size.width;
+      final cy = rnd.nextDouble() * size.height;
+      final r = 24.0 + rnd.nextDouble() * 48.0;
+      final patchPaint = Paint()
+        ..color = (i % 2 == 0
+                ? const Color(0xFF7CB342).withValues(alpha: 0.16)
+                : const Color(0xFF144217).withValues(alpha: 0.22))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14);
+      canvas.drawCircle(Offset(cx, cy), r, patchPaint);
+    }
+
+    // 3. Декоративные пучки травинок по всему лугу
+    final bladeDark = Paint()
+      ..color = const Color(0xFF1B4D1E)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final bladeLight = Paint()
+      ..color = const Color(0xFF8BC34A).withValues(alpha: 0.75)
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
+    for (int i = 0; i < 95; i++) {
+      final gx = 16.0 + rnd.nextDouble() * (size.width - 32.0);
+      final gy = 16.0 + rnd.nextDouble() * (size.height - 32.0);
+      // Пропускаем центральную область под грядкой
+      if (gx > size.width * 0.22 &&
+          gx < size.width * 0.78 &&
+          gy > size.height * 0.22 &&
+          gy < size.height * 0.80) {
+        continue;
+      }
+
+      final paint = (i % 3 == 0) ? bladeLight : bladeDark;
+      final path = Path()
+        ..moveTo(gx, gy)
+        ..quadraticBezierTo(gx - 4, gy - 7, gx - 6, gy - 11)
+        ..moveTo(gx, gy)
+        ..quadraticBezierTo(gx + 1, gy - 8, gx + 1, gy - 13)
+        ..moveTo(gx, gy)
+        ..quadraticBezierTo(gx + 4, gy - 7, gx + 6, gy - 10);
+      canvas.drawPath(path, paint);
+    }
+
+    // 4. Небольшие садовые камушки и полевые цветочки по краям участка
+    final stoneFill = Paint()..color = const Color(0xFF78909C);
+    final stoneStroke = Paint()
+      ..color = const Color(0xFF263238)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+
+    for (int i = 0; i < 14; i++) {
+      final sx = 24.0 + rnd.nextDouble() * (size.width - 48.0);
+      final sy = 24.0 + rnd.nextDouble() * (size.height - 48.0);
+      if (sx > size.width * 0.20 &&
+          sx < size.width * 0.80 &&
+          sy > size.height * 0.20 &&
+          sy < size.height * 0.82) {
+        continue;
+      }
+      final stoneRect = Rect.fromCenter(center: Offset(sx, sy), width: 13, height: 9);
+      canvas.drawOval(stoneRect, stoneFill);
+      canvas.drawOval(stoneRect, stoneStroke);
+    }
+
+    final flowerColors = [
+      const Color(0xFFFFF176),
+      const Color(0xFFFFFFFF),
+      const Color(0xFFFF8A65),
+    ];
+    for (int i = 0; i < 22; i++) {
+      final fx = 20.0 + rnd.nextDouble() * (size.width - 40.0);
+      final fy = 20.0 + rnd.nextDouble() * (size.height - 40.0);
+      if (fx > size.width * 0.21 &&
+          fx < size.width * 0.79 &&
+          fy > size.height * 0.21 &&
+          fy < size.height * 0.81) {
+        continue;
+      }
+      final petalColor = flowerColors[i % flowerColors.length];
+      canvas.drawCircle(Offset(fx, fy), 3.4, Paint()..color = petalColor);
+      canvas.drawCircle(Offset(fx, fy), 1.5, Paint()..color = const Color(0xFFFF8F00));
+    }
+
+    // 5. Мягкая атмосферная виньетка по краям экрана
+    final vignette = Paint()
+      ..shader = RadialGradient(
+        center: Alignment.center,
+        radius: 0.95,
+        colors: [
+          Colors.transparent,
+          Colors.black.withValues(alpha: 0.35),
+        ],
+        stops: const [0.65, 1.0],
+      ).createShader(rect);
+    canvas.drawRect(rect, vignette);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
