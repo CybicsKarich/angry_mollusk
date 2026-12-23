@@ -30,7 +30,7 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
   // =========================================================================
   late final Ticker _gameLoopTicker;
   
- final double _groundYPercent = 0.73;
+ final double _groundYPercent = 0.88;
 
   // Физика Шерифа
   double _vanyaX = 0.15; 
@@ -1352,12 +1352,23 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
                                             onPressed: () {
                                               Navigator.pop(context);
                                               AudioManager.startLevel6BattleMusic();
-                                              setState(() {
+                                                                                            setState(() {
                                                 _isPaused = false;
                                                 _lastElapsed = Duration.zero;
                                                 _vanyaX = 0.15;
-                                                _vanyaY = _groundYPercent - 0.05;
+                                                _vanyaY = 0.88 - 0.05;
+                                                _vanyaVx = 0.0;
+                                                _vanyaVy = 0.0;
+                                                _vanyaIsJumping = false;
+
+                                                // Полный сброс состояния и атак Дона Моллюска
                                                 _bossCurrentHp = 8.0;
+                                                _bossState = BossState.idle;
+                                                _bossStateTimer = 0.0;
+                                                _bossStrikeCounter = 0;
+                                                _limbRotationAngle = 0.0;
+                                                _staggerEffectTimer = 0.0;
+
                                                 _isBarricadeAlive = true;
                                                 _vanyaHearts = 1;
                                                 _isPhase2Active = false;
@@ -1376,6 +1387,7 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
                                                 _isAngryMode = false;
                                                 _isBloodPoolActive = false;
                                                 _bloodPoolX = -1.0;
+                                                _bloodPoolTimer = 0.0;
                                                 
                                                 _isBombPigActive = false;
                                                 _isLeftPigActive = false;
