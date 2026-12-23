@@ -13,6 +13,7 @@ import 'level6_bad_route_screen.dart';
 import 'splash_screen.dart';
 import 'controls_editor_screen.dart';
 import 'app_strings.dart';
+import 'mollusk_garden_screen.dart';
 
 
 
@@ -1435,6 +1436,37 @@ class AdditionalScreen extends StatelessWidget {
                           "IVANDROP",
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic, color: Colors.brown),
                         ),
+                                                const SizedBox(height: 18),
+                        SizedBox(
+                          width: 260,
+                          height: 54,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2E7D32),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side: const BorderSide(color: Color(0xFFFFD54F), width: 2.5),
+                              ),
+                              elevation: 6,
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(builder: (context) => const MolluskGardenScreen()),
+                              );
+                            },
+                            icon: const Icon(Icons.eco_rounded, color: Color(0xFFFFD54F), size: 28),
+                            label: const Text(
+                              'ОГОРОД МОЛЛЮСКА',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 15,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1453,7 +1485,8 @@ class AdditionalScreen extends StatelessWidget {
               ),
             ],
           ),
-        ),
+        ),    
+       
       ),
     );
   }
