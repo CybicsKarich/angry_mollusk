@@ -304,6 +304,14 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
    
      if (_explosionTimer > 0) _explosionTimer -= dt; 
 
+           if (_isBloodPoolActive && _bloodPoolTimer > 0) {
+        _bloodPoolTimer -= dt;
+        if (_bloodPoolTimer <= 0) {
+          _isBloodPoolActive = false;
+          _bloodPoolX = -1.0;
+        }
+      }
+
       if (!_isBombPigActive && !_isLeftPigActive && _bossCurrentHp > 0 && _vanyaHearts > 0) {
         _bombPigTimer += dt;
         if (_bombPigTimer >= 6.0) {
@@ -1003,8 +1011,9 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
               ),
               child: Stack(
                 children: [
-                  Positioned(top: 0, left: 0, right: 0, child: CustomPaint(size: const Size(double.infinity, 35), painter: _CeilingPainter(drawHole: true))),
-                  Positioned(bottom: 0, left: 0, right: 0, child: CustomPaint(size: const Size(double.infinity, 24), painter: _FloorTilesPainter())),
+                  Positioned(top: 0, left: 0, right: 0, child: CustomPaint(size: const Size(double.infinity, 35), painter: _CeilingPainter(drawHole: true, isBloodMode: _isPhase2Active))),
+                  Positioned(bottom: 0, left: 0, right: 0, child: CustomPaint(size: const Size(double.infinity, 24), painter: _FloorTilesPainter(isBloodMode: _isPhase2Active))),
+
 
                   if (_isBarricadeAlive)
                     Positioned(
