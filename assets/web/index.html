@@ -202,6 +202,11 @@
         .glow-sigl { box-shadow: 0 0 30px #ff0000 !important; border: 2px solid #ff0000; animation: pulseRedSigil 1s infinite; }
         .glow-impulse { box-shadow: 0 0 20px #ffffff !important; border: 2px solid #ffffff; animation: pulseWhite 2s infinite; }
         .glow-scorpion { box-shadow: 0 0 25px #2ecc71 !important; border: 3px solid #ff0000 !important; animation: pulseGreen 2s infinite; }
+         .glow-blue { box-shadow: 0 0 22px #3498db !important; border: 2px solid #00d2ff; animation: pulseBlue 2s infinite; }
+        .glow-pink { box-shadow: 0 0 22px #ff00ff !important; border: 2px solid #fd79a8; animation: pulsePink 2s infinite; }
+        @keyframes pulseBlue { 0%, 100% { box-shadow: 0 0 10px #3498db; } 50% { box-shadow: 0 0 28px #00d2ff; } }
+        @keyframes pulsePink { 0%, 100% { box-shadow: 0 0 10px #ff00ff; } 50% { box-shadow: 0 0 28px #fd79a8; } }
+
 
         .expensive-text { font-weight: 900 !important; font-size: 11px !important; text-transform: uppercase; }
         @keyframes pulseGreen { 0%, 100% { box-shadow: 0 0 10px #2ecc71; } 50% { box-shadow: 0 0 30px #2ecc71; } }
@@ -4022,7 +4027,7 @@ if (tasksBtn) {
             if(name === "BOSS OF CASE-BATTLES") return "glow-ancient";
             if(name === "BOSS OF UPGRADE") return "glow-v2";
             if(name === "Sticker Time is Over Color" || name === "Kunai Diffusion") return "glow-blood";
-                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "Sticker Z9 Mask Swap":"glow-toxic", "Sticker Punisher":"glow-skull", "Sticker Devilish":"glow-blood", "New Year 2019 Gift Box":"glow-gold-chest", "Charm Suspicious Spider":"glow-sakura", "Charm Don Mollusk":"glow-gold-chest", "Sticker Hurry Ghost":"glow-fire", "Famas Monster ST":"glow-poison", "AKR Orchid ST":"glow-sakura", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Bayonet Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Sticker Anticamper":"glow-anticamper", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "AKR12 Riot StatTrack":"glow-toxic", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Mantis Eclipse":"glow-boom", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 R.O.N.I.N. mk9 StatTrack":"glow-red-black", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
+                        const glows = {"Scorpion Veil":"glow-scorpion", "Dual Daggers Harmony":"glow-gold-chest", "Sticker Z9 Mask Swap":"glow-toxic", "Sticker Punisher":"glow-skull", "Sticker Devilish":"glow-blood", "New Year 2019 Gift Box":"glow-gold-chest", "Sticker Sandstone":"glow-legends-gold", "Chibi Joy":"glow-pink", "Sticker Dragon":"glow-blue", "Sticker Anticamper":"glow-sigl", "Charm Drift King":"glow-impulse", "P90 R.O.N.I.N. mk9 StatTrack":"glow-pink", "Charm Suspicious Spider":"glow-sakura", "Charm Don Mollusk":"glow-gold-chest", "Sticker Hurry Ghost":"glow-fire", "Famas Monster ST":"glow-poison", "AKR Orchid ST":"glow-sakura", "M9 Bayonet Universe":"glow-skull", "Karambit Jade Stone":"glow-v2", "S2 Mantis Ink Wash":"glow-sakura", "Karambit Claw":"glow-blood", "Mantis Wildstyle":"glow-toxic", "Flip Stone Cold":"glow-frozen", "Butterfly Kumo":"glow-samurai", "Karambit Scratch":"glow-sigl", "Karambit Gold":"glow-karambit", "Sticker Gold Skull":"glow-skull", "FN FAL Leather":"glow-leather", "AKR Treasure Hunter":"glow-treasure", "G22 Frozen":"glow-frozen", "M9 Bayonet Blue Blood":"glow-blood", "F/S Poison":"glow-poison", "M9 Bayonet Ancient":"glow-ancient", "Gloves Impulse":"glow-impulse", "Charm Sigil":"glow-sigl", "M4 Samurai":"glow-samurai", "Sticker Feed":"glow-feed", "Sticker Toxic Swap":"glow-toxic", "Halloween 2020 Charm pack":"glow-halloween", "Sticker Boom":"glow-boom", "Sticker Sandstone Gold":"glow-sand-gold", "Sticker Legends Gold":"glow-legends-gold", "Sticker Fire Color":"glow-fire", "Charm V2":"glow-v2", "Sticker Snot":"glow-snot", "Sticker Sweet Ammo":"glow-sweet", "Mantis Impact":"glow-impact", "Gloves Geometric":"glow-geometric", "Sticker Sakura Swap":"glow-sakura", "Sticker Biohazard":"glow-feed", "Mp5 Reactor StatTrack":"glow-v2", "AKR12 Riot StatTrack":"glow-toxic", "Gloves Dread":"glow-anticamper", "Fang Flare":"glow-sigl", "AWM Spectral":"glow-sakura", "Mantis Eclipse":"glow-boom", "USP Stone Cold":"glow-frozen", "Karambit Tiger":"glow-karambit", "Butterfly Black Widow":"glow-blood", "Flip Snow Camo":"glow-frozen", "Karambit Pelagia":"glow-impact", "Tanto Pearl Abyss":"glow-sigl", "jKommando Blight":"glow-toxic", "Sting Pelagia":"glow-sakura", "Kunai Prizm":"glow-sweet", "Kukri Decay":"glow-skull", "Akr Fabric Storm":"glow-v2", "MA41 Bubblegum ST":"glow-sweet", "Stilleto Flux":"glow-sakura", "Tanto Solstice":"glow-sigl", "Sticker Sigma Swap":"glow-impact", "F/S Venom ST":"glow-toxic", "Mallard Phantom Pack StatTrack":"glow-skull", "AWM System Breach StatTrack":"glow-sigl", "AWM Sport":"glow-karambit", "AWM Ravage StatTrack":"glow-blood", "M110 Celestical Beast":"glow-impulse", "Mallard Ascend StatTrack":"glow-v2", "M40 Winter Track StatTrack":"glow-frozen", "M110 Top Secret StatTrack":"glow-sakura", "P90 Ghoul StatTrack":"glow-skull", "P90 Hologram StatTrack":"glow-sakura", "P90 Samurai StatTrack":"glow-samurai", "P90 Nebula":"glow-impulse", "P90 Burning King":"glow-fire", "P90 Fusion Core StatTrack":"glow-v2", "P90 Ghoul":"glow-poison", "P90 Iron Will StatTrack":"glow-frozen", "P90 Dragon Flame StatTrack":"glow-gold-orange"};
             return glows[name] || "";
         }
 
@@ -5712,12 +5717,52 @@ function processPromoLogic(p) {
     const code = p.trim().toUpperCase();
     let r = 0;
     
-    if (code === "START") r = 100; 
+    if (code === "START") r = 50;
+    if (code === "DY7I90") r = 100; 
+    if (code === "OLRT0") r = 100;
+    if (code === "C6YH43") r = 100;
+    if (code === "MDM6BP") r = 100;
+    if (code === "0OVGPL") r = 100;
+    if (code === "AGN0HG") r = 100;
+    if (code === "YPV64N") r = 100;
+    if (code === "L812TX") r = 100;
+    if (code === "RGSSO4") r = 100;
+    if (code === "TCBLF3") r = 100;
+    if (code === "ADK0XH") r = 100;
+    if (code === "3K6MPB") r = 100;
+    if (code === "EVF4AQ") r = 100;
+    if (code === "VW42J0") r = 100;
+    if (code === "0JNM7R") r = 100;
+    if (code === "1Q7NI2") r = 100;
+    if (code === "LL6AEF") r = 100;
+    if (code === "4JGSJV") r = 100;
+    if (code === "2D0K6U") r = 100;
+    if (code === "VRM2CV") r = 100;
+    if (code === "NZWT0J") r = 100;
+    if (code === "VTN7VD") r = 100;
+    if (code === "5QEXY9") r = 100;
+    if (code === "WEC2L3") r = 100;
+    if (code === "FZE05Q") r = 100;
+    if (code === "K9SBIJ") r = 100;
+    if (code === "0XJ97B") r = 100;
     if (code === "BETA") r = 4444; 
-    if (code === "KNIFE") r = 10000;
-    if (code === "SECRET") r = 100000;
+    if (code === "Z9PM4TY") r = 10000;
+    if (code === "NSICG9") r = 10000;
+    if (code === "KMTP08") r = 10000;
+    if (code === "EBCKSR") r = 10000;
+    if (code === "371JD3") r = 10000;
+    if (code === "2Q0F32W") r = 10000;
+    if (code === "2BYBCPJ") r = 100000;
+    if (code === "Z7D9XS7") r = 100000;
+    if (code === "YV5SQ61") r = 100000;
+    if (code === "87OPM95") r = 100000;
+    if (code === "DOZXWE2") r = 100000;
+    if (code === "DZ5WQPP") r = 100000;
+    if (code === "29TFFL2") r = 100000;
+    if (code === "HXVO6OY") r = 100000;
+    if (code === "HNNL56G") r = 100000;
     
-    // Промокод Вани Лихого
+    
     if (code === "VANYALYCHIY") {
         freeHackerOpens += 1;
         if (window.FlutterIvanDrop) {
@@ -5730,7 +5775,78 @@ function processPromoLogic(p) {
         return;
     }
 
+    if (code === "NUU8JW") {
+        freeHackerOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+        return;
+    }
 
+    if (code === "RXN4G3") {
+        freeHackerOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+        return;
+    }
+
+    if (code === "WUMK15") {
+        freeHackerOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+        return;
+    }
+
+    if (code === "48TCRW") {
+        freeHackerOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+        return;
+    }
+
+    if (code === "TC51EW") {
+        freeFortunaOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс FORTUNA.", "win");
+        return;
+    }
+    
+    if (code === "1E5VB4") {
+        freeDarknightOpens += 1;
+        if (window.FlutterIvanDrop) {
+            window.FlutterIvanDrop.postMessage('save_promo_activation');
+        } else {
+            promoLastTime = Date.now();
+        }
+        updateUI();
+        showToast("🎁 Промокод активирован! Бесплатный кейс DARK NIGHT.", "win");
+        return;
+    }
+    
     if (r > 0) { 
         bal += r; 
         if (window.FlutterIvanDrop) {
@@ -5771,6 +5887,7 @@ function processPromoLogic(p) {
     "New Year 2019 Gift Box",
     "Sticker Devilish",
     "Sticker Punisher",
+    "Charm Don Mollusk",
     "Sticker Z9 Mask Swap"
 ];
             // Берём только те выпавшие скины, которые ещё не проданы в инвентаре и не под замком
@@ -5875,6 +5992,7 @@ function processPromoLogic(p) {
     "Sticker Gold Skull",
     "Dual Daggers Harmony",
     "New Year 2019 Gift Box",
+    "Charm Don Mollusk",
     "Sticker Devilish",
     "Sticker Punisher",
     "Sticker Z9 Mask Swap"
@@ -5915,6 +6033,7 @@ function processPromoLogic(p) {
     "FN FAL Leather",
     "Sticker Gold Skull",
     "Dual Daggers Harmony",
+    "Charm Don Mollusk",
     "New Year 2019 Gift Box",
     "Sticker Devilish",
     "Sticker Punisher",
