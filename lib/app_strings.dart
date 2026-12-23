@@ -148,20 +148,21 @@ class AppStrings {
     },
         'lvl6_help_body': {
       'ru': 'Этот уровень не похож ни на один другой в игре: здесь нет луга, перед вами боевая арена.\n\n'
-            '• Цель и атака по боссу: Победить Дона Моллюска (у него 8 HP). Ударить босса можно только в двух случаях: после серии из 3 атак, когда у него наступает отдышка (над головой кружатся звёзды), или во время действия режима ярости. Если коснуться босса в обычный момент (не в отдышке и не в ярости) — вы потеряете 1 сердце!\n\n'
+            '• Цель и атака по боссу: Победить Дона Моллюска (у него 8 HP). Ударить босса можно только в двух случаях: после серии из 3 атак, когда у него наступает отдышка (над головой кружатся звёзды), или один раз после принятия синей капсулы — даже если босс не в отдышке (после этого удара эффект капсулы заканчивается). Учтите, что в режиме ярости герой не бессмертен — уворачивайтесь от атак! Если коснуться босса в обычный момент (не в отдышке и без заряда капсулы) — вы потеряете 1 сердце!\n\n'
             '• Атаки босса: Дон Моллюск бьёт клешнями и щупальцами. Если он начинает крутить клешнёй — удар пойдёт по верху (оставайтесь на земле). Если крутит щупальцем — удар пойдёт по низу (перепрыгивайте). Каждое попадание отнимает 1 сердце.\n\n'
             '• Свиньи-камикадзе и капли: Босс выпускает свиней с бомбами, идущих по прямой (перепрыгивайте их), а также кидает вязкие капли, в которых герой замедляется.\n\n'
-            '• Лужи крови и капсула: При потере сердца на полу появляется лужа крови шерифа — пробегая по ней, вы ускоряетесь. Наверху периодически появляется синяя капсула: подберите её в прыжке, чтобы получить +1 сердце и режим ярости.\n\n'
+            '• Лужи крови и капсула: При потере сердца на полу появляется лужа крови шерифа — пробегая по ней, вы ускоряетесь. Наверху периодически появляется синяя капсула: подберите её в прыжке, чтобы получить +1 сердце, ускорение и возможность нанести 1 удар по боссу не во время отдышки.\n\n'
             '• Кровавый режим: Когда у босса остаётся меньше 5 HP (4 HP и ниже), арена краснеет, босс атакует быстрее и выпускает сразу две свиньи с бомбами с обеих сторон!\n\n'
             '• Управление: В Настройках можно выбрать сенсорные кнопки или клавиатуру ПК (W — вперёд, S — назад, Пробел — прыжок), а в сенсорном режиме — настроить расположение и размер кнопок под себя.',
       'en': 'This level is unlike any other in the game: instead of a meadow, you fight in a boss arena.\n\n'
-            '• Goal & Attacking the Boss: Defeat Don Mollusk (8 HP). You can only damage the boss in two cases: after a series of 3 attacks when he gets dizzy (stars spin above his head), or while Rage Mode is active. Touching the boss at any other time costs you 1 heart!\n\n'
+            '• Goal & Attacking the Boss: Defeat Don Mollusk (8 HP). You can only damage the boss in two cases: after a series of 3 attacks when he gets dizzy (stars spin above his head), or once after taking a blue capsule — even when the boss is not dizzy (the capsule charge ends right after that hit). Note that Rage Mode does not make you invincible — keep dodging attacks! Touching the boss at any other time costs you 1 heart!\n\n'
             '• Boss Attacks: Don Mollusk strikes with claws and tentacles. Spinning a claw means a high attack (stay on the ground). Spinning a tentacle means a low sweep (jump over it). Each hit costs 1 heart.\n\n'
             '• Bomb Pigs & Drops: The boss sends bomb pigs marching straight across (jump over them) and spits sticky drops that slow you down.\n\n'
-            '• Blood Pools & Capsule: Losing a heart leaves a sheriff blood pool on the floor that boosts your speed. A blue capsule occasionally spawns near the ceiling — jump to grab it for +1 heart and Rage Mode.\n\n'
+            '• Blood Pools & Capsule: Losing a heart leaves a sheriff blood pool on the floor that boosts your speed. A blue capsule occasionally spawns near the ceiling — jump to grab it for +1 heart, a speed boost, and 1 free strike on the boss outside his dizzy phase.\n\n'
             '• Blood Mode: Below 5 HP (4 HP or less), the arena turns crimson, the boss attacks faster, and two bomb pigs spawn from both sides at once!\n\n'
             '• Controls: In Settings, you can choose Touch controls or PC Keyboard (W — forward, S — back, Space — jump), and customize the position and size of the touch buttons.',
     },
+
 
 
     // =========================================================================
