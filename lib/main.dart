@@ -1091,15 +1091,10 @@ class _LevelsScreenState extends State<LevelsScreen> {
 SizedBox(
   height: 185, 
   child: FutureBuilder<List<int>>(
-    future: SharedPreferences.getInstance().then((prefs) => [
-      prefs.getInt('level_1_stars') ?? 0,
-      prefs.getInt('level_2_stars') ?? 0,
-      prefs.getInt('level_3_stars') ?? 0,
-      prefs.getInt('level_4_stars') ?? 0,
-      prefs.getInt('level_5_stars') ?? 0, 
-    ]),
+     future: _starsFuture,
     builder: (context, snapshot) {
-      final stars = snapshot.data ?? [];
+      final stars = snapshot.data ?? const [0, 0, 0, 0, 0];
+
       
       // Условия хардкорного открытия уровней (минимум 2 звезды за прошлый)
       final bool isLvl2Open = stars[0] >= 2;
@@ -1695,7 +1690,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> with SingleTick
     int s2 = prefs.getInt('level_2_stars') ?? 0;
     int s3 = prefs.getInt('level_3_stars') ?? 0;
     int s4 = prefs.getInt('level_4_stars') ?? 0;
-    bool triumph = (s1 + s2 + s3 + s4) >= 12;
+    int s5 = prefs.getInt('level_5_stars') ?? 0;
+    bool triumph = (s1 == 3 && s2 == 3 && s3 == 3 && s4 == 3 && s5 == 3);
+
 
     setState(() {
       isFirstBloodUnlocked = firstBlood;
