@@ -1,6 +1,24 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 
+class GardenPlantDef {
+  final String id;
+  final String name;
+  final int price;
+  final int growHours;
+  final int satiety;
+  final String note;
+
+  const GardenPlantDef({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.growHours,
+    required this.satiety,
+    required this.note,
+  });
+}
+
 class MolluskGardenScreen extends StatefulWidget {
   const MolluskGardenScreen({super.key});
 
@@ -11,21 +29,40 @@ class MolluskGardenScreen extends StatefulWidget {
 class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   // false = Экран Огорода, true = Экран Тронного зала
   bool _isThroneRoom = false;
+    bool _isShopOpen = false;
 
-  @override
+  static const List<GardenPlantDef> _shopPlants = [
+    GardenPlantDef(id: 'borshchevik', name: 'Борщевик Сракоцеп', price: 50, growHours: 5, satiety: 1, note: 'Зелёный стебель с белыми зонтиками'),
+    GardenPlantDef(id: 'mukhomor', name: 'Мухомор Пантерный', price: 300, growHours: 4, satiety: 2, note: 'Коричневая шляпка с крапинками'),
+    GardenPlantDef(id: 'zaedub', name: 'Заедуб Красный', price: 590, growHours: 10, satiety: 3, note: 'Небольшой дуб с багровой кроной'),
+    GardenPlantDef(id: 'chili', name: 'Огненный чили', price: 1500, growHours: 3, satiety: 3, note: 'Жгучий красный перец чили'),
+    GardenPlantDef(id: 'luk', name: 'Лук-бздун', price: 3300, growHours: 5, satiety: 4, note: 'Сочный лук с жёлто-бурой аурой'),
+    GardenPlantDef(id: 'blevanda', name: 'Блеванда обыкновенная', price: 6000, growHours: 2, satiety: 2, note: 'Фиолетовая лаванда (оранжевая лунка)'),
+    GardenPlantDef(id: 'kartofel', name: 'Картофель Капсульный', price: 7500, growHours: 1, satiety: 2, note: 'Синяя капсула в форме картошки'),
+    GardenPlantDef(id: 'cactus', name: 'Кактус Синий', price: 10000, growHours: 1, satiety: 3, note: 'Колючий синий пустынный кактус'),
+    GardenPlantDef(id: 'liliya', name: 'Лилия Императорская', price: 100000, growHours: 1, satiety: 8, note: 'Оранжевые колокольцы с короной листьев'),
+  ];
+
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0E),
-      body: _isThroneRoom ? _buildThroneRoomView() : _buildGardenView(),
+      body: Stack(
+        children: [
+          _isThroneRoom ? _buildThroneRoomView() : _buildGardenView(),
+          if (_isShopOpen) _buildShopOverlay(),
+        ],
+      ),
     );
   }
+
 
     // =========================================================================
   // ЛОКАЦИЯ 1: ОГОРОД МОЛЛЮСКА (СОЧНАЯ ТРАВА НА ВЕСЬ ЭКРАН + ЗАБОРЧИК + ГРЯДКА С 6 ЛУНКАМИ)
   // =========================================================================
   Widget _buildGardenView() {
     final size = MediaQuery.of(context).size;
-
+    
     return SizedBox.expand(
       child: Stack(
         children: [
@@ -161,10 +198,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
             top: size.height * 0.28,
             child: Column(
               children: [
-                _buildSideToolButton(
+              _buildSideToolButton(
                   icon: Icons.storefront_rounded,
                   label: 'МАГАЗИН',
                   bgColor: const Color(0xFFFF8F00),
+                  onTap: () => setState(() => _isShopOpen = true),
                 ),
                 const SizedBox(height: 16),
                 _buildSideToolButton(
@@ -241,6 +279,161 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
+    Widget _buildShopOverlay() {
+    final size = MediaQuery.of(context).size;
+
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => _isShopOpen = false),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.84),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
+                width: size.width * 0.88,
+                height: size.height * 0.88,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1F242E), Color(0xFF101318)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFFFB300), width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black87, blurRadius: 24, spreadRadius: 4),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF2ECC71), width: 1.5),
+                          ),
+                          child: const Text(
+                            r'БАЛАНС: 0.00$',
+                            style: TextStyle(color: Color(0xFF2ECC71), fontWeight: FontWeight.w900, fontSize: 12),
+                          ),
+                        ),
+                        const Spacer(),
+                        const Text(
+                          '🌿 МАГАЗИН РАСТЕНИЙ',
+                          style: TextStyle(color: Color(0xFFFFD54F), fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5),
+                        ),
+                        const Spacer(),
+                        ElevatedButton.icon(
+                          onPressed: () => setState(() => _isShopOpen = false),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                          label: const Text('ЗАКРЫТЬ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD32F2F),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Colors.black, width: 1.5)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: GridView.builder(
+                        physics: const BouncingScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 1.48,
+                        ),
+                        itemCount: _shopPlants.length,
+                        itemBuilder: (context, idx) => _buildShopPlantCard(_shopPlants[idx]),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShopPlantCard(GardenPlantDef plant) {
+    final bool isLegendary = plant.price >= 100000;
+    final bool isRare = plant.price >= 6000 && plant.price < 100000;
+    final Color borderColor = isLegendary ? const Color(0xFFFFD54F) : (isRare ? const Color(0xFF7E57C2) : const Color(0xFF3E4756));
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: isLegendary ? [const Color(0xFF33270E), const Color(0xFF19140A)] : [const Color(0xFF1A1F28), const Color(0xFF11141B)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: borderColor, width: isLegendary ? 2.2 : 1.5),
+        boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 3))],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 58,
+            height: 68,
+            decoration: BoxDecoration(color: const Color(0xFF0B0E14), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12, width: 1)),
+            child: Center(child: CustomPaint(size: const Size(48, 56), painter: _PlantArtworkPainter(plantId: plant.id))),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(plant.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: isLegendary ? const Color(0xFFFFD54F) : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w900)),
+                Text(plant.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9.0)),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(color: const Color(0xFF263238), borderRadius: BorderRadius.circular(5)),
+                      child: Text('⏱ ${plant.growHours} ч', style: const TextStyle(color: Color(0xFF81D4FA), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(width: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                      decoration: BoxDecoration(color: const Color(0xFF3E2723), borderRadius: BorderRadius.circular(5)),
+                      child: Text('🍗 +${plant.satiety}', style: const TextStyle(color: Color(0xFFFFCC80), fontSize: 9.5, fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 24,
+                  child: ElevatedButton(
+                    onPressed: null,
+                    style: ElevatedButton.styleFrom(
+                      disabledBackgroundColor: const Color(0xFF252B36),
+                      disabledForegroundColor: const Color(0xFF90A4AE),
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7), side: const BorderSide(color: Colors.white12, width: 1)),
+                    ),
+                    child: Text('${plant.price}\$', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   // Одна лунка в земле
   Widget _buildSoilHole(int index) {
@@ -360,7 +553,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
           // 4. БОЛЬШОЙ ТРОН И ДОН МОЛЛЮСК, СИДЯЩИЙ НА НЁМ ПО ЦЕНТРУ ЗАЛА
           Positioned(
-            bottom: 68,
+            bottom: 22,
             left: 0,
             right: 0,
             child: Center(
@@ -480,37 +673,35 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
             ),
           ),
 
-          // 7. ВНИЗУ ПО ЦЕНТРУ: ИНВЕНТАРЬ (РЮКЗАК) ВЫРАЩЕННЫХ РАСТЕНИЙ (5 СЛОТОВ)
+                    // 7. СЛЕВА ПО ВЕРТИКАЛИ: ИНВЕНТАРЬ (РЮКЗАК) ВЫРАЩЕННЫХ РАСТЕНИЙ (5 СЛОТОВ)
           Positioned(
-            bottom: 8,
-            left: 0,
-            right: 0,
+            left: 16,
+            top: 64,
+            bottom: 16,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFF141821).withValues(alpha: 0.94),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFF5C6BC0), width: 2.2),
                   boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 10)],
                 ),
-                child: Row(
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
-                  children: List.generate(5, (slotIdx) {
-                    return Container(
-                      width: 44,
-                      height: 44,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF0B0D12),
-                        borderRadius: BorderRadius.circular(9),
-                        border: Border.all(color: const Color(0xFF394252), width: 1.5),
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.eco_outlined, color: Colors.white12, size: 20),
-                      ),
-                    );
-                  }),
+                  children: [
+                    const Text('РЮКЗАК', style: TextStyle(color: Color(0xFF9FA8DA), fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
+                    const SizedBox(height: 5),
+                    ...List.generate(5, (slotIdx) {
+                      return Container(
+                        width: 40,
+                        height: 40,
+                        margin: const EdgeInsets.symmetric(vertical: 2.5),
+                        decoration: BoxDecoration(color: const Color(0xFF0B0D12), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF394252), width: 1.5)),
+                        child: const Center(child: Icon(Icons.eco_outlined, color: Colors.white12, size: 18)),
+                      );
+                    }),
+                  ],
                 ),
               ),
             ),
@@ -1122,5 +1313,123 @@ class _GardenLawnPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _PlantArtworkPainter extends CustomPainter {
+  final String plantId;
+  _PlantArtworkPainter({required this.plantId});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final stroke = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 1.5;
+
+    switch (plantId) {
+      case 'borshchevik':
+        final stem = Paint()..color = const Color(0xFF43A047)..strokeWidth = 4.0..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(w * 0.5, h * 0.90), Offset(w * 0.5, h * 0.32), stem);
+        canvas.drawLine(Offset(w * 0.5, h * 0.55), Offset(w * 0.25, h * 0.40), stem..strokeWidth = 2.6);
+        canvas.drawLine(Offset(w * 0.5, h * 0.50), Offset(w * 0.75, h * 0.38), stem);
+        final leafPaint = Paint()..color = const Color(0xFF2E7D32);
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.34, h * 0.72), width: 16, height: 8), leafPaint);
+        canvas.drawOval(Rect.fromCenter(center: Offset(w * 0.66, h * 0.68), width: 16, height: 8), leafPaint);
+        final whiteFlower = Paint()..color = Colors.white;
+        for (final pos in [Offset(w * 0.50, h * 0.24), Offset(w * 0.24, h * 0.36), Offset(w * 0.76, h * 0.34)]) {
+          canvas.drawCircle(pos, 7.5, whiteFlower);
+          canvas.drawCircle(pos, 7.5, stroke..strokeWidth = 1.1);
+        }
+        break;
+      case 'mukhomor':
+        final stalk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, h * 0.48, w * 0.20, h * 0.42), const Radius.circular(5));
+        canvas.drawRRect(stalk, Paint()..color = const Color(0xFFECEFF1));
+        canvas.drawRRect(stalk, stroke);
+        final cap = Path()..moveTo(w * 0.14, h * 0.52)..cubicTo(w * 0.14, h * 0.16, w * 0.86, h * 0.16, w * 0.86, h * 0.52)..close();
+        canvas.drawPath(cap, Paint()..color = const Color(0xFF6D4C41));
+        canvas.drawPath(cap, stroke);
+        final spotPaint = Paint()..color = const Color(0xFFFFF8E1);
+        canvas.drawCircle(Offset(w * 0.34, h * 0.38), 2.8, spotPaint);
+        canvas.drawCircle(Offset(w * 0.52, h * 0.30), 3.2, spotPaint);
+        canvas.drawCircle(Offset(w * 0.68, h * 0.40), 2.6, spotPaint);
+        break;
+      case 'chili':
+        final pepper = Path()..moveTo(w * 0.38, h * 0.26)..cubicTo(w * 0.68, h * 0.24, w * 0.78, h * 0.58, w * 0.32, h * 0.88)..cubicTo(w * 0.46, h * 0.66, w * 0.48, h * 0.44, w * 0.38, h * 0.26)..close();
+        canvas.drawPath(pepper, Paint()..color = const Color(0xFFE53935));
+        canvas.drawPath(pepper, stroke);
+        final stemTop = Path()..moveTo(w * 0.36, h * 0.28)..lineTo(w * 0.28, h * 0.14)..lineTo(w * 0.46, h * 0.24)..close();
+        canvas.drawPath(stemTop, Paint()..color = const Color(0xFF43A047));
+        canvas.drawPath(stemTop, stroke);
+        break;
+      case 'luk':
+        final gasGlow = Paint()..color = const Color(0xFFB59410).withValues(alpha: 0.45)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+        canvas.drawCircle(Offset(w * 0.5, h * 0.62), 20, gasGlow);
+        final shoot = Paint()..color = const Color(0xFF66BB6A)..strokeWidth = 3.2..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(w * 0.46, h * 0.48), Offset(w * 0.34, h * 0.14), shoot);
+        canvas.drawLine(Offset(w * 0.50, h * 0.48), Offset(w * 0.50, h * 0.10), shoot);
+        canvas.drawLine(Offset(w * 0.54, h * 0.48), Offset(w * 0.66, h * 0.16), shoot);
+        final bulb = Rect.fromCenter(center: Offset(w * 0.5, h * 0.66), width: 26, height: 24);
+        canvas.drawOval(bulb, Paint()..color = const Color(0xFFD4A017));
+        canvas.drawOval(bulb, stroke);
+        break;
+      case 'blevanda':
+        final orangeHole = Rect.fromCenter(center: Offset(w * 0.5, h * 0.84), width: 34, height: 12);
+        canvas.drawOval(orangeHole, Paint()..color = const Color(0xFFFF6D00));
+        canvas.drawOval(orangeHole, stroke..strokeWidth = 1.2);
+        final stalkPaint = Paint()..color = const Color(0xFF43A047)..strokeWidth = 2.0;
+        final purpleBud = Paint()..color = const Color(0xFFAB47BC);
+        for (final dx in [-9.0, 0.0, 9.0]) {
+          final bx = w * 0.5 + dx;
+          canvas.drawLine(Offset(w * 0.5, h * 0.82), Offset(bx, h * 0.24), stalkPaint);
+          for (int k = 0; k < 4; k++) {
+            canvas.drawCircle(Offset(bx, h * 0.22 + k * 6.5), 3.3, purpleBud);
+          }
+        }
+        break;
+      case 'cactus':
+        final blueCactus = Paint()..color = const Color(0xFF1E88E5);
+        final mainTrunk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, h * 0.16, w * 0.20, h * 0.74), const Radius.circular(9));
+        final leftArm = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.20, h * 0.36, w * 0.22, w * 0.26), const Radius.circular(6));
+        final rightArm = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.58, h * 0.28, w * 0.22, w * 0.26), const Radius.circular(6));
+        canvas.drawRRect(leftArm, blueCactus); canvas.drawRRect(leftArm, stroke);
+        canvas.drawRRect(rightArm, blueCactus); canvas.drawRRect(rightArm, stroke);
+        canvas.drawRRect(mainTrunk, blueCactus); canvas.drawRRect(mainTrunk, stroke);
+        break;
+      case 'zaedub':
+        final trunk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.42, h * 0.54, w * 0.16, h * 0.36), const Radius.circular(3));
+        canvas.drawRRect(trunk, Paint()..color = const Color(0xFF5D4037)); canvas.drawRRect(trunk, stroke);
+        final redLeaves = Paint()..color = const Color(0xFFC62828);
+        canvas.drawCircle(Offset(w * 0.34, h * 0.44), 12, redLeaves);
+        canvas.drawCircle(Offset(w * 0.66, h * 0.44), 12, redLeaves);
+        canvas.drawCircle(Offset(w * 0.50, h * 0.30), 14, redLeaves);
+        canvas.drawCircle(Offset(w * 0.50, h * 0.30), 14, stroke..strokeWidth = 1.2);
+        break;
+      case 'kartofel':
+        final potatoPath = Path()..moveTo(w * 0.34, h * 0.20)..cubicTo(w * 0.68, h * 0.14, w * 0.78, h * 0.46, w * 0.66, h * 0.82)..cubicTo(w * 0.44, h * 0.92, w * 0.20, h * 0.74, w * 0.26, h * 0.40)..cubicTo(w * 0.28, h * 0.28, w * 0.30, h * 0.22, w * 0.34, h * 0.20)..close();
+        canvas.drawPath(potatoPath, Paint()..color = const Color(0xFF29B6F6));
+        canvas.drawPath(potatoPath, stroke);
+        canvas.drawLine(Offset(w * 0.26, h * 0.52), Offset(w * 0.72, h * 0.52), Paint()..color = const Color(0xFF01579B)..strokeWidth = 1.6);
+        canvas.drawCircle(Offset(w * 0.42, h * 0.34), 1.5, Paint()..color = const Color(0xFF01579B));
+        canvas.drawCircle(Offset(w * 0.56, h * 0.68), 1.5, Paint()..color = const Color(0xFF01579B));
+        break;
+      case 'liliya':
+        final lStem = Paint()..color = const Color(0xFF388E3C)..strokeWidth = 3.2..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(w * 0.5, h * 0.90), Offset(w * 0.5, h * 0.14), lStem);
+        final orangeBell = Paint()..color = const Color(0xFFFF6D00);
+        final leftBell = Path()..moveTo(w * 0.48, h * 0.34)..lineTo(w * 0.22, h * 0.54)..lineTo(w * 0.38, h * 0.58)..close();
+        final rightBell = Path()..moveTo(w * 0.52, h * 0.34)..lineTo(w * 0.78, h * 0.54)..lineTo(w * 0.62, h * 0.58)..close();
+        final centerBell = Path()..moveTo(w * 0.50, h * 0.36)..lineTo(w * 0.41, h * 0.62)..lineTo(w * 0.59, h * 0.62)..close();
+        canvas.drawPath(leftBell, orangeBell); canvas.drawPath(leftBell, stroke..strokeWidth = 1.1);
+        canvas.drawPath(rightBell, orangeBell); canvas.drawPath(rightBell, stroke);
+        canvas.drawPath(centerBell, orangeBell); canvas.drawPath(centerBell, stroke);
+        final crownLeaf = Paint()..color = const Color(0xFF66BB6A)..strokeWidth = 2.4..strokeCap = StrokeCap.round;
+        canvas.drawLine(Offset(w * 0.5, h * 0.24), Offset(w * 0.28, h * 0.12), crownLeaf);
+        canvas.drawLine(Offset(w * 0.5, h * 0.22), Offset(w * 0.50, h * 0.08), crownLeaf);
+        canvas.drawLine(Offset(w * 0.5, h * 0.24), Offset(w * 0.72, h * 0.12), crownLeaf);
+        break;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _PlantArtworkPainter oldDelegate) => oldDelegate.plantId != plantId;
 }
 
