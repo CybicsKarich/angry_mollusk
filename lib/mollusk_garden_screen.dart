@@ -154,8 +154,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: const Color(0xFF2ECC71), width: 2),
                   ),
-                  child: const Text(
-                    '0.00$',
+                   child: const Text(
+                    r'0.00$',
                     style: TextStyle(
                       color: Color(0xFF2ECC71),
                       fontWeight: FontWeight.w900,
