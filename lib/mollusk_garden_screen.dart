@@ -461,53 +461,58 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  // Боковая кнопка (Магазин, Рюкзак, Лопата, Лейка)
+    // Боковая кнопка (Магазин, Рюкзак, Лопата, Лейка)
   Widget _buildSideToolButton({
     IconData? icon,
     CustomPainter? customPainter,
     required String label,
     required Color bgColor,
+    VoidCallback? onTap,
   }) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 60,
-          height: 60,
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.black, width: 2.5),
-            boxShadow: const [
-              BoxShadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 4)),
-            ],
-          ),
-          child: Center(
-            child: customPainter != null
-                ? CustomPaint(size: const Size(32, 32), painter: customPainter)
-                : Icon(icon, color: Colors.white, size: 30),
-          ),
-        ),
-        const SizedBox(height: 4),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.78),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 9.5,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 60,
+            height: 60,
+            decoration: BoxDecoration(
+              color: bgColor,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.black, width: 2.5),
+              boxShadow: const [
+                BoxShadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 4)),
+              ],
+            ),
+            child: Center(
+              child: customPainter != null
+                  ? CustomPaint(size: const Size(32, 32), painter: customPainter)
+                  : Icon(icon, color: Colors.white, size: 30),
             ),
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.78),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 9.5,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
+
 
     // =========================================================================
   // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА (ТОЛЬКО БОЛЬШОЙ ТРОН + МОЛЛЮСК + СЫТОСТЬ + ИНВЕНТАРЬ + ДНЕВНИК)
@@ -1078,24 +1083,6 @@ class _GardenThroneFloorPainter extends CustomPainter {
       double bottomX = size.width * (0.3 + (i * 0.4 / 14));
       canvas.drawLine(Offset(topX, 0), Offset(bottomX, size.height), linePaint);
     }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _GardenWingsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final goldPaint = Paint()..color = const Color(0xFFFFD54F)..style = PaintingStyle.fill;
-    final path = Path();
-    path.moveTo(size.width * 0.5, size.height);
-    path.cubicTo(size.width * 0.25, size.height * 0.8, -size.width * 0.2, size.height * 0.2, -size.width * 0.1, -size.height * 0.25);
-    path.cubicTo(size.width * 0.15, size.height * 0.2, size.width * 0.35, size.height * 0.5, size.width * 0.5, size.height * 0.35);
-    path.cubicTo(size.width * 0.65, size.height * 0.5, size.width * 0.85, size.height * 0.2, size.width * 1.1, -size.height * 0.25);
-    path.cubicTo(size.width * 1.2, size.height * 0.2, size.width * 0.75, size.height * 0.8, size.width * 0.5, size.height);
-    path.close();
-    canvas.drawPath(path, goldPaint);
   }
 
   @override
