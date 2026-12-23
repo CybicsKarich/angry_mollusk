@@ -5713,153 +5713,83 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         }
 
 function processPromoLogic(p) {
-    if (!p) return; // Если игрок нажал отмену или оставил поле пустым — ничего не запускаем
+    if (!p) return;
     const code = p.trim().toUpperCase();
-    let r = 0;
-    
-    if (code === "START") r = 50;
-    if (code === "DY7I90") r = 100; 
-    if (code === "OLRT0") r = 100;
-    if (code === "C6YH43") r = 100;
-    if (code === "MDM6BP") r = 100;
-    if (code === "0OVGPL") r = 100;
-    if (code === "AGN0HG") r = 100;
-    if (code === "YPV64N") r = 100;
-    if (code === "L812TX") r = 100;
-    if (code === "RGSSO4") r = 100;
-    if (code === "TCBLF3") r = 100;
-    if (code === "ADK0XH") r = 100;
-    if (code === "3K6MPB") r = 100;
-    if (code === "EVF4AQ") r = 100;
-    if (code === "VW42J0") r = 100;
-    if (code === "0JNM7R") r = 100;
-    if (code === "1Q7NI2") r = 100;
-    if (code === "LL6AEF") r = 100;
-    if (code === "4JGSJV") r = 100;
-    if (code === "2D0K6U") r = 100;
-    if (code === "VRM2CV") r = 100;
-    if (code === "NZWT0J") r = 100;
-    if (code === "VTN7VD") r = 100;
-    if (code === "5QEXY9") r = 100;
-    if (code === "WEC2L3") r = 100;
-    if (code === "FZE05Q") r = 100;
-    if (code === "K9SBIJ") r = 100;
-    if (code === "0XJ97B") r = 100;
-    if (code === "BETA") r = 4444; 
-    if (code === "Z9PM4TY") r = 10000;
-    if (code === "NSICG9") r = 10000;
-    if (code === "KMTP08") r = 10000;
-    if (code === "EBCKSR") r = 10000;
-    if (code === "371JD3") r = 10000;
-    if (code === "2Q0F32W") r = 10000;
-    if (code === "2BYBCPJ") r = 100000;
-    if (code === "Z7D9XS7") r = 100000;
-    if (code === "YV5SQ61") r = 100000;
-    if (code === "87OPM95") r = 100000;
-    if (code === "DOZXWE2") r = 100000;
-    if (code === "DZ5WQPP") r = 100000;
-    if (code === "29TFFL2") r = 100000;
-    if (code === "HXVO6OY") r = 100000;
-    if (code === "HNNL56G") r = 100000;
-    
-    
-    if (code === "VANYALYCHIY") {
-        freeHackerOpens += 1;
+
+    // 1. ПРОМОКОДЫ НА ДЕНЬГИ (пиши просто: 'КОД': сумма,)
+    const moneyCodes = {
+        'START': 50,
+        'DY7I90': 100, 'OLRT0': 100, 'C6YH43': 100, 'MDM6BP': 100, '0OVGPL': 100,
+        'AGN0HG': 100, 'YPV64N': 100, 'L812TX': 100, 'RGSSO4': 100, 'TCBLF3': 100,
+        'ADK0XH': 100, '3K6MPB': 100, 'EVF4AQ': 100, 'VW42J0': 100, '0JNM7R': 100,
+        '1Q7NI2': 100, 'LL6AEF': 100, '4JGSJV': 100, '2D0K6U': 100, 'VRM2CV': 100,
+        'NZWT0J': 100, 'VTN7VD': 100, '5QEXY9': 100, 'WEC2L3': 100, 'FZE05Q': 100,
+        'K9SBIJ': 100, '0XJ97B': 100,
+        'BETA': 4444,
+        'Z9PM4TY': 10000, 'NSICG9': 10000, 'KMTP08': 10000, 'EBCKSR': 10000, '371JD3': 10000, '2Q0F32W': 10000,
+        '2BYBCPJ': 100000, 'Z7D9XS7': 100000, 'YV5SQ61': 100000, '87OPM95': 100000, 'DOZXWE2': 100000,
+        'DZ5WQPP': 100000, '29TFFL2': 100000, 'HXVO6OY': 100000, 'HNNL56G': 100000
+    };
+
+    // 2. ПРОМОКОДЫ НА БЕСПЛАТНЫЕ КЕЙСЫ (пиши просто: 'КОД': 'hacker' / 'fortuna' / 'darknight',)
+    const freeCaseCodes = {
+        'VANYALYCHIY': 'hacker',
+        'NUU8JW': 'hacker',
+        'RXN4G3': 'hacker',
+        'WUMK15': 'hacker',
+        '48TCRW': 'hacker',
+        'TC51EW': 'fortuna',
+        '1E5VB4': 'darknight'
+    };
+
+    // 3. ФАН-ПРОМОКОДЫ БЕЗ НАГРАДЫ (просто красивое уведомление, например +30% к удаче)
+    const luckCodes = {
+        'LUCK30': '🍀 Промокод активирован! +30% к удаче на следующие открытия!',
+        'GODLUCK': '⚡ Промокод активирован! +50% к удаче!'
+        'ОКУП': '⚡ Промокод активирован! +50% к удаче!'
+        'ВЕЗУНЧИК': '⚡ Промокод активирован! +50% к удаче!'
+        'ДРОП': '⚡ Промокод активирован! +50% к удаче!'
+    };
+
+    const markPromoUsed = () => {
         if (window.FlutterIvanDrop) {
             window.FlutterIvanDrop.postMessage('save_promo_activation');
         } else {
             promoLastTime = Date.now();
         }
+    };
+
+    if (freeCaseCodes[code]) {
+        const cType = freeCaseCodes[code];
+        if (cType === 'hacker') freeHackerOpens += 1;
+        else if (cType === 'fortuna') freeFortunaOpens += 1;
+        else if (cType === 'darknight') freeDarknightOpens += 1;
+
+        markPromoUsed();
         updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+        const caseLabel = cType === 'darknight' ? 'DARK NIGHT' : cType.toUpperCase();
+        showToast(`🎁 Промокод активирован! Бесплатный кейс ${caseLabel}.`, "win");
         return;
     }
 
-    if (code === "NUU8JW") {
-        freeHackerOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
+    if (luckCodes[code]) {
+        markPromoUsed();
+        showToast(luckCodes[code], "win");
         return;
     }
 
-    if (code === "RXN4G3") {
-        freeHackerOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
+    if (moneyCodes[code]) {
+        const r = moneyCodes[code];
+        bal += r;
+        markPromoUsed();
         updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
-        return;
-    }
-
-    if (code === "WUMK15") {
-        freeHackerOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
-        return;
-    }
-
-    if (code === "48TCRW") {
-        freeHackerOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс HACKER.", "win");
-        return;
-    }
-
-    if (code === "TC51EW") {
-        freeFortunaOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс FORTUNA.", "win");
-        return;
-    }
-    
-    if (code === "1E5VB4") {
-        freeDarknightOpens += 1;
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI();
-        showToast("🎁 Промокод активирован! Бесплатный кейс DARK NIGHT.", "win");
-        return;
-    }
-    
-    if (r > 0) { 
-        bal += r; 
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
-        updateUI(); 
         showToast(`💰 +${r}$`, "win");
-    } else {
-        showToast("Неверно!", "warn");
+        return;
     }
+
+    showToast("Неверно!", "warn");
 }
+
 
              function toggleModal(id) {
             if(document.getElementById('result-summary').style.display === 'flex') resetUI();
