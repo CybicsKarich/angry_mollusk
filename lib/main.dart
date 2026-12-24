@@ -1578,9 +1578,10 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           }
         },
       )
-      ..setNavigationDelegate(
+        ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) async {
+            await Future.delayed(const Duration(milliseconds: 150));
             final prefs = await SharedPreferences.getInstance();
             final sharedBal = prefs.getDouble('ivandrop_shared_balance');
             if (sharedBal != null) {
