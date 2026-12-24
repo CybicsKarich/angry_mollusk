@@ -4296,9 +4296,10 @@ function loadGame() {
 function applyExternalBalance(newBal) {
     if (typeof newBal === 'number' && !isNaN(newBal)) {
         bal = Number(newBal.toFixed(2));
-        updateUI();
+        updateUI(); // внутри updateUI() автоматически вызывается saveGame()
     }
 }
+
         // --- КВЕСТЫ ---
         function checkBossIvanQuest() {
             const btn = document.getElementById('q-boss-ivan-btn');
