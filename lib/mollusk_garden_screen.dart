@@ -60,6 +60,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   bool _isThroneRoom = false;
   bool _isShopOpen = false;
   bool _isWateringSelected = false;
+  bool _isShovelSelected = false;
+  bool _isBackpackOpen = false;
+  List<String> _backpack = [];
 
   double _ivanBalance = 10.0;
   // 6 лунок грядки: 0,1,2 — верхний ряд (слева направо); 3,4,5 — нижний ряд (слева направо)
@@ -171,6 +174,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
     final savedBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
+    final savedBag = prefs.getStringList('mollusk_garden_backpack');
+      if (savedBag != null) {
+        _backpack = savedBag.take(5).toList();
+      }
+
 
     setState(() {
       _ivanBalance = savedBal;
@@ -194,6 +202,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setDouble('ivandrop_shared_balance', _ivanBalance);
     final encoded = jsonEncode(_holes.map((e) => e?.toJson()).toList());
     await prefs.setString('mollusk_garden_holes_v1', encoded);
+    await prefs.setStringList('mollusk_garden_backpack', _backpack);
   }
 
   void _showGardenToast(String text, {bool isError = false}) {
@@ -239,53 +248,79 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     _showGardenToast('🌱 «${plant.name}» посажен в лунку №${freeIndex + 1}! Полейте растение.');
   }
 
-  Future<void> _onHoleTap(int index) async {
-    final slot = _holes[index];
-    if (slot == null) {
-      if (_isWateringSelected) {
-        _showGardenToast('Эта лунка пустая — сначала посадите растение!', isError: true);
-      }
-      return;
-    }
+    Future<void> _onHoleTap(int holeIndex) async {
+    final slot = _holes[holeIndex];
 
-    final def = _getPlantDef(slot.plantId);
-    if (def == null) return;
-
-    if (!slot.isWatered) {
-      if (!_isWateringSelected) {
-        _showGardenToast('💧 Выберите ЛЕЙКУ справа и нажмите на лунку, чтобы полить!');
+    // 1. Режим ЛОПАТЫ: сбор созревшего растения в рюкзак или удаление несозревшего
+    if (_isShovelSelected) {
+      if (slot == null) {
+        _showGardenToast('Эта лунка пустая!', const Color(0xFF455A64));
         return;
       }
 
-      // Поливаем лунку — земля становится влажной и запускается таймер
-      final readyMs = DateTime.now().add(Duration(hours: def.growHours)).millisecondsSinceEpoch;
-      setState(() {
-        _holes[index] = PlantedSlotData(
-          plantId: slot.plantId,
-          isWatered: true,
-          readyAtMs: readyMs,
-        );
-        // Если больше нет неполитых растений, автоматически убираем лейку из рук
-        if (!_holes.any((h) => h != null && !h.isWatered)) {
-          _isWateringSelected = false;
-        }
-      });
+      final def = _findPlantDef(slot.plantId);
+      final plantName = def?.name ?? 'Растение';
 
-      await _saveGardenState();
-      _showGardenToast('💦 Вы полили «${def.name}»! Рост начался.');
+      if (slot.isMature) {
+        if (_backpack.length >= 5) {
+          _showGardenToast('🎒 Рюкзак переполнен (5/5)! Освободите место.', const Color(0xFFD32F2F));
+          return;
+        }
+        setState(() {
+          _backpack.add(slot.plantId);
+          _holes[holeIndex] = null;
+          _isShovelSelected = false;
+        });
+        await _saveGardenState();
+        _showGardenToast('🎒 «$plantName» собрано в рюкзак (${_backpack.length}/5)!', const Color(0xFF2E7D32));
+      } else {
+        setState(() {
+          _holes[holeIndex] = null;
+          _isShovelSelected = false;
+        });
+        await _saveGardenState();
+        _showGardenToast('🗑️ Вы выкопали и удалили «$plantName».', const Color(0xFF455A64));
+      }
       return;
     }
 
-    // Если уже полито — проверяем, созрел ли цветок
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    final readyMs = slot.readyAtMs ?? nowMs;
-    if (nowMs >= readyMs) {
-      _showGardenToast('✅ «${def.name}» полностью созрел!');
+    if (slot == null) {
+      _showGardenToast('Лунка пустая. Купите растение в Магазине!', const Color(0xFF455A64));
+      return;
+    }
+
+    // 2. Режим ЛЕЙКИ: полив посаженного растения
+    if (_isWateringSelected) {
+      if (slot.isWatered) {
+        _showGardenToast('Это растение уже полито и растёт!', const Color(0xFF0288D1));
+        setState(() => _isWateringSelected = false);
+        return;
+      }
+      final def = _findPlantDef(slot.plantId);
+      if (def == null) return;
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+      final durationMs = def.growHours * 3600 * 1000;
+      setState(() {
+        slot.isWatered = true;
+        slot.wateredAtMs = nowMs;
+        slot.readyAtMs = nowMs + durationMs;
+        _isWateringSelected = false;
+      });
+      await _saveGardenState();
+      _showGardenToast('💧 Растение «${def.name}» полито! Рост начался.', const Color(0xFF0288D1));
+      return;
+    }
+
+    // 3. Обычный тап по лунке (подсказка статуса)
+    if (!slot.isWatered) {
+      _showGardenToast('💧 Возьмите лейку справа и полейте растение!', const Color(0xFFE65100));
+    } else if (slot.isMature) {
+      _showGardenToast('✨ Растение созрело! Возьмите лопату, чтобы собрать в рюкзак.', const Color(0xFF2E7D32));
     } else {
-      final remSec = ((readyMs - nowMs) / 1000).ceil();
-      _showGardenToast('⏳ «${def.name}» ещё растёт: ${_formatDuration(remSec)}');
+      _showGardenToast('⏳ Осталось расти: ${_formatRemaining(slot.remainingMs)}', const Color(0xFF1565C0));
     }
   }
+
 
   String _formatDuration(int totalSeconds) {
     final clamped = max(0, totalSeconds);
@@ -303,6 +338,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
         children: [
           _isThroneRoom ? _buildThroneRoomView() : _buildGardenView(),
           if (_isShopOpen) _buildShopOverlay(),
+          if (_isBackpackOpen) _buildBackpackOverlay(),
         ],
       ),
     );
@@ -457,16 +493,21 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                   }),
                 ),
                 const SizedBox(height: 16),
-                _buildSideToolButton(
+                   _buildSideToolButton(
                   icon: Icons.backpack_rounded,
-                  label: 'РЮКЗАК (0/5)',
+                  label: 'РЮКЗАК (${_backpack.length}/5)',
                   bgColor: const Color(0xFF0288D1),
+                  onTap: () => setState(() {
+                    _isWateringSelected = false;
+                    _isShovelSelected = false;
+                    _isBackpackOpen = true;
+                  }),
                 ),
               ],
             ),
           ),
 
-          // 5. СПРАВА ПО ЭКРАНУ: ЛОПАТА (пока неактивна) И ЛЕЙКА (рабочая)
+                    // 5. СПРАВА ПО ЭКРАНУ: ЛОПАТА И ЛЕЙКА
           Positioned(
             right: 18,
             top: size.height * 0.28,
@@ -474,25 +515,39 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               children: [
                 _buildSideToolButton(
                   customPainter: _ShovelIconPainter(),
-                  label: 'ЛОПАТА',
-                  bgColor: const Color(0xFF455A64),
+                  label: _isShovelSelected ? 'ЛОПАТА (АКТИВНА)' : 'ЛОПАТА',
+                  bgColor: _isShovelSelected ? const Color(0xFFFF8F00) : const Color(0xFF455A64),
+                  isHighlighted: _isShovelSelected,
+                  onTap: () {
+                    setState(() {
+                      _isShovelSelected = !_isShovelSelected;
+                      if (_isShovelSelected) _isWateringSelected = false;
+                    });
+                    if (_isShovelSelected) {
+                      _showGardenToast('⛏️ Нажмите на лунку, чтобы собрать созревшее или выкопать растущее растение!', const Color(0xFFE65100));
+                    }
+                  },
                 ),
                 const SizedBox(height: 16),
                 _buildSideToolButton(
                   customPainter: _WateringCanIconPainter(),
-                  label: _isWateringSelected ? 'ЛЕЙКА (ВКЛ)' : 'ЛЕЙКА',
-                  bgColor: const Color(0xFF00897B),
-                  isActive: _isWateringSelected,
+                  label: _isWateringSelected ? 'ЛЕЙКА (АКТИВНА)' : 'ЛЕЙКА',
+                  bgColor: _isWateringSelected ? const Color(0xFF00ACC1) : const Color(0xFF00897B),
+                  isHighlighted: _isWateringSelected,
                   onTap: () {
-                    setState(() => _isWateringSelected = !_isWateringSelected);
+                    setState(() {
+                      _isWateringSelected = !_isWateringSelected;
+                      if (_isWateringSelected) _isShovelSelected = false;
+                    });
                     if (_isWateringSelected) {
-                      _showGardenToast('💧 Нажмите на посаженную лунку, чтобы полить растение!');
+                      _showGardenToast('💧 Нажмите на посаженную лунку, чтобы полить растение!', const Color(0xFF0277BD));
                     }
                   },
                 ),
               ],
             ),
           ),
+
 
           // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ
           Positioned(
@@ -541,174 +596,179 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  // =========================================================================
-  // ОДНА ЛУНКА В ЗЕМЛЕ: ПУСТАЯ / РАСПАХАННАЯ (ЖДЁТ ПОЛИВА) / МОКРАЯ + РОСТОК / СОЗРЕЛ
-  // =========================================================================
-  Widget _buildSoilHole(int index) {
-    final slot = _holes[index];
-    final def = slot != null ? _getPlantDef(slot.plantId) : null;
+  Widget _buildSoilHole(int holeIndex) {
+    final slot = _holes[holeIndex];
 
-    // Определяем текущую стадию роста
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    int stage = 0; // 0 = пустая, 1 = посажено (сухая рыхлая), 2 = полито <50%, 3 = полито >=50% (мини-росток), 4 = созрел
-    int remainingSec = 0;
-
-    if (slot != null && def != null) {
-      if (!slot.isWatered) {
-        stage = 1;
-      } else {
-        final totalMs = def.growHours * 3600 * 1000;
-        final readyMs = slot.readyAtMs ?? nowMs;
-        final remMs = readyMs - nowMs;
-        if (remMs <= 0) {
-          stage = 4;
-        } else {
-          remainingSec = (remMs / 1000).ceil();
-          final elapsedMs = totalMs - remMs;
-          stage = (elapsedMs >= totalMs * 0.5) ? 3 : 2;
-        }
-      }
+    // Пустая лунка
+    if (slot == null) {
+      return GestureDetector(
+        onTap: () => _onHoleTap(holeIndex),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 82,
+              height: 54,
+              decoration: BoxDecoration(
+                color: const Color(0xFF3E2723),
+                borderRadius: BorderRadius.circular(38),
+                border: Border.all(color: const Color(0xFF261612), width: 2.5),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black38, blurRadius: 4, offset: Offset(0, 2)),
+                ],
+              ),
+              child: Center(
+                child: Container(
+                  width: 48,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2B1914),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
+        ),
+      );
     }
 
-    // Цвет земли в лунке: у Блеванды — оранжевый оттенок, у мокрой — тёмно-влажный
-    final bool isBlevanda = slot?.plantId == 'blevanda';
-    Color outerSoilColor = const Color(0xFF3E2723);
-    Color innerSoilColor = const Color(0xFF2B1914);
-    Color borderSoilColor = const Color(0xFF261612);
+    // Определяем цвет земли в лунке:
+    // - Блеванда обыкновенная всегда имеет оранжевую окантовку лунки
+    // - Неполитая земля: светло-коричневая, взрыхлённая с бороздками
+    // - Политая земля: тёмная, влажная, насыщенная
+    final bool isBlevanda = slot.plantId == 'blevanda';
+    final Color soilOuterColor = slot.isWatered
+        ? const Color(0xFF1D110E)
+        : const Color(0xFF795548);
+    final Color soilInnerColor = slot.isWatered
+        ? const Color(0xFF120A08)
+        : const Color(0xFF5D4037);
+    final Color holeBorderColor = isBlevanda
+        ? const Color(0xFFFF6D00)
+        : (slot.isWatered
+            ? const Color(0xFF0288D1)
+            : (_isWateringSelected ? const Color(0xFF4DD0E1) : const Color(0xFFA1887F)));
 
-    if (stage == 1) {
-      outerSoilColor = isBlevanda ? const Color(0xFFE65100) : const Color(0xFF795548);
-      innerSoilColor = isBlevanda ? const Color(0xFFBF360C) : const Color(0xFF5D4037);
-      borderSoilColor = _isWateringSelected ? const Color(0xFF4DD0E1) : const Color(0xFFFFB300);
-    } else if (stage >= 2) {
-      outerSoilColor = isBlevanda ? const Color(0xFF9C3D0C) : const Color(0xFF241410);
-      innerSoilColor = isBlevanda ? const Color(0xFF6E2806) : const Color(0xFF160B09);
-      borderSoilColor = stage == 4 ? const Color(0xFF2ECC71) : const Color(0xFF120907);
+    // Визуал самого растения внутри лунки:
+    // - До полива или до 50% таймера: свежевскопанные бугорки земли / семена
+    // - От 50% до 99% таймера: маленький росток
+    // - На 100% (созрело): полноценное растение как в магазине
+    Widget plantVisual;
+    if (!slot.isWatered || slot.progress < 0.5) {
+      plantVisual = CustomPaint(
+        size: const Size(52, 26),
+        painter: _PlowedSoilMoundPainter(isWet: slot.isWatered),
+      );
+    } else if (!slot.isMature) {
+      plantVisual = Transform.translate(
+        offset: const Offset(0, -10),
+        child: CustomPaint(
+          size: const Size(42, 48),
+          painter: _PlantArtworkPainter(plantId: slot.plantId, isSprout: true),
+        ),
+      );
+    } else {
+      plantVisual = Transform.translate(
+        offset: const Offset(0, -14),
+        child: CustomPaint(
+          size: const Size(50, 56),
+          painter: _PlantArtworkPainter(plantId: slot.plantId, isSprout: false),
+        ),
+      );
     }
 
-    // Плашка-статус строго под лункой
+    // Плашка под лункой: «Полейте растение» / «04:59:12» / «Растение созрело!»
     Widget statusBadge;
-    if (stage == 0) {
-      statusBadge = const SizedBox(height: 17);
-    } else if (stage == 1) {
+    if (!slot.isWatered) {
       statusBadge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF0277BD).withValues(alpha: 0.92),
+          color: const Color(0xFFE65100).withValues(alpha: 0.92),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF81D4FA), width: 1),
+          border: Border.all(color: Colors.black, width: 1),
         ),
         child: const Text(
-          '💧 Полейте',
+          'Полейте растение',
           style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900),
         ),
       );
-    } else if (stage == 2 || stage == 3) {
+    } else if (slot.isMature) {
       statusBadge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.85),
+          color: const Color(0xFF2E7D32).withValues(alpha: 0.95),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFFFFB300), width: 1),
+          border: Border.all(color: const Color(0xFFFFD54F), width: 1.2),
         ),
-        child: Text(
-          '⏱ ${_formatDuration(remainingSec)}',
-          style: const TextStyle(color: Color(0xFFFFD54F), fontSize: 8.5, fontWeight: FontWeight.w900),
+        child: const Text(
+          'Растение созрело!',
+          style: TextStyle(color: Color(0xFFFFF59D), fontSize: 8.5, fontWeight: FontWeight.w900),
         ),
       );
     } else {
       statusBadge = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFF1B5E20).withValues(alpha: 0.95),
+          color: Colors.black.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF2ECC71), width: 1),
+          border: Border.all(color: const Color(0xFF4FC3F7), width: 1),
         ),
-        child: const Text(
-          '✅ Цветок созрел',
-          style: TextStyle(color: Colors.white, fontSize: 8.0, fontWeight: FontWeight.w900),
+        child: Text(
+          _formatRemaining(slot.remainingMs),
+          style: const TextStyle(color: Color(0xFF81D4FA), fontSize: 9, fontWeight: FontWeight.w900),
         ),
       );
     }
 
     return GestureDetector(
-      onTap: () => _onHoleTap(index),
-      child: SizedBox(
-        width: 92,
-        height: 76,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            SizedBox(
-              width: 82,
-              height: 55,
-              child: Stack(
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                children: [
-                  // Сама лунка в земле
-                  Container(
-                    width: 78,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: outerSoilColor,
-                      borderRadius: BorderRadius.circular(36),
-                      border: Border.all(
-                        color: borderSoilColor,
-                        width: (stage == 1 && _isWateringSelected) ? 2.8 : 2.2,
+      onTap: () => _onHoleTap(holeIndex),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 84,
+            height: 56,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 82,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: soilOuterColor,
+                    borderRadius: BorderRadius.circular(38),
+                    border: Border.all(color: holeBorderColor, width: isBlevanda ? 3.0 : 2.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _isWateringSelected && !slot.isWatered
+                            ? const Color(0x884DD0E1)
+                            : Colors.black45,
+                        blurRadius: _isWateringSelected && !slot.isWatered ? 10 : 4,
+                        offset: const Offset(0, 2),
                       ),
-                      boxShadow: const [
-                        BoxShadow(color: Colors.black45, blurRadius: 4, offset: Offset(0, 2)),
-                      ],
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: 48,
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: innerSoilColor,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 54,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: soilInnerColor,
+                        borderRadius: BorderRadius.circular(22),
                       ),
                     ),
                   ),
-
-                  // Рисунок распаханных грядок / борозд, когда растение посажено
-                  if (stage >= 1)
-                    Positioned(
-                      bottom: 6,
-                      child: CustomPaint(
-                        size: const Size(64, 30),
-                        painter: _PlowedSoilOverlayPainter(isWet: stage >= 2),
-                      ),
-                    ),
-
-                  // Стадия 3 (половина таймера): маленький росток / мини-растение в лунке
-                  if (stage == 3 && slot != null)
-                    Positioned(
-                      bottom: 14,
-                      child: CustomPaint(
-                        size: const Size(26, 30),
-                        painter: _PlantArtworkPainter(plantId: slot.plantId, isSprout: true),
-                      ),
-                    ),
-
-                  // Стадия 4 (таймер истёк): полноценный взрослый цветок, как на картинке
-                  if (stage == 4 && slot != null)
-                    Positioned(
-                      bottom: 12,
-                      child: CustomPaint(
-                        size: const Size(48, 54),
-                        painter: _PlantArtworkPainter(plantId: slot.plantId, isSprout: false),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                plantVisual,
+              ],
             ),
-            const SizedBox(height: 3),
-            statusBadge,
-          ],
-        ),
+          ),
+          const SizedBox(height: 3),
+          statusBadge,
+        ],
       ),
     );
   }
@@ -791,6 +851,128 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                         itemCount: _shopPlants.length,
                         itemBuilder: (context, idx) => _buildShopPlantCard(_shopPlants[idx]),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+    // =========================================================================
+  // ОКНО РЮКЗАКА В ОГОРОДЕ (МОДЕЛЬКА РАСТЕНИЯ И ЕГО НАЗВАНИЕ)
+  // =========================================================================
+  Widget _buildBackpackOverlay() {
+    final size = MediaQuery.of(context).size;
+
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => _isBackpackOpen = false),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.84),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
+                width: size.width * 0.78,
+                constraints: const BoxConstraints(maxWidth: 640, maxHeight: 300),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF1F242E), Color(0xFF101318)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFF0288D1), width: 3),
+                  boxShadow: const [
+                    BoxShadow(color: Colors.black87, blurRadius: 24, spreadRadius: 4),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          '🎒 РЮКЗАК (${_backpack.length} / 5)',
+                          style: const TextStyle(
+                            color: Color(0xFF4FC3F7),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const Spacer(),
+                        ElevatedButton.icon(
+                          onPressed: () => setState(() => _isBackpackOpen = false),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                          label: const Text(
+                            'ЗАКРЫТЬ',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD32F2F),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Colors.black, width: 1.5),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(5, (idx) {
+                        final bool hasItem = idx < _backpack.length;
+                        final GardenPlantDef? def = hasItem ? _findPlantDef(_backpack[idx]) : null;
+
+                        return Container(
+                          width: 102,
+                          height: 132,
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0D1017),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: hasItem ? const Color(0xFF29B6F6) : const Color(0xFF2E3644),
+                              width: hasItem ? 2 : 1.5,
+                            ),
+                          ),
+                          child: hasItem && def != null
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    CustomPaint(
+                                      size: const Size(58, 66),
+                                      painter: _PlantArtworkPainter(plantId: def.id, isSprout: false),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      def.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                  ],
+                                )
+                              : const Center(
+                                  child: Icon(Icons.eco_outlined, color: Colors.white12, size: 28),
+                                ),
+                        );
+                      }),
                     ),
                   ],
                 ),
@@ -1093,12 +1275,28 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     const Text('РЮКЗАК', style: TextStyle(color: Color(0xFF9FA8DA), fontSize: 8.5, fontWeight: FontWeight.w900, letterSpacing: 0.6)),
                     const SizedBox(height: 5),
                     ...List.generate(5, (slotIdx) {
+                      final bool hasItem = slotIdx < _backpack.length;
+                      final String? pId = hasItem ? _backpack[slotIdx] : null;
                       return Container(
                         width: 40,
                         height: 40,
                         margin: const EdgeInsets.symmetric(vertical: 2.5),
-                        decoration: BoxDecoration(color: const Color(0xFF0B0D12), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFF394252), width: 1.5)),
-                        child: const Center(child: Icon(Icons.eco_outlined, color: Colors.white12, size: 18)),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0B0D12),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: hasItem ? const Color(0xFF4FC3F7) : const Color(0xFF394252),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: pId != null
+                              ? CustomPaint(
+                                  size: const Size(28, 32),
+                                  painter: _PlantArtworkPainter(plantId: pId, isSprout: false),
+                                )
+                              : const Icon(Icons.eco_outlined, color: Colors.white12, size: 18),
+                        ),
                       );
                     }),
                   ],
