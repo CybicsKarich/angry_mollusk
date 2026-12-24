@@ -4211,12 +4211,6 @@ function loadGame() {
     const saved = localStorage.getItem('ivandrop_save_v1');
     if (!saved) return;
     try {
-       function applyExternalBalance(newBal) {
-    if (typeof newBal === 'number' && !isNaN(newBal)) {
-        bal = Number(newBal.toFixed(2));
-        updateUI();
-    }
-}
         const s = JSON.parse(saved);
         // Загружаем только те значения, которые реально есть в сохранении
         if(s.bal !== undefined) bal = s.bal;
@@ -4299,7 +4293,12 @@ function loadGame() {
         console.error("Ошибка чтения JSON:", e);
     }
 }
-
+function applyExternalBalance(newBal) {
+    if (typeof newBal === 'number' && !isNaN(newBal)) {
+        bal = Number(newBal.toFixed(2));
+        updateUI();
+    }
+}
         // --- КВЕСТЫ ---
         function checkBossIvanQuest() {
             const btn = document.getElementById('q-boss-ivan-btn');
