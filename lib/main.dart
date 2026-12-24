@@ -1573,13 +1573,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
           }
 
-          if (message.message == 'save_promo_activation') {
+                    if (message.message == 'save_promo_activation') {
             await MainMenuScreen.savePromoActivationTime();
           }
         },
       )
-    ..loadFlutterAsset('assets/web/index.html');
-          ..setNavigationDelegate(
+      ..setNavigationDelegate(
         NavigationDelegate(
           onPageFinished: (String url) async {
             final prefs = await SharedPreferences.getInstance();
@@ -1590,7 +1589,9 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
           },
         ),
       )
+      ..loadFlutterAsset('assets/web/index.html');
   }
+
 
   @override
   Widget build(BuildContext context) {
