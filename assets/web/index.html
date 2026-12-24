@@ -4202,7 +4202,7 @@ function saveGame() {
         medalCaseOpened: medalCaseOpened
     };
         localStorage.setItem('ivandrop_save_v1', JSON.stringify(gameState));
-    if (window.FlutterIvanDrop) {
+    if (window.FlutterIvanDrop && isBalanceSyncedFromFlutter) {
         window.FlutterIvanDrop.postMessage('sync_balance:' + bal.toFixed(2));
     }
 }
@@ -4293,12 +4293,16 @@ function loadGame() {
         console.error("Ошибка чтения JSON:", e);
     }
 }
+let isBalanceSyncedFromFlutter = !window.FlutterIvanDrop;
+
 function applyExternalBalance(newBal) {
+    isBalanceSyncedFromFlutter = true;
     if (typeof newBal === 'number' && !isNaN(newBal)) {
         bal = Number(newBal.toFixed(2));
-        updateUI(); // внутри updateUI() автоматически вызывается saveGame()
+        updateUI();
     }
 }
+
 
         // --- КВЕСТЫ ---
         function checkBossIvanQuest() {
@@ -6995,7 +6999,7 @@ function processPromoLogic(p) {
             }
         }
       
-                window.onload = () => {
+               window.onload = () => {
             loadGame();         
             checkClickLimit();
             applyBackground();  
@@ -7003,9 +7007,15 @@ function processPromoLogic(p) {
             updateUI();
             if (window.FlutterIvanDrop) {
                 window.FlutterIvanDrop.postMessage('request_shared_balance');
+                // Если это самый первый запуск и в SharedPreferences ещё пусто — разрешаем синхронизацию через 500 мс
+                setTimeout(() => {
+                    if (!isBalanceSyncedFromFlutter) {
+                        isBalanceSyncedFromFlutter = true;
+                        saveGame();
+                    }
+                }, 500);
             }
         };
-
 
     </script>
 </body>
