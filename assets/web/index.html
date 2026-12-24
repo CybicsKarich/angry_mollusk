@@ -7000,8 +7000,12 @@ function processPromoLogic(p) {
             checkClickLimit();
             applyBackground();  
             playBackgroundMusic(); // АВТОСТАРТ МУЗЫКАЛЬНОГО ПЛЕЕРА!
-            updateUI();         
+            updateUI();
+            if (window.FlutterIvanDrop) {
+                window.FlutterIvanDrop.postMessage('request_shared_balance');
+            }
         };
+
 
     </script>
 </body>
