@@ -1528,6 +1528,15 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             await MainMenuScreen.saveDailyCaseOpenTime();
           }
 
+          if (message.message.startsWith('sync_balance:')) {
+            final valStr = message.message.split(':')[1];
+            final val = double.tryParse(valStr);
+            if (val != null) {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setDouble('ivandrop_shared_balance', val);
+            }
+          }
+
           if (message.message == 'try_open_pass5') {
             final remaining = await MainMenuScreen.getRemainingPass5CaseTime();
             if (remaining.inSeconds == 0) {
@@ -1570,6 +1579,17 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
         },
       )
     ..loadFlutterAsset('assets/web/index.html');
+          ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (String url) async {
+            final prefs = await SharedPreferences.getInstance();
+            final sharedBal = prefs.getDouble('ivandrop_shared_balance');
+            if (sharedBal != null) {
+              _controller.runJavaScript('applyExternalBalance($sharedBal);');
+            }
+          },
+        ),
+      )
   }
 
   @override
