@@ -1536,6 +1536,13 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
               await prefs.setDouble('ivandrop_shared_balance', val);
             }
           }
+            if (message.message == 'request_shared_balance') {
+            final prefs = await SharedPreferences.getInstance();
+            final sharedBal = prefs.getDouble('ivandrop_shared_balance');
+            if (sharedBal != null) {
+              _controller.runJavaScript('applyExternalBalance($sharedBal);');
+            }
+          }
 
           if (message.message == 'try_open_pass5') {
             final remaining = await MainMenuScreen.getRemainingPass5CaseTime();
