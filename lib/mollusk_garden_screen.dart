@@ -23,19 +23,37 @@ class GardenPlantDef {
 }
 
 class PlantedSlotData {
-  final String plantId;
-  final bool isWatered;
-  final int? readyAtMs; // Timestamp (мс), когда растение полностью созреет
+  String plantId;
+  bool isWatered;
+  int? wateredAtMs;
+  int? readyAtMs;
 
-  const PlantedSlotData({
+  PlantedSlotData({
     required this.plantId,
     required this.isWatered,
+    this.wateredAtMs,
     this.readyAtMs,
   });
+
+  int get remainingMs {
+    if (!isWatered || readyAtMs == null) return 0;
+    return max(0, readyAtMs! - DateTime.now().millisecondsSinceEpoch);
+  }
+
+  bool get isMature => isWatered && readyAtMs != null && remainingMs == 0;
+
+  double get progress {
+    if (!isWatered || wateredAtMs == null || readyAtMs == null) return 0.0;
+    final total = readyAtMs! - wateredAtMs!;
+    if (total <= 0) return 1.0;
+    final passed = DateTime.now().millisecondsSinceEpoch - wateredAtMs!;
+    return (passed / total).clamp(0.0, 1.0);
+  }
 
   Map<String, dynamic> toJson() => {
         'plantId': plantId,
         'isWatered': isWatered,
+        'wateredAtMs': wateredAtMs,
         'readyAtMs': readyAtMs,
       };
 
@@ -43,10 +61,12 @@ class PlantedSlotData {
     return PlantedSlotData(
       plantId: json['plantId'] as String,
       isWatered: json['isWatered'] as bool? ?? false,
+      wateredAtMs: json['wateredAtMs'] as int?,
       readyAtMs: json['readyAtMs'] as int?,
     );
   }
 }
+
 
 class MolluskGardenScreen extends StatefulWidget {
   const MolluskGardenScreen({super.key});
@@ -145,6 +165,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   ];
 
   GardenPlantDef? _getPlantDef(String id) {
+  GardenPlantDef? _findPlantDef(String id) => _getPlantDef(id);
     for (final p in _shopPlants) {
       if (p.id == id) return p;
     }
@@ -205,7 +226,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setStringList('mollusk_garden_backpack', _backpack);
   }
 
-  void _showGardenToast(String text, {bool isError = false}) {
+    void _showGardenToast(String text, [Color? bgColor, bool isError = false]) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -214,11 +235,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           text,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         ),
-        backgroundColor: isError ? const Color(0xFFD32F2F) : const Color(0xFF2E7D32),
+        backgroundColor: bgColor ?? (isError ? const Color(0xFFD32F2F) : const Color(0xFF2E7D32)),
         duration: const Duration(seconds: 2),
       ),
     );
   }
+
 
   Future<void> _buyAndPlant(GardenPlantDef plant) async {
     // Ищем первую свободную лунку по порядку (сверху вниз, слева направо: 0 -> 5)
@@ -656,12 +678,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     // - От 50% до 99% таймера: маленький росток
     // - На 100% (созрело): полноценное растение как в магазине
     Widget plantVisual;
-    if (!slot.isWatered || slot.progress < 0.5) {
+        if (!slot.isWatered || slot.progress < 0.5) {
       plantVisual = CustomPaint(
         size: const Size(52, 26),
-        painter: _PlowedSoilMoundPainter(isWet: slot.isWatered),
-      );
-    } else if (!slot.isMature) {
+        painter: _PlowedSoilOverlayPainter(isWet: slot.isWatered),
+      ); else if (!slot.isMature) {
       plantVisual = Transform.translate(
         offset: const Offset(0, -10),
         child: CustomPaint(
@@ -1072,13 +1093,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  // Боковая кнопка (Магазин, Рюкзак, Лопата, Лейка)
-  Widget _buildSideToolButton({
+    Widget _buildSideToolButton({
     IconData? icon,
     CustomPainter? customPainter,
     required String label,
     required Color bgColor,
-    bool isActive = false,
+    bool isHighlighted = false,
     VoidCallback? onTap,
   }) {
     return GestureDetector(
@@ -1093,11 +1113,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               color: bgColor,
               shape: BoxShape.circle,
               border: Border.all(
-                color: isActive ? const Color(0xFF81D4FA) : Colors.black,
-                width: isActive ? 3.5 : 2.5,
+                color: isHighlighted ? const Color(0xFF81D4FA) : Colors.black,
+                width: isHighlighted ? 3.5 : 2.5,
               ),
               boxShadow: [
-                if (isActive)
+                if (isHighlighted)
                   const BoxShadow(color: Color(0xAA4DD0E1), blurRadius: 14, spreadRadius: 2),
                 const BoxShadow(color: Colors.black45, blurRadius: 6, offset: Offset(0, 4)),
               ],
@@ -1112,7 +1132,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
             decoration: BoxDecoration(
-              color: isActive ? const Color(0xFF01579B) : Colors.black.withValues(alpha: 0.78),
+              color: isHighlighted ? const Color(0xFF01579B) : Colors.black.withValues(alpha: 0.78),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
@@ -1129,6 +1149,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
+
 
   // =========================================================================
   // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА
