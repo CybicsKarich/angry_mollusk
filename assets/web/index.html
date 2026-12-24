@@ -4199,13 +4199,22 @@ function saveGame() {
         pass5LastOpen: pass5LastOpen,
         medalCaseOpened: medalCaseOpened
     };
-    localStorage.setItem('ivandrop_save_v1', JSON.stringify(gameState));
+        localStorage.setItem('ivandrop_save_v1', JSON.stringify(gameState));
+    if (window.FlutterIvanDrop) {
+        window.FlutterIvanDrop.postMessage('sync_balance:' + bal.toFixed(2));
+    }
 }
 
 function loadGame() {
     const saved = localStorage.getItem('ivandrop_save_v1');
     if (!saved) return;
     try {
+       function applyExternalBalance(newBal) {
+    if (typeof newBal === 'number' && !isNaN(newBal)) {
+        bal = Number(newBal.toFixed(2));
+        updateUI();
+    }
+}
         const s = JSON.parse(saved);
         // Загружаем только те значения, которые реально есть в сохранении
         if(s.bal !== undefined) bal = s.bal;
