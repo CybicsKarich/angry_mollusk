@@ -68,6 +68,7 @@ class PlantedSlotData {
 }
 
 
+
 class MolluskGardenScreen extends StatefulWidget {
   const MolluskGardenScreen({super.key});
 
@@ -165,12 +166,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   ];
 
   GardenPlantDef? _getPlantDef(String id) {
-  GardenPlantDef? _findPlantDef(String id) => _getPlantDef(id);
     for (final p in _shopPlants) {
       if (p.id == id) return p;
     }
     return null;
   }
+   GardenPlantDef? _findPlantDef(String id) => _getPlantDef(id);
 
   @override
   void initState() {
@@ -226,7 +227,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setStringList('mollusk_garden_backpack', _backpack);
   }
 
-    void _showGardenToast(String text, [Color? bgColor, bool isError = false]) {
+      void _showGardenToast(String text, [Color? bgColor]) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -235,25 +236,27 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           text,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         ),
-        backgroundColor: bgColor ?? (isError ? const Color(0xFFD32F2F) : const Color(0xFF2E7D32)),
+        backgroundColor: bgColor ?? const Color(0xFF2E7D32),
         duration: const Duration(seconds: 2),
       ),
     );
   }
 
 
+
   Future<void> _buyAndPlant(GardenPlantDef plant) async {
     // Ищем первую свободную лунку по порядку (сверху вниз, слева направо: 0 -> 5)
     final freeIndex = _holes.indexWhere((slot) => slot == null);
-    if (freeIndex == -1) {
-      _showGardenToast('🌱 На грядке нет свободных лунок (6/6)!', isError: true);
+     if (freeIndex == -1) {
+      _showGardenToast('🌱 На грядке нет свободных лунок (6/6)!', const Color(0xFFD32F2F));
       return;
     }
 
     if (_ivanBalance < plant.price) {
-      _showGardenToast('Недостаточно \$ в IvanDrop! Нужно ${plant.price}\$', isError: true);
+      _showGardenToast('Недостаточно \$ в IvanDrop! Нужно ${plant.price}\$', const Color(0xFFD32F2F));
       return;
     }
+
 
     setState(() {
       _ivanBalance = double.parse((_ivanBalance - plant.price).toStringAsFixed(2));
@@ -351,6 +354,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     final s = (clamped % 60).toString().padLeft(2, '0');
     return '$h:$m:$s';
   }
+
+    String _formatRemaining(int remainingMs) {
+    return _formatDuration((remainingMs / 1000).ceil());
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -682,7 +690,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       plantVisual = CustomPaint(
         size: const Size(52, 26),
         painter: _PlowedSoilOverlayPainter(isWet: slot.isWatered),
-      ); else if (!slot.isMature) {
+      );
+    } else if (!slot.isMature) {
       plantVisual = Transform.translate(
         offset: const Offset(0, -10),
         child: CustomPaint(
@@ -1093,7 +1102,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-    Widget _buildSideToolButton({
+      Widget _buildSideToolButton({
     IconData? icon,
     CustomPainter? customPainter,
     required String label,
@@ -1149,6 +1158,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
+
 
 
   // =========================================================================
