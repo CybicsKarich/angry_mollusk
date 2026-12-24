@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class GardenPlantDef {
   final String id;
@@ -30,6 +31,54 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   // false = Экран Огорода, true = Экран Тронного зала
   bool _isThroneRoom = false;
     bool _isShopOpen = false;
+      double _ivanBalance = 10.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadIvanBalance();
+  }
+
+  Future<void> _loadIvanBalance() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _ivanBalance = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
+    });
+  }
+
+  Future<void> _buyPlant(GardenPlantDef plant) async {
+    if (_ivanBalance < plant.price) {
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Недостаточно \$ в IvanDrop! Нужно ${plant.price}\$'),
+          backgroundColor: const Color(0xFFD32F2F),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
+    final newBal = double.parse((_ivanBalance - plant.price).toStringAsFixed(2));
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('ivandrop_shared_balance', newBal);
+
+    if (!mounted) return;
+    setState(() {
+      _ivanBalance = newBal;
+      _isShopOpen = false;
+    });
+
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('🌱 Растение «${plant.name}» успешно куплено и посажено!'),
+        backgroundColor: const Color(0xFF2E7D32),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
 
   static const List<GardenPlantDef> _shopPlants = [
     GardenPlantDef(id: 'borshchevik', name: 'Борщевик Сракоцеп', price: 50, growHours: 5, satiety: 1, note: 'Зелёный стебель с белыми зонтиками'),
@@ -39,7 +88,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     GardenPlantDef(id: 'luk', name: 'Лук-бздун', price: 3300, growHours: 5, satiety: 4, note: 'Сочный лук с жёлто-бурой аурой'),
     GardenPlantDef(id: 'blevanda', name: 'Блеванда обыкновенная', price: 6000, growHours: 2, satiety: 2, note: 'Фиолетовая лаванда (оранжевая лунка)'),
     GardenPlantDef(id: 'kartofel', name: 'Картофель Капсульный', price: 7500, growHours: 1, satiety: 2, note: 'Синяя капсула в форме картошки'),
-    GardenPlantDef(id: 'cactus', name: 'Кактус Синий', price: 10000, growHours: 1, satiety: 3, note: 'Колючий синий пустынный кактус'),
+    GardenPlantDef(id: 'cactus', name: 'Кактус Синий', price: 10000, growHours: 2, satiety: 3, note: 'Колючий синий пустынный кактус'),
     GardenPlantDef(id: 'liliya', name: 'Лилия Императорская', price: 100000, growHours: 1, satiety: 8, note: 'Оранжевые колокольцы с короной листьев'),
   ];
 
@@ -178,9 +227,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                       border: Border.all(color: const Color(0xFF2ECC71), width: 2),
                       boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 8)],
                     ),
-                    child: const Text(
-                      r'0.00$',
-                      style: TextStyle(
+                     child: Text(
+                      '${_ivanBalance.toStringAsFixed(2)}\$',
+                      style: const TextStyle(
                         color: Color(0xFF2ECC71),
                         fontWeight: FontWeight.w900,
                         fontSize: 14,
@@ -318,9 +367,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: const Color(0xFF2ECC71), width: 1.5),
                           ),
-                          child: const Text(
-                            r'БАЛАНС: 0.00$',
-                            style: TextStyle(color: Color(0xFF2ECC71), fontWeight: FontWeight.w900, fontSize: 12),
+                         child: Text(
+                            'БАЛАНС: ${_ivanBalance.toStringAsFixed(2)}\$',
+                            style: const TextStyle(color: Color(0xFF2ECC71), fontWeight: FontWeight.w900, fontSize: 12),
                           ),
                         ),
                         const Spacer(),
@@ -349,7 +398,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                           crossAxisCount: 3,
                           crossAxisSpacing: 10,
                           mainAxisSpacing: 10,
-                          childAspectRatio: 1.48,
+                          childAspectRatio: 1.38,
                         ),
                         itemCount: _shopPlants.length,
                         itemBuilder: (context, idx) => _buildShopPlantCard(_shopPlants[idx]),
@@ -365,10 +414,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  Widget _buildShopPlantCard(GardenPlantDef plant) {
+    Widget _buildShopPlantCard(GardenPlantDef plant) {
     final bool isLegendary = plant.price >= 100000;
     final bool isRare = plant.price >= 6000 && plant.price < 100000;
     final Color borderColor = isLegendary ? const Color(0xFFFFD54F) : (isRare ? const Color(0xFF7E57C2) : const Color(0xFF3E4756));
+    final bool canAfford = _ivanBalance >= plant.price;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -386,7 +436,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
         children: [
           Container(
             width: 58,
-            height: 68,
+            height: 72,
             decoration: BoxDecoration(color: const Color(0xFF0B0E14), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12, width: 1)),
             child: Center(child: CustomPaint(size: const Size(48, 56), painter: _PlantArtworkPainter(plantId: plant.id))),
           ),
@@ -396,8 +446,18 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(plant.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: isLegendary ? const Color(0xFFFFD54F) : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w900)),
-                Text(plant.note, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 9.0)),
+                Text(
+                  plant.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: isLegendary ? const Color(0xFFFFD54F) : Colors.white, fontSize: 11.5, fontWeight: FontWeight.w900),
+                ),
+                Text(
+                  plant.note,
+                  maxLines: 2,
+                  softWrap: true,
+                  style: const TextStyle(color: Colors.white60, fontSize: 9.0, height: 1.15),
+                ),
                 Row(
                   children: [
                     Container(
@@ -415,14 +475,17 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                 ),
                 SizedBox(
                   width: double.infinity,
-                  height: 24,
+                  height: 25,
                   child: ElevatedButton(
-                    onPressed: null,
+                    onPressed: () => _buyPlant(plant),
                     style: ElevatedButton.styleFrom(
-                      disabledBackgroundColor: const Color(0xFF252B36),
-                      disabledForegroundColor: const Color(0xFF90A4AE),
+                      backgroundColor: canAfford ? const Color(0xFF2E7D32) : const Color(0xFF2C323D),
+                      foregroundColor: canAfford ? Colors.white : const Color(0xFF90A4AE),
                       padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7), side: const BorderSide(color: Colors.white12, width: 1)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(7),
+                        side: BorderSide(color: canAfford ? const Color(0xFF66BB6A) : Colors.white12, width: 1),
+                      ),
                     ),
                     child: Text('${plant.price}\$', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                   ),
@@ -434,6 +497,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
+
 
   // Одна лунка в земле
   Widget _buildSoilHole(int index) {
@@ -573,7 +637,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     _buildLargeRoyalThrone(),
                     // Дон Моллюск сидит прямо на красной подушке трона
                     Positioned(
-                      bottom: 48,
+                      bottom: 24,
                       child: _buildSittingDonMollusk(115),
                     ),
                   ],
