@@ -1579,17 +1579,51 @@ class _GardenLawnPainter extends CustomPainter {
 
 class _PlantArtworkPainter extends CustomPainter {
   final String plantId;
-  _PlantArtworkPainter({required this.plantId});
+  final bool isSprout;
+  _PlantArtworkPainter({required this.plantId, this.isSprout = false});
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final stroke = Paint()..color = Colors.black..style = PaintingStyle.stroke..strokeWidth = 1.5;
+    final stroke = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+
+    // Стадия маленького ростка (когда прошла половина таймера роста)
+    if (isSprout) {
+      final sproutStem = Paint()
+        ..color = const Color(0xFF66BB6A)
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(Offset(w * 0.5, h * 0.88), Offset(w * 0.5, h * 0.48), sproutStem);
+
+      final leafLeft = Path()
+        ..moveTo(w * 0.5, h * 0.54)
+        ..quadraticBezierTo(w * 0.24, h * 0.36, w * 0.22, h * 0.56)
+        ..quadraticBezierTo(w * 0.36, h * 0.64, w * 0.5, h * 0.54)
+        ..close();
+      final leafRight = Path()
+        ..moveTo(w * 0.5, h * 0.50)
+        ..quadraticBezierTo(w * 0.76, h * 0.32, w * 0.78, h * 0.52)
+        ..quadraticBezierTo(w * 0.64, h * 0.60, w * 0.5, h * 0.50)
+        ..close();
+
+      final leafFill = Paint()..color = const Color(0xFF43A047);
+      canvas.drawPath(leafLeft, leafFill);
+      canvas.drawPath(leafLeft, stroke..strokeWidth = 1.2);
+      canvas.drawPath(leafRight, leafFill);
+      canvas.drawPath(leafRight, stroke..strokeWidth = 1.2);
+      return;
+    }
 
     switch (plantId) {
       case 'borshchevik':
-        final stem = Paint()..color = const Color(0xFF43A047)..strokeWidth = 4.0..strokeCap = StrokeCap.round;
+        final stem = Paint()
+          ..color = const Color(0xFF43A047)
+          ..strokeWidth = 4.0
+          ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(w * 0.5, h * 0.90), Offset(w * 0.5, h * 0.32), stem);
         canvas.drawLine(Offset(w * 0.5, h * 0.55), Offset(w * 0.25, h * 0.40), stem..strokeWidth = 2.6);
         canvas.drawLine(Offset(w * 0.5, h * 0.50), Offset(w * 0.75, h * 0.38), stem);
@@ -1606,7 +1640,10 @@ class _PlantArtworkPainter extends CustomPainter {
         final stalk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, h * 0.48, w * 0.20, h * 0.42), const Radius.circular(5));
         canvas.drawRRect(stalk, Paint()..color = const Color(0xFFECEFF1));
         canvas.drawRRect(stalk, stroke);
-        final cap = Path()..moveTo(w * 0.14, h * 0.52)..cubicTo(w * 0.14, h * 0.16, w * 0.86, h * 0.16, w * 0.86, h * 0.52)..close();
+        final cap = Path()
+          ..moveTo(w * 0.14, h * 0.52)
+          ..cubicTo(w * 0.14, h * 0.16, w * 0.86, h * 0.16, w * 0.86, h * 0.52)
+          ..close();
         canvas.drawPath(cap, Paint()..color = const Color(0xFF6D4C41));
         canvas.drawPath(cap, stroke);
         final spotPaint = Paint()..color = const Color(0xFFFFF8E1);
@@ -1615,17 +1652,30 @@ class _PlantArtworkPainter extends CustomPainter {
         canvas.drawCircle(Offset(w * 0.68, h * 0.40), 2.6, spotPaint);
         break;
       case 'chili':
-        final pepper = Path()..moveTo(w * 0.38, h * 0.26)..cubicTo(w * 0.68, h * 0.24, w * 0.78, h * 0.58, w * 0.32, h * 0.88)..cubicTo(w * 0.46, h * 0.66, w * 0.48, h * 0.44, w * 0.38, h * 0.26)..close();
+        final pepper = Path()
+          ..moveTo(w * 0.38, h * 0.26)
+          ..cubicTo(w * 0.68, h * 0.24, w * 0.78, h * 0.58, w * 0.32, h * 0.88)
+          ..cubicTo(w * 0.46, h * 0.66, w * 0.48, h * 0.44, w * 0.38, h * 0.26)
+          ..close();
         canvas.drawPath(pepper, Paint()..color = const Color(0xFFE53935));
         canvas.drawPath(pepper, stroke);
-        final stemTop = Path()..moveTo(w * 0.36, h * 0.28)..lineTo(w * 0.28, h * 0.14)..lineTo(w * 0.46, h * 0.24)..close();
+        final stemTop = Path()
+          ..moveTo(w * 0.36, h * 0.28)
+          ..lineTo(w * 0.28, h * 0.14)
+          ..lineTo(w * 0.46, h * 0.24)
+          ..close();
         canvas.drawPath(stemTop, Paint()..color = const Color(0xFF43A047));
         canvas.drawPath(stemTop, stroke);
         break;
       case 'luk':
-        final gasGlow = Paint()..color = const Color(0xFFB59410).withValues(alpha: 0.45)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
+        final gasGlow = Paint()
+          ..color = const Color(0xFFB59410).withValues(alpha: 0.45)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7);
         canvas.drawCircle(Offset(w * 0.5, h * 0.62), 20, gasGlow);
-        final shoot = Paint()..color = const Color(0xFF66BB6A)..strokeWidth = 3.2..strokeCap = StrokeCap.round;
+        final shoot = Paint()
+          ..color = const Color(0xFF66BB6A)
+          ..strokeWidth = 3.2
+          ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(w * 0.46, h * 0.48), Offset(w * 0.34, h * 0.14), shoot);
         canvas.drawLine(Offset(w * 0.50, h * 0.48), Offset(w * 0.50, h * 0.10), shoot);
         canvas.drawLine(Offset(w * 0.54, h * 0.48), Offset(w * 0.66, h * 0.16), shoot);
@@ -1637,7 +1687,9 @@ class _PlantArtworkPainter extends CustomPainter {
         final orangeHole = Rect.fromCenter(center: Offset(w * 0.5, h * 0.84), width: 34, height: 12);
         canvas.drawOval(orangeHole, Paint()..color = const Color(0xFFFF6D00));
         canvas.drawOval(orangeHole, stroke..strokeWidth = 1.2);
-        final stalkPaint = Paint()..color = const Color(0xFF43A047)..strokeWidth = 2.0;
+        final stalkPaint = Paint()
+          ..color = const Color(0xFF43A047)
+          ..strokeWidth = 2.0;
         final purpleBud = Paint()..color = const Color(0xFFAB47BC);
         for (final dx in [-9.0, 0.0, 9.0]) {
           final bx = w * 0.5 + dx;
@@ -1652,13 +1704,17 @@ class _PlantArtworkPainter extends CustomPainter {
         final mainTrunk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.40, h * 0.16, w * 0.20, h * 0.74), const Radius.circular(9));
         final leftArm = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.20, h * 0.36, w * 0.22, w * 0.26), const Radius.circular(6));
         final rightArm = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.58, h * 0.28, w * 0.22, w * 0.26), const Radius.circular(6));
-        canvas.drawRRect(leftArm, blueCactus); canvas.drawRRect(leftArm, stroke);
-        canvas.drawRRect(rightArm, blueCactus); canvas.drawRRect(rightArm, stroke);
-        canvas.drawRRect(mainTrunk, blueCactus); canvas.drawRRect(mainTrunk, stroke);
+        canvas.drawRRect(leftArm, blueCactus);
+        canvas.drawRRect(leftArm, stroke);
+        canvas.drawRRect(rightArm, blueCactus);
+        canvas.drawRRect(rightArm, stroke);
+        canvas.drawRRect(mainTrunk, blueCactus);
+        canvas.drawRRect(mainTrunk, stroke);
         break;
       case 'zaedub':
         final trunk = RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.42, h * 0.54, w * 0.16, h * 0.36), const Radius.circular(3));
-        canvas.drawRRect(trunk, Paint()..color = const Color(0xFF5D4037)); canvas.drawRRect(trunk, stroke);
+        canvas.drawRRect(trunk, Paint()..color = const Color(0xFF5D4037));
+        canvas.drawRRect(trunk, stroke);
         final redLeaves = Paint()..color = const Color(0xFFC62828);
         canvas.drawCircle(Offset(w * 0.34, h * 0.44), 12, redLeaves);
         canvas.drawCircle(Offset(w * 0.66, h * 0.44), 12, redLeaves);
@@ -1666,24 +1722,56 @@ class _PlantArtworkPainter extends CustomPainter {
         canvas.drawCircle(Offset(w * 0.50, h * 0.30), 14, stroke..strokeWidth = 1.2);
         break;
       case 'kartofel':
-        final potatoPath = Path()..moveTo(w * 0.34, h * 0.20)..cubicTo(w * 0.68, h * 0.14, w * 0.78, h * 0.46, w * 0.66, h * 0.82)..cubicTo(w * 0.44, h * 0.92, w * 0.20, h * 0.74, w * 0.26, h * 0.40)..cubicTo(w * 0.28, h * 0.28, w * 0.30, h * 0.22, w * 0.34, h * 0.20)..close();
+        final potatoPath = Path()
+          ..moveTo(w * 0.34, h * 0.20)
+          ..cubicTo(w * 0.68, h * 0.14, w * 0.78, h * 0.46, w * 0.66, h * 0.82)
+          ..cubicTo(w * 0.44, h * 0.92, w * 0.20, h * 0.74, w * 0.26, h * 0.40)
+          ..cubicTo(w * 0.28, h * 0.28, w * 0.30, h * 0.22, w * 0.34, h * 0.20)
+          ..close();
         canvas.drawPath(potatoPath, Paint()..color = const Color(0xFF29B6F6));
         canvas.drawPath(potatoPath, stroke);
-        canvas.drawLine(Offset(w * 0.26, h * 0.52), Offset(w * 0.72, h * 0.52), Paint()..color = const Color(0xFF01579B)..strokeWidth = 1.6);
+        canvas.drawLine(
+          Offset(w * 0.26, h * 0.52),
+          Offset(w * 0.72, h * 0.52),
+          Paint()
+            ..color = const Color(0xFF01579B)
+            ..strokeWidth = 1.6,
+        );
         canvas.drawCircle(Offset(w * 0.42, h * 0.34), 1.5, Paint()..color = const Color(0xFF01579B));
         canvas.drawCircle(Offset(w * 0.56, h * 0.68), 1.5, Paint()..color = const Color(0xFF01579B));
         break;
       case 'liliya':
-        final lStem = Paint()..color = const Color(0xFF388E3C)..strokeWidth = 3.2..strokeCap = StrokeCap.round;
+        final lStem = Paint()
+          ..color = const Color(0xFF388E3C)
+          ..strokeWidth = 3.2
+          ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(w * 0.5, h * 0.90), Offset(w * 0.5, h * 0.14), lStem);
         final orangeBell = Paint()..color = const Color(0xFFFF6D00);
-        final leftBell = Path()..moveTo(w * 0.48, h * 0.34)..lineTo(w * 0.22, h * 0.54)..lineTo(w * 0.38, h * 0.58)..close();
-        final rightBell = Path()..moveTo(w * 0.52, h * 0.34)..lineTo(w * 0.78, h * 0.54)..lineTo(w * 0.62, h * 0.58)..close();
-        final centerBell = Path()..moveTo(w * 0.50, h * 0.36)..lineTo(w * 0.41, h * 0.62)..lineTo(w * 0.59, h * 0.62)..close();
-        canvas.drawPath(leftBell, orangeBell); canvas.drawPath(leftBell, stroke..strokeWidth = 1.1);
-        canvas.drawPath(rightBell, orangeBell); canvas.drawPath(rightBell, stroke);
-        canvas.drawPath(centerBell, orangeBell); canvas.drawPath(centerBell, stroke);
-        final crownLeaf = Paint()..color = const Color(0xFF66BB6A)..strokeWidth = 2.4..strokeCap = StrokeCap.round;
+        final leftBell = Path()
+          ..moveTo(w * 0.48, h * 0.34)
+          ..lineTo(w * 0.22, h * 0.54)
+          ..lineTo(w * 0.38, h * 0.58)
+          ..close();
+        final rightBell = Path()
+          ..moveTo(w * 0.52, h * 0.34)
+          ..lineTo(w * 0.78, h * 0.54)
+          ..lineTo(w * 0.62, h * 0.58)
+          ..close();
+        final centerBell = Path()
+          ..moveTo(w * 0.50, h * 0.36)
+          ..lineTo(w * 0.41, h * 0.62)
+          ..lineTo(w * 0.59, h * 0.62)
+          ..close();
+        canvas.drawPath(leftBell, orangeBell);
+        canvas.drawPath(leftBell, stroke..strokeWidth = 1.1);
+        canvas.drawPath(rightBell, orangeBell);
+        canvas.drawPath(rightBell, stroke);
+        canvas.drawPath(centerBell, orangeBell);
+        canvas.drawPath(centerBell, stroke);
+        final crownLeaf = Paint()
+          ..color = const Color(0xFF66BB6A)
+          ..strokeWidth = 2.4
+          ..strokeCap = StrokeCap.round;
         canvas.drawLine(Offset(w * 0.5, h * 0.24), Offset(w * 0.28, h * 0.12), crownLeaf);
         canvas.drawLine(Offset(w * 0.5, h * 0.22), Offset(w * 0.50, h * 0.08), crownLeaf);
         canvas.drawLine(Offset(w * 0.5, h * 0.24), Offset(w * 0.72, h * 0.12), crownLeaf);
@@ -1692,6 +1780,7 @@ class _PlantArtworkPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PlantArtworkPainter oldDelegate) => oldDelegate.plantId != plantId;
+  bool shouldRepaint(covariant _PlantArtworkPainter oldDelegate) =>
+      oldDelegate.plantId != plantId || oldDelegate.isSprout != isSprout;
 }
 
