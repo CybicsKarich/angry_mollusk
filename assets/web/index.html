@@ -3107,6 +3107,7 @@
         let crashCrashedState = false;
         let clickLimit = 15.00, clickEarnedThisHour = 0, clickResetTime = 0, totalClicks = 0;
         let dailyLastOpen = 0, promoLastTime = 0, medalCaseOpened = false, adsLastTime = 0;
+        let usedPromoCodes = [];
         let upLeftIdx = -1, upRightSkin = null, upChance = 0, upActive = false, bestUp = 0, bestCraft = 0, bestCrash = 0;
         let battleRounds = 1, battleUserSum = 0, battleBotSum = 0, battleItemsUser = [], battleItemsBot = [];
         let historyObtained = [];
@@ -4142,6 +4143,7 @@ function saveGame() {
         passStage2UnlockTime: passStage2UnlockTime,
         passCrash4xReached: passCrash4xReached,
         passTotalCasesSpent: passTotalCasesSpent,
+        usedPromoCodes: usedPromoCodes,
         crashHistory: crashHistory,
         passStage3UnlockTime: passStage3UnlockTime,
         passStage4UnlockTime: passStage4UnlockTime,
@@ -4230,6 +4232,7 @@ function loadGame() {
         if(s.bestUp !== undefined) bestUp = s.bestUp;
         if(s.clickEarnedThisHour !== undefined) clickEarnedThisHour = s.clickEarnedThisHour;
         if(s.clickResetTime !== undefined) clickResetTime = s.clickResetTime;
+        if(s.usedPromoCodes !== undefined) usedPromoCodes = s.usedPromoCodes;
         if(s.bestCraft !== undefined) bestCraft = s.bestCraft;
         if(s.bestCrash !== undefined) bestCrash = s.bestCrash;
         if(s.passStage3UnlockTime !== undefined) passStage3UnlockTime = s.passStage3UnlockTime;
@@ -5769,12 +5772,17 @@ function processPromoLogic(p) {
         }
     };
 
-    if (freeCaseCodes[code]) {
+        if (freeCaseCodes[code]) {
+        if (usedPromoCodes.includes(code)) {
+            showToast("⚠️ Этот промокод уже был использован!", "warn");
+            return;
+        }
         const cType = freeCaseCodes[code];
         if (cType === 'hacker') freeHackerOpens += 1;
         else if (cType === 'fortuna') freeFortunaOpens += 1;
         else if (cType === 'darknight') freeDarknightOpens += 1;
 
+        usedPromoCodes.push(code);
         markPromoUsed();
         updateUI();
         const caseLabel = cType === 'darknight' ? 'DARK NIGHT' : cType.toUpperCase();
@@ -5789,8 +5797,13 @@ function processPromoLogic(p) {
     }
 
     if (moneyCodes[code]) {
+        if (usedPromoCodes.includes(code)) {
+            showToast("⚠️ Этот промокод уже был использован!", "warn");
+            return;
+        }
         const r = moneyCodes[code];
         bal += r;
+        usedPromoCodes.push(code);
         markPromoUsed();
         updateUI();
         showToast(`💰 +${r}$`, "win");
