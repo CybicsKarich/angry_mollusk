@@ -87,6 +87,20 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   int _satiety = 0; // Текущая сытость Дона Моллюска (от 0 до 8)
   int? _selectedFeedSlot; // Выбранный слот рюкзака для кормления по тапу
   bool _isDraggingFoodOverMouth = false; // Навели ли растение пальцем на рот Моллюска
+    int _currentDay = 1; // Текущий день сюжета (от 1 до 7)
+  String _lastFedDateStr = ''; // Календарная дата (YYYY-MM-DD), когда Моллюск последний раз наелся (8/8)
+  List<int> _unlockedLoreDays = []; // Дни, для которых история уже открыта и записана в Дневник
+  bool _isLoreBubbleVisible = false; // Показано ли сейчас облако слов рядом с Доном Моллюском
+  int _loreBubblePage = 0; // Индекс текущего облака (0, 1, ...)
+  bool _isDiaryOpen = false; // Открыто ли окно Дневника
+
+  static const Map<int, List<String>> _loreDialoguesByDay = {
+    1: [
+      'Спасибо за то, что накормил. А знаешь, я никогда не хотел быть доном...',
+      'Я родился в обычной семье зелёных свиней, но с особенностями в виде этих клешней и щупалец. Меня буллили в школе. У меня почти не было друзей. И тогда у меня появилась мысль всем доказать! Тогда я начал изучать всякие умные книги, как противостоять кому-то и т.д. В это время , стоп... Я это всё вслух говорил? Ты же ничего не слышал? Проваливай отсюда!',
+    ],
+  };
+
 
 
   double _ivanBalance = 10.0;
@@ -193,6 +207,14 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     _tickTimer?.cancel();
     super.dispose();
   }
+   
+  String _todayDateKey() {
+    final now = DateTime.now();
+    final y = now.year.toString().padLeft(4, '0');
+    final m = now.month.toString().padLeft(2, '0');
+    final d = now.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
 
   Future<void> _loadGardenState() async {
     final prefs = await SharedPreferences.getInstance();
@@ -201,6 +223,22 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     final savedBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
     final savedSatiety = prefs.getInt('mollusk_garden_satiety') ?? 0;
+        final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
+    final savedLastFedDate = prefs.getString('mollusk_garden_last_fed_date') ?? '';
+    final savedUnlockedDays = prefs.getStringList('mollusk_garden_unlocked_days') ?? [];
+    final todayKey = _todayDateKey();
+
+    int loadedDay = savedDay.clamp(1, 7);
+    int loadedSatiety = savedSatiety.clamp(0, 8);
+
+    // Если игрок уже накормил Моллюска в прошлый календарный день и наступил новый день —
+    // сбрасываем сытость на 0/8 и переходим к следующему дню (до 7-го)
+    if (savedLastFedDate.isNotEmpty && savedLastFedDate != todayKey && loadedSatiety >= 8) {
+      loadedSatiety = 0;
+      if (loadedDay < 7) {
+        loadedDay += 1;
+      }
+    }
     final savedBag = prefs.getStringList('mollusk_garden_backpack');
       if (savedBag != null) {
         _backpack = savedBag.take(5).toList();
@@ -210,6 +248,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     setState(() {
       _ivanBalance = savedBal;
       _satiety = savedSatiety.clamp(0, 8);
+      _currentDay = loadedDay;
+      _lastFedDateStr = savedLastFedDate;
+      _satiety = loadedSatiety;
+      _unlockedLoreDays = savedUnlockedDays.map((e) => int.tryParse(e) ?? 0).where((e) => e > 0).toList();
       if (rawHoles != null) {
         try {
           final List<dynamic> decoded = jsonDecode(rawHoles);
@@ -223,6 +265,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
         } catch (_) {}
       }
     });
+    await _saveGardenState();
   }
 
   Future<void> _saveGardenState() async {
@@ -231,6 +274,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     final encoded = jsonEncode(_holes.map((e) => e?.toJson()).toList());
     await prefs.setString('mollusk_garden_holes_v1', encoded);
     await prefs.setInt('mollusk_garden_satiety', _satiety);
+        await prefs.setInt('mollusk_garden_day', _currentDay);
+    await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
+    await prefs.setStringList(
+      'mollusk_garden_unlocked_days',
+      _unlockedLoreDays.map((e) => e.toString()).toList(),
+    );
     await prefs.setStringList('mollusk_garden_backpack', _backpack);
   }
 
@@ -376,11 +425,26 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
     await _saveGardenState();
 
-    if (_satiety >= 8) {
+        final bool justReachedFull = (_satiety >= 8);
+    if (justReachedFull) {
+      setState(() {
+        _lastFedDateStr = _todayDateKey();
+        if (!_unlockedLoreDays.contains(_currentDay)) {
+          _unlockedLoreDays.add(_currentDay);
+        }
+        _loreBubblePage = 0;
+        _isLoreBubbleVisible = true;
+      });
+    }
+
+    await _saveGardenState();
+
+    if (justReachedFull) {
       _showGardenToast('Дон Моллюск наелся!', const Color(0xFFFF8F00));
     } else {
       _showGardenToast('Дон съел «$plantName» (+$addSat к сытости)!', const Color(0xFF2E7D32));
     }
+
   }
 
   String _formatDuration(int totalSeconds) {
@@ -405,6 +469,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           _isThroneRoom ? _buildThroneRoomView() : _buildGardenView(),
           if (_isShopOpen) _buildShopOverlay(),
           if (_isBackpackOpen) _buildBackpackOverlay(),
+          if (_isDiaryOpen) _buildDiaryOverlay(),
         ],
       ),
     );
@@ -1203,6 +1268,13 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   Widget _buildThroneRoomView() {
     return SizedBox.expand(
       child: Stack(
+        if (_isLoreBubbleVisible) _buildDonSpeechBubble(),
+        onPressed: () => setState(() => _isDiaryOpen = true),
+         else if (_satiety >= 8) {
+  setState(() {
+    _loreBubblePage = 0;
+    _isLoreBubbleVisible = true;
+  });
         children: [
           Positioned.fill(
             child: Container(
@@ -1506,6 +1578,248 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
+    // =========================================================================
+  // КОМИКСНОЕ ОБЛАКО СЛОВ ДОНА МОЛЛЮСКА (ЕДИНЫЙ РАЗМЕР И ШРИФТ + СТРЕЛОЧКА)
+  // =========================================================================
+  Widget _buildDonSpeechBubble() {
+    final pages = _loreDialoguesByDay[_currentDay] ??
+        ['Дон Моллюск задумчиво молчит, переваривая обед...'];
+    final safeIdx = _loreBubblePage.clamp(0, pages.length - 1);
+    final bool hasNext = safeIdx < pages.length - 1;
+
+    return Positioned(
+      right: 18,
+      top: 66,
+      child: SizedBox(
+        width: 275,
+        height: 168,
+        child: CustomPaint(
+          painter: _ThroneSpeechBubblePainter(),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 24, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Заголовок дня и индикатор страниц облака
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'ДЕНЬ $_currentDay • ДОН МОЛЛЮСК',
+                      style: const TextStyle(
+                        color: Color(0xFF4A148C),
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.6,
+                      ),
+                    ),
+                    Text(
+                      '${safeIdx + 1}/${pages.length}',
+                      style: const TextStyle(
+                        color: Colors.black54,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 5),
+
+                // Единый размер текста для всех облаков (с прокруткой, если фраза длинная)
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Text(
+                      pages[safeIdx],
+                      style: const TextStyle(
+                        color: Colors.black,
+                        fontSize: 11.0,
+                        fontWeight: FontWeight.w700,
+                        height: 1.25,
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Стрелочка переключения облака внизу
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        if (hasNext) {
+                          _loreBubblePage = safeIdx + 1;
+                        } else {
+                          _isLoreBubbleVisible = false;
+                          _loreBubblePage = 0;
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: hasNext ? const Color(0xFFFF8F00) : const Color(0xFF2E7D32),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            hasNext ? 'ДАЛЕЕ' : 'ПОНЯТНО',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 9.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            hasNext ? Icons.arrow_forward_rounded : Icons.check_rounded,
+                            color: Colors.white,
+                            size: 14,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================================
+  // МОДАЛЬНОЕ ОКНО ДНЕВНИКА ЛОРА (7 ДНЕЙ ИСТОРИЙ ДОНА МОЛЛЮСКА)
+  // =========================================================================
+  Widget _buildDiaryOverlay() {
+    final size = MediaQuery.of(context).size;
+
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => _isDiaryOpen = false),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.86),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
+                width: size.width * 0.84,
+                height: size.height * 0.86,
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF241E18), Color(0xFF120F0C)],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: const Color(0xFFFFD54F), width: 3),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 24)],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.menu_book_rounded, color: Color(0xFFFFD54F), size: 24),
+                        const SizedBox(width: 8),
+                        Text(
+                          'ДНЕВНИК ЛОРА (ДЕНЬ $_currentDay / 7)',
+                          style: const TextStyle(
+                            color: Color(0xFFFFD54F),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        const Spacer(),
+                        ElevatedButton.icon(
+                          onPressed: () => setState(() => _isDiaryOpen = false),
+                          icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                          label: const Text('ЗАКРЫТЬ', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD32F2F),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Colors.black, width: 1.5)),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Expanded(
+                      child: ListView.builder(
+                        physics: const BouncingScrollPhysics(),
+                        itemCount: 7,
+                        itemBuilder: (context, idx) {
+                          final dayNum = idx + 1;
+                          final bool isUnlocked = _unlockedLoreDays.contains(dayNum);
+                          final dayTexts = _loreDialoguesByDay[dayNum];
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: isUnlocked ? const Color(0xFF1B1712) : const Color(0xFF101216),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isUnlocked ? const Color(0xFFFFB300) : const Color(0xFF2C323D),
+                                width: isUnlocked ? 2 : 1.5,
+                              ),
+                            ),
+                            child: isUnlocked && dayTexts != null
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '📜 ДЕНЬ $dayNum — ОТКРОВЕНИЕ ДОНА МОЛЛЮСКА',
+                                        style: const TextStyle(
+                                          color: Color(0xFFFFD54F),
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w900,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        dayTexts.join('\n\n'),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      const Icon(Icons.lock_rounded, color: Colors.white38, size: 20),
+                                      const SizedBox(width: 10),
+                                      Text(
+                                        'ДЕНЬ $dayNum — Накормите Дона Моллюска до 8/8, чтобы открыть запись',
+                                        style: const TextStyle(
+                                          color: Colors.white38,
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildLargeRoyalThrone() {
     return SizedBox(
@@ -2190,3 +2504,32 @@ class _PlantArtworkPainter extends CustomPainter {
       oldDelegate.plantId != plantId || oldDelegate.isSprout != isSprout;
 }
 
+class _ThroneSpeechBubblePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final fillPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    final borderPaint = Paint()
+      ..color = Colors.black
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+
+    final bodyRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width - 12, size.height),
+      const Radius.circular(16),
+    );
+
+    final path = Path()..addRRect(bodyRect);
+    // Хвостик облачка влево-вниз в сторону Дона Моллюска
+    path.moveTo(0, size.height * 0.56);
+    path.lineTo(-16, size.height * 0.72);
+    path.lineTo(0, size.height * 0.72);
+
+    canvas.drawPath(path, fillPaint);
+    canvas.drawPath(path, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
