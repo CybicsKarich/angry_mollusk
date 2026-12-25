@@ -94,21 +94,39 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   int _loreBubblePage = 0; // Индекс текущего облака (0, 1, ...)
   bool _isDiaryOpen = false; // Открыто ли окно Дневника
   bool _isPhotoFullscreen = false; // Открыто ли фото открытия завода IvanDrop на весь экран
+  String _playerMolluskAlias = ''; // Имя, которое игрок дал Дону Моллюску на 4-й день (до 10 символов)
+  bool _isNameInputOpen = false; // Показано ли окно ввода имени на 4-й день
+  final TextEditingController _molluskNameController = TextEditingController();
 
-    static const Map<int, List<String>> _loreDialoguesByDay = {
-    1: [
-      'Спасибо за то, что накормил. А знаешь, я никогда не хотел быть доном...',
-      'Я родился в обычной семье зелёных свиней, но с особенностями в виде этих клешней и щупалец. Меня буллили в школе. У меня почти не было друзей. И тогда у меня появилась мысль всем доказать! Тогда я начал изучать всякие умные книги, как противостоять кому-то и т.д. В это время , стоп... Я это всё вслух говорил? Ты же ничего не слышал? Проваливай отсюда!',
-    ],
-    2: [
-      'Эх, недавно пересматривал старые фото, такой момент нашёл! Открытие завода ivandrop. Я тогда все деньги туда вложил... Думал компанию большую открою...',
-      'А в итоге, эх. Стоп, опять я разговорился, пока.',
-    ],
-    3: [
-      'Что я там тебе наговорил? Про моё юношество вроде. Я начал всякие книжки читать и по телевизору смотрел про начало похождений уже легендарного генерала Свиноматкина. И решил вместе с ним куда-то пойти. Пробиться, так сказать.',
-      'Он, увидев мои особенности, даже смеяться не стал. Единственный мой друг... Что-то я опять заболтался, пока.',
-    ],
-  };
+
+    List<String>? _getLorePagesForDay(int day) {
+    final alias = _playerMolluskAlias.trim().isEmpty ? 'Дон Моллюск' : _playerMolluskAlias.trim();
+    switch (day) {
+      case 1:
+        return const [
+          'Спасибо за то, что накормил. А знаешь, я никогда не хотел быть доном...',
+          'Я родился в обычной семье зелёных свиней, но с особенностями в виде этих клешней и щупалец. Меня буллили в школе. У меня почти не было друзей. И тогда у меня появилась мысль всем доказать! Тогда я начал изучать всякие умные книги, как противостоять кому-то и т.д. В это время , стоп... Я это всё вслух говорил? Ты же ничего не слышал? Проваливай отсюда!',
+        ];
+      case 2:
+        return const [
+          'Эх, недавно пересматривал старые фото, такой момент нашёл! Открытие завода ivandrop. Я тогда все деньги туда вложил... Думал компанию большую открою...',
+          'А в итоге, эх. Стоп, опять я разговорился, пока.',
+        ];
+      case 3:
+        return const [
+          'Что я там тебе наговорил? Про моё юношество вроде. Я начал всякие книжки читать и по телевизору смотрел про начало похождений уже легендарного генерала Свиноматкина. И решил вместе с ним куда-то пойти. Пробиться, так сказать.',
+          'Он, увидев мои особенности, даже смеяться не стал. Единственный мой друг... Что-то я опять заболтался, пока.',
+        ];
+      case 4:
+        return [
+          'Эх, болтливое я существо. А кстати, кто я ? Как ты думаешь?',
+          'Зачем я, точнее $alias, пошёл тогда со Свиноматкиным. Свергнуть престол! И что, сверг! Стал новым боссом свиней. Я тогда всё думал, почему не Свиноматкин? Потом понял, теперь я за всё отвечаю, все идут ко мне и на меня. Конечно при мне свиньи поднялись. Ведь я превосходно умею вра... Опять заболтался, давай, пока.',
+        ];
+      default:
+        return null;
+    }
+  }
+
 
   double _ivanBalance = 10.0;
   // 6 лунок грядки: 0,1,2 — верхний ряд (слева направо); 3,4,5 — нижний ряд (слева направо)
@@ -209,11 +227,13 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     });
   }
 
-  @override
+    @override
   void dispose() {
     _tickTimer?.cancel();
+    _molluskNameController.dispose();
     super.dispose();
   }
+
    
   String _todayDateKey() {
     final now = DateTime.now();
@@ -228,9 +248,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     if (!mounted) return;
 
     final savedBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
+    final savedAlias = prefs.getString('mollusk_garden_player_alias') ?? '';
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
     final savedSatiety = prefs.getInt('mollusk_garden_satiety') ?? 0;
-        final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
+    final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
     final savedLastFedDate = prefs.getString('mollusk_garden_last_fed_date') ?? '';
     final savedUnlockedDays = prefs.getStringList('mollusk_garden_unlocked_days') ?? [];
     final todayKey = _todayDateKey();
@@ -255,6 +276,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     setState(() {
       _ivanBalance = savedBal;
       _satiety = savedSatiety.clamp(0, 8);
+      _playerMolluskAlias = savedAlias;
       _currentDay = loadedDay;
       _lastFedDateStr = savedLastFedDate;
       _satiety = loadedSatiety;
@@ -280,8 +302,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setDouble('ivandrop_shared_balance', _ivanBalance);
     final encoded = jsonEncode(_holes.map((e) => e?.toJson()).toList());
     await prefs.setString('mollusk_garden_holes_v1', encoded);
+    await prefs.setString('mollusk_garden_player_alias', _playerMolluskAlias);
     await prefs.setInt('mollusk_garden_satiety', _satiety);
-        await prefs.setInt('mollusk_garden_day', _currentDay);
+    await prefs.setInt('mollusk_garden_day', _currentDay);
     await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
     await prefs.setStringList(
       'mollusk_garden_unlocked_days',
@@ -478,7 +501,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           if (_isBackpackOpen) _buildBackpackOverlay(),
           if (_isDiaryOpen) _buildDiaryOverlay(),
           if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
-        ],
+         if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
+      ],
       ),
     );
   }
@@ -1123,6 +1147,117 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
+   // =========================================================================
+  // ОКНО ВВОДА ИМЕНИ ДЛЯ МОЛЛЮСКА (ДЕНЬ 4, МАКСИМУМ 10 СИМВОЛОВ)
+  // =========================================================================
+  Widget _buildMolluskNameInputOverlay() {
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.86),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Center(
+          child: Container(
+            width: 340,
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF1F242E), Color(0xFF101318)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFFFD54F), width: 2.5),
+              boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'КТО ОН ДЛЯ ТЕБЯ?',
+                  style: TextStyle(
+                    color: Color(0xFFFFD54F),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'Назови Моллюска (максимум 10 символов):',
+                  style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _molluskNameController,
+                  autofocus: true,
+                  maxLength: 10,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                  ),
+                  decoration: InputDecoration(
+                    counterStyle: const TextStyle(color: Colors.white54, fontSize: 10),
+                    hintText: 'Например: Босс',
+                    hintStyle: const TextStyle(color: Colors.white24, fontSize: 14),
+                    filled: true,
+                    fillColor: const Color(0xFF0A0C10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFFF8F00), width: 2),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
+                    ),
+                  ),
+                  onSubmitted: (_) => _confirmMolluskAlias(),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 38,
+                  child: ElevatedButton(
+                    onPressed: _confirmMolluskAlias,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(color: Colors.black, width: 1.5),
+                      ),
+                    ),
+                    child: const Text(
+                      'ОТВЕТИТЬ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmMolluskAlias() async {
+    final raw = _molluskNameController.text.trim();
+    final chosen = raw.isEmpty ? 'Дон' : (raw.length > 10 ? raw.substring(0, 10) : raw);
+    setState(() {
+      _playerMolluskAlias = chosen;
+      _isNameInputOpen = false;
+      _loreBubblePage = 1;
+    });
+    await _saveGardenState();
+  }
+
   Widget _buildShopPlantCard(GardenPlantDef plant) {
     final bool isLegendary = plant.price >= 100000;
     final bool isRare = plant.price >= 6000 && plant.price < 100000;
@@ -1629,7 +1764,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   // КОМИКСНОЕ ОБЛАКО СЛОВ ДОНА МОЛЛЮСКА (ЕДИНЫЙ РАЗМЕР И ШРИФТ + СТРЕЛОЧКА)
   // =========================================================================
   Widget _buildDonSpeechBubble() {
-    final pages = _loreDialoguesByDay[_currentDay] ??
+    final pages = _getLorePagesForDay(_currentDay) ??
         ['Дон Моллюск задумчиво молчит, переваривая обед...'];
     final safeIdx = _loreBubblePage.clamp(0, pages.length - 1);
     final bool hasNext = safeIdx < pages.length - 1;
@@ -1692,7 +1827,13 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                 Align(
                   alignment: Alignment.bottomRight,
                   child: GestureDetector(
-                    onTap: () {
+                       onTap: () {
+                      // На 4-й день после первого облака открываем клавиатуру для ввода имени Моллюска
+                      if (_currentDay == 4 && safeIdx == 0 && _playerMolluskAlias.isEmpty) {
+                        _molluskNameController.clear();
+                        setState(() => _isNameInputOpen = true);
+                        return;
+                      }
                       setState(() {
                         if (hasNext) {
                           _loreBubblePage = safeIdx + 1;
@@ -1804,7 +1945,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                         itemBuilder: (context, idx) {
                           final dayNum = idx + 1;
                           final bool isUnlocked = _unlockedLoreDays.contains(dayNum);
-                          final dayTexts = _loreDialoguesByDay[dayNum];
+                          final dayTexts = _getLorePagesForDay(dayNum);
 
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10),
