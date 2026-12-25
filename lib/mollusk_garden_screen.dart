@@ -1377,8 +1377,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
             ),
           ),
 
-                    // СТАРОЕ ФОТО ОТКРЫТИЯ ЗАВОДА IVANDROP НА ПОЛУ РЯДОМ С ТРОНОМ (СО 2-ГО ДНЯ)
-          if (_currentDay >= 2 || _unlockedLoreDays.contains(2))
+                        // СТАРОЕ ФОТО ОТКРЫТИЯ ЗАВОДА IVANDROP НА ПОЛУ РЯДОМ С ТРОНОМ (ТОЛЬКО КОГДА ДОН НАЕЛСЯ НА 2-Й ДЕНЬ)
+          if (_unlockedLoreDays.contains(2))
             Positioned(
               bottom: 14,
               right: MediaQuery.of(context).size.width * 0.25,
