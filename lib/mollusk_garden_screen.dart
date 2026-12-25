@@ -1262,7 +1262,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
 
 
-    // =========================================================================
+      // =========================================================================
   // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА (КОРМЛЕНИЕ ТАПОМ И ПЕРЕТАСКИВАНИЕМ)
   // =========================================================================
   Widget _buildThroneRoomView() {
@@ -1329,16 +1329,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                             onTap: () {
                               if (_selectedFeedSlot != null) {
                                 _feedDonMollusk(_selectedFeedSlot!);
-                              }
-                              if (_selectedFeedSlot != null) {
-                                _feedDonMollusk(_selectedFeedSlot!);
                               } else if (_satiety >= 8) {
                                 setState(() {
                                   _loreBubblePage = 0;
                                   _isLoreBubbleVisible = true;
                                 });
                               } else if (_backpack.isNotEmpty) {
-                                else if (_backpack.isNotEmpty) {
                                 _showGardenToast('Выберите растение в рюкзаке слева или перетащите его ко рту Дона!', const Color(0xFF5C6BC0));
                               } else {
                                 _showGardenToast('🌱 Вырастите растения на грядке и соберите их в рюкзак!', const Color(0xFF455A64));
@@ -1444,7 +1440,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                       _selectedFeedSlot = null;
                       _isThroneRoom = false;
                     }),
-                    onPressed: () => setState(() => _isDiaryOpen = true),
                     icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
                     label: const Text('В ОГОРОД', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                     style: ElevatedButton.styleFrom(
@@ -1454,7 +1449,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     ),
                   ),
                   ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: () => setState(() => _isDiaryOpen = true),
                     icon: const Icon(Icons.menu_book_rounded, color: Colors.black, size: 20),
                     label: const Text('ДНЕВНИК', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13)),
                     style: ElevatedButton.styleFrom(
@@ -1574,11 +1569,14 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               ),
             ),
           ),
-        if (_isLoreBubbleVisible) _buildDonSpeechBubble(),
+
+          // КОМИКСНОЕ ОБЛАКО СЛОВ ДОНА МОЛЛЮСКА
+          if (_isLoreBubbleVisible) _buildDonSpeechBubble(),
         ],
       ),
     );
   }
+
 
     // =========================================================================
   // КОМИКСНОЕ ОБЛАКО СЛОВ ДОНА МОЛЛЮСКА (ЕДИНЫЙ РАЗМЕР И ШРИФТ + СТРЕЛОЧКА)
