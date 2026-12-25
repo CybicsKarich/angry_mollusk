@@ -84,6 +84,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   bool _isShovelSelected = false;
   bool _isBackpackOpen = false;
   List<String> _backpack = [];
+  int _satiety = 0; // Текущая сытость Дона Моллюска (от 0 до 8)
+  int? _selectedFeedSlot; // Выбранный слот рюкзака для кормления по тапу
+  bool _isDraggingFoodOverMouth = false; // Навели ли растение пальцем на рот Моллюска
+
 
   double _ivanBalance = 10.0;
   // 6 лунок грядки: 0,1,2 — верхний ряд (слева направо); 3,4,5 — нижний ряд (слева направо)
@@ -196,6 +200,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
     final savedBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
+    final savedSatiety = prefs.getInt('mollusk_garden_satiety') ?? 0;
     final savedBag = prefs.getStringList('mollusk_garden_backpack');
       if (savedBag != null) {
         _backpack = savedBag.take(5).toList();
@@ -204,6 +209,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
     setState(() {
       _ivanBalance = savedBal;
+      _satiety = savedSatiety.clamp(0, 8);
       if (rawHoles != null) {
         try {
           final List<dynamic> decoded = jsonDecode(rawHoles);
@@ -224,6 +230,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setDouble('ivandrop_shared_balance', _ivanBalance);
     final encoded = jsonEncode(_holes.map((e) => e?.toJson()).toList());
     await prefs.setString('mollusk_garden_holes_v1', encoded);
+    await prefs.setInt('mollusk_garden_satiety', _satiety);
     await prefs.setStringList('mollusk_garden_backpack', _backpack);
   }
 
@@ -346,6 +353,35 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     }
   }
 
+    Future<void> _feedDonMollusk(int slotIndex) async {
+    if (slotIndex < 0 || slotIndex >= _backpack.length) return;
+
+    if (_satiety >= 8) {
+      setState(() => _selectedFeedSlot = null);
+      _showGardenToast('😋 Дон Моллюск уже наелся (8/8)!', const Color(0xFFFF8F00));
+      return;
+    }
+
+    final plantId = _backpack[slotIndex];
+    final def = _findPlantDef(plantId);
+    final int addSat = def?.satiety ?? 1;
+    final String plantName = def?.name ?? 'Растение';
+
+    setState(() {
+      _backpack.removeAt(slotIndex);
+      _satiety = min(8, _satiety + addSat);
+      _selectedFeedSlot = null;
+      _isDraggingFoodOverMouth = false;
+    });
+
+    await _saveGardenState();
+
+    if (_satiety >= 8) {
+      _showGardenToast('Дон Моллюск наелся!', const Color(0xFFFF8F00));
+    } else {
+      _showGardenToast('Дон съел «$plantName» (+$addSat к сытости)!', const Color(0xFF2E7D32));
+    }
+  }
 
   String _formatDuration(int totalSeconds) {
     final clamped = max(0, totalSeconds);
@@ -1161,8 +1197,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
 
 
 
-  // =========================================================================
-  // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА
+    // =========================================================================
+  // ЛОКАЦИЯ 2: ТРОННЫЙ ЗАЛ ДОНА МОЛЛЮСКА (КОРМЛЕНИЕ ТАПОМ И ПЕРЕТАСКИВАНИЕМ)
   // =========================================================================
   Widget _buildThroneRoomView() {
     return SizedBox.expand(
@@ -1193,14 +1229,16 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
             height: 34,
             child: CustomPaint(painter: _GardenThroneFloorPainter()),
           ),
+
+          // БОЛЬШОЙ ТРОН И ДОН МОЛЛЮСК (ПРИЁМНАЯ ЗОНА ДЛЯ КОРМЛЕНИЯ)
           Positioned(
             bottom: 22,
             left: 0,
             right: 0,
             child: Center(
               child: SizedBox(
-                width: 165,
-                height: 195,
+                width: 175,
+                height: 200,
                 child: Stack(
                   alignment: Alignment.bottomCenter,
                   clipBehavior: Clip.none,
@@ -1208,43 +1246,107 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     _buildLargeRoyalThrone(),
                     Positioned(
                       bottom: 24,
-                      child: _buildSittingDonMollusk(115),
+                      child: DragTarget<int>(
+                        onWillAcceptWithDetails: (details) {
+                          setState(() => _isDraggingFoodOverMouth = true);
+                          return true;
+                        },
+                        onLeave: (_) {
+                          setState(() => _isDraggingFoodOverMouth = false);
+                        },
+                        onAcceptWithDetails: (details) {
+                          _feedDonMollusk(details.data);
+                        },
+                        builder: (context, candidateData, rejectedData) {
+                          final bool isHighlight =
+                              _isDraggingFoodOverMouth || _selectedFeedSlot != null;
+                          return GestureDetector(
+                            onTap: () {
+                              if (_selectedFeedSlot != null) {
+                                _feedDonMollusk(_selectedFeedSlot!);
+                              } else if (_satiety >= 8) {
+                                _showGardenToast('Дон Моллюск наелся!', const Color(0xFFFF8F00));
+                              } else if (_backpack.isNotEmpty) {
+                                _showGardenToast('Выберите растение в рюкзаке слева или перетащите его ко рту Дона!', const Color(0xFF5C6BC0));
+                              } else {
+                                _showGardenToast('🌱 Вырастите растения на грядке и соберите их в рюкзак!', const Color(0xFF455A64));
+                              }
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                boxShadow: isHighlight
+                                    ? [
+                                        BoxShadow(
+                                          color: const Color(0xFFFFD54F).withValues(alpha: 0.55),
+                                          blurRadius: 24,
+                                          spreadRadius: 4,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: _buildSittingDonMollusk(
+                                115,
+                                mouthOpen: _isDraggingFoodOverMouth || _selectedFeedSlot != null,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
+
+          // ШКАЛА СЫТОСТИ НАД ДОНОМ МОЛЛЮСКОМ (0..8 / 8)
           Positioned(
             top: 12,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                width: 240,
+                width: 248,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
                   color: const Color(0xFF12151C).withValues(alpha: 0.92),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFFB300), width: 2),
+                  border: Border.all(
+                    color: _satiety >= 8 ? const Color(0xFF2ECC71) : const Color(0xFFFFB300),
+                    width: 2,
+                  ),
                   boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 8)],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
-                      'СЫТОСТЬ ДОНА: 0 / 8',
-                      style: TextStyle(color: Color(0xFFFFD54F), fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.0),
+                    Text(
+                      _satiety >= 8 ? 'ДОН МОЛЛЮСК НАЕЛСЯ! (8 / 8)' : 'СЫТОСТЬ ДОНА: $_satiety / 8',
+                      style: TextStyle(
+                        color: _satiety >= 8 ? const Color(0xFF2ECC71) : const Color(0xFFFFD54F),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.9,
+                      ),
                     ),
                     const SizedBox(height: 5),
                     Row(
                       children: List.generate(8, (idx) {
+                        final bool filled = idx < _satiety;
                         return Expanded(
                           child: Container(
                             height: 10,
                             margin: const EdgeInsets.symmetric(horizontal: 1.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF262B36),
+                              gradient: filled
+                                  ? const LinearGradient(
+                                      colors: [Color(0xFFFFB300), Color(0xFF2ECC71)],
+                                    )
+                                  : null,
+                              color: filled ? null : const Color(0xFF262B36),
                               borderRadius: BorderRadius.circular(3),
                               border: Border.all(color: Colors.black, width: 1),
                             ),
@@ -1257,6 +1359,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               ),
             ),
           ),
+
+          // ВЕРХНЯЯ ПАНЕЛЬ: Кнопка «В ОГОРОД» слева и «ДНЕВНИК» справа
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1264,7 +1368,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   ElevatedButton.icon(
-                    onPressed: () => setState(() => _isThroneRoom = false),
+                    onPressed: () => setState(() {
+                      _selectedFeedSlot = null;
+                      _isThroneRoom = false;
+                    }),
                     icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
                     label: const Text('В ОГОРОД', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                     style: ElevatedButton.styleFrom(
@@ -1287,6 +1394,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               ),
             ),
           ),
+
+          // СЛЕВА ПО ВЕРТИКАЛИ: ИНВЕНТАРЬ (РЮКЗАК) — ТАП ИЛИ ПЕРЕТАСКИВАНИЕ МОДЕЛЬКИ КО РТУ МОЛЛЮСКА
           Positioned(
             left: 16,
             top: 64,
@@ -1308,25 +1417,82 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     ...List.generate(5, (slotIdx) {
                       final bool hasItem = slotIdx < _backpack.length;
                       final String? pId = hasItem ? _backpack[slotIdx] : null;
-                      return Container(
-                        width: 40,
-                        height: 40,
+                      final bool isSelected = _selectedFeedSlot == slotIdx;
+
+                      if (!hasItem || pId == null) {
+                        return Container(
+                          width: 42,
+                          height: 42,
+                          margin: const EdgeInsets.symmetric(vertical: 2.5),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0B0D12),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFF394252), width: 1.5),
+                          ),
+                          child: const Center(
+                            child: Icon(Icons.eco_outlined, color: Colors.white12, size: 18),
+                          ),
+                        );
+                      }
+
+                      final slotBox = Container(
+                        width: 42,
+                        height: 42,
                         margin: const EdgeInsets.symmetric(vertical: 2.5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0B0D12),
+                          color: isSelected ? const Color(0xFF1E293B) : const Color(0xFF0B0D12),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: hasItem ? const Color(0xFF4FC3F7) : const Color(0xFF394252),
-                            width: 1.5,
+                            color: isSelected ? const Color(0xFFFFD54F) : const Color(0xFF4FC3F7),
+                            width: isSelected ? 2.4 : 1.5,
                           ),
+                          boxShadow: isSelected
+                              ? [const BoxShadow(color: Color(0x88FFD54F), blurRadius: 8)]
+                              : null,
                         ),
                         child: Center(
-                          child: pId != null
-                              ? CustomPaint(
-                                  size: const Size(28, 32),
-                                  painter: _PlantArtworkPainter(plantId: pId, isSprout: false),
-                                )
-                              : const Icon(Icons.eco_outlined, color: Colors.white12, size: 18),
+                          child: CustomPaint(
+                            size: const Size(30, 34),
+                            painter: _PlantArtworkPainter(plantId: pId, isSprout: false),
+                          ),
+                        ),
+                      );
+
+                      return Draggable<int>(
+                        data: slotIdx,
+                        onDragStarted: () {
+                          setState(() => _selectedFeedSlot = slotIdx);
+                        },
+                        onDragEnd: (_) {
+                          if (mounted) {
+                            setState(() => _isDraggingFoodOverMouth = false);
+                          }
+                        },
+                        feedback: Material(
+                          color: Colors.transparent,
+                          child: SizedBox(
+                            width: 56,
+                            height: 62,
+                            child: CustomPaint(
+                              painter: _PlantArtworkPainter(plantId: pId, isSprout: false),
+                            ),
+                          ),
+                        ),
+                        childWhenDragging: Opacity(
+                          opacity: 0.3,
+                          child: slotBox,
+                        ),
+                        child: GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedFeedSlot = (_selectedFeedSlot == slotIdx) ? null : slotIdx;
+                            });
+                            if (_selectedFeedSlot != null) {
+                              final def = _findPlantDef(pId);
+                              _showGardenToast('Выбрано «${def?.name ?? 'растение'}». Нажмите на рот Дона Моллюска!', const Color(0xFF1565C0));
+                            }
+                          },
+                          child: slotBox,
                         ),
                       );
                     }),
@@ -1339,6 +1505,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
+
 
   Widget _buildLargeRoyalThrone() {
     return SizedBox(
@@ -1402,7 +1569,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     );
   }
 
-  Widget _buildSittingDonMollusk(double size) {
+    Widget _buildSittingDonMollusk(double size, {bool mouthOpen = false}) {
     return SizedBox(
       width: size,
       height: size,
@@ -1440,8 +1607,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               ),
             ),
           ),
-          Positioned(bottom: size * 0.14, left: -size * 0.02, child: Transform.rotate(angle: -0.1, child: CustomPaint(size: Size(size * 0.34, size * 0.34), painter: _GardenClawPainter(isOpen: false)))),
-          Positioned(bottom: size * 0.14, right: -size * 0.02, child: Transform.rotate(angle: 0.1, child: CustomPaint(size: Size(size * 0.34, size * 0.34), painter: _GardenClawPainter(isOpen: false)))),
+          Positioned(bottom: size * 0.14, left: -size * 0.02, child: Transform.rotate(angle: -0.1, child: CustomPaint(size: Size(size * 0.34, size * 0.34), painter: _GardenClawPainter(isOpen: mouthOpen)))),
+          Positioned(bottom: size * 0.14, right: -size * 0.02, child: Transform.rotate(angle: 0.1, child: CustomPaint(size: Size(size * 0.34, size * 0.34), painter: _GardenClawPainter(isOpen: mouthOpen)))),
           Positioned(top: -size * 0.12, left: size * 0.33, child: CustomPaint(size: Size(size * 0.34, size * 0.34), painter: _GardenClawPainter(isOpen: true))),
           Container(
             width: size * 0.70,
@@ -1453,10 +1620,30 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3))],
             ),
             child: ClipOval(
-              child: Image.asset(
-                'assets/images/maksim_boss.png',
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(color: const Color(0xFF558B2F)),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Image.asset(
+                    'assets/images/maksim_boss.png',
+                    fit: BoxFit.cover,
+                    width: size * 0.70,
+                    height: size * 0.70,
+                    errorBuilder: (context, error, stackTrace) => Container(color: const Color(0xFF558B2F)),
+                  ),
+                  if (mouthOpen)
+                    Positioned(
+                      bottom: size * 0.11,
+                      child: Container(
+                        width: size * 0.24,
+                        height: size * 0.15,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2B0909),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.black, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ),
