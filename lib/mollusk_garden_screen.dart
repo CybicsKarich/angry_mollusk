@@ -93,13 +93,19 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   bool _isLoreBubbleVisible = false; // Показано ли сейчас облако слов рядом с Доном Моллюском
   int _loreBubblePage = 0; // Индекс текущего облака (0, 1, ...)
   bool _isDiaryOpen = false; // Открыто ли окно Дневника
+  bool _isPhotoFullscreen = false; // Открыто ли фото открытия завода IvanDrop на весь экран
 
-  static const Map<int, List<String>> _loreDialoguesByDay = {
+    static const Map<int, List<String>> _loreDialoguesByDay = {
     1: [
       'Спасибо за то, что накормил. А знаешь, я никогда не хотел быть доном...',
       'Я родился в обычной семье зелёных свиней, но с особенностями в виде этих клешней и щупалец. Меня буллили в школе. У меня почти не было друзей. И тогда у меня появилась мысль всем доказать! Тогда я начал изучать всякие умные книги, как противостоять кому-то и т.д. В это время , стоп... Я это всё вслух говорил? Ты же ничего не слышал? Проваливай отсюда!',
     ],
+    2: [
+      'Эх, недавно пересматривал старые фото, такой момент нашёл! Открытие завода ivandrop. Я тогда все деньги туда вложил... Думал компанию большую открою...',
+      'А в итоге, эх. Стоп, опять я разговорился, пока.',
+    ],
   };
+
 
 
 
@@ -465,11 +471,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0A0E),
       body: Stack(
-        children: [
+      children: [
           _isThroneRoom ? _buildThroneRoomView() : _buildGardenView(),
           if (_isShopOpen) _buildShopOverlay(),
           if (_isBackpackOpen) _buildBackpackOverlay(),
           if (_isDiaryOpen) _buildDiaryOverlay(),
+          if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
         ],
       ),
     );
@@ -1370,6 +1377,45 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
             ),
           ),
 
+                    // СТАРОЕ ФОТО ОТКРЫТИЯ ЗАВОДА IVANDROP НА ПОЛУ РЯДОМ С ТРОНОМ (СО 2-ГО ДНЯ)
+          if (_currentDay >= 2 || _unlockedLoreDays.contains(2))
+            Positioned(
+              bottom: 14,
+              right: MediaQuery.of(context).size.width * 0.25,
+              child: GestureDetector(
+                onTap: () => setState(() => _isPhotoFullscreen = true),
+                child: Transform.rotate(
+                  angle: -0.18,
+                  child: Container(
+                    width: 68,
+                    height: 46,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5F0E1),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: Colors.black, width: 1.5),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 4)),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(2),
+                      child: Image.asset(
+                        'assets/images/ivandrop_opening.png',
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) => Container(
+                          color: const Color(0xFF263238),
+                          child: const Center(
+                            child: Icon(Icons.photo_camera_back_rounded, color: Color(0xFFFFD54F), size: 20),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
           // ШКАЛА СЫТОСТИ НАД ДОНОМ МОЛЛЮСКОМ (0..8 / 8)
           Positioned(
             top: 12,
@@ -1771,26 +1817,63 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                               ),
                             ),
                             child: isUnlocked && dayTexts != null
-                                ? Column(
+                                ? Row(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        '📜 ДЕНЬ $dayNum — ОТКРОВЕНИЕ ДОНА МОЛЛЮСКА',
-                                        style: const TextStyle(
-                                          color: Color(0xFFFFD54F),
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w900,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              '📜 ДЕНЬ $dayNum — ОТКРОВЕНИЕ ДОНА МОЛЛЮСКА',
+                                              style: const TextStyle(
+                                                color: Color(0xFFFFD54F),
+                                                fontSize: 12.5,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              dayTexts.join('\n\n'),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                                height: 1.35,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        dayTexts.join('\n\n'),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          height: 1.35,
+                                      if (dayNum == 2) ...[
+                                        const SizedBox(width: 12),
+                                        GestureDetector(
+                                          onTap: () => setState(() => _isPhotoFullscreen = true),
+                                          child: Container(
+                                            width: 112,
+                                            height: 76,
+                                            padding: const EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF5F0E1),
+                                              borderRadius: BorderRadius.circular(6),
+                                              border: Border.all(color: const Color(0xFFFFD54F), width: 1.8),
+                                              boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6)],
+                                            ),
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(3),
+                                              child: Image.asset(
+                                                'assets/images/ivandrop_opening.png',
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (context, error, stackTrace) => Container(
+                                                  color: const Color(0xFF263238),
+                                                  child: const Center(
+                                                    child: Icon(Icons.photo_rounded, color: Color(0xFFFFD54F), size: 26),
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ],
                                   )
                                 : Row(
@@ -1812,6 +1895,54 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+    // =========================================================================
+  // ПОЛНОЭКРАННЫЙ ПРОСМОТР ФОТО ОТКРЫТИЯ ЗАВОДА IVANDROP (ПОВТОРНЫЙ ТАП — ВЕРНУТЬ)
+  // =========================================================================
+  Widget _buildFullscreenPhotoOverlay() {
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => _isPhotoFullscreen = false),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.94),
+          padding: const EdgeInsets.all(18),
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 760, maxHeight: 420),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F0E1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 3),
+                boxShadow: const [
+                  BoxShadow(color: Colors.black, blurRadius: 30, spreadRadius: 6),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/images/ivandrop_opening.png',
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    width: 420,
+                    height: 240,
+                    color: const Color(0xFF1F242E),
+                    child: const Center(
+                      child: Text(
+                        'Фото открытия завода IvanDrop\n(assets/images/ivandrop_opening.png)',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Color(0xFFFFD54F), fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
