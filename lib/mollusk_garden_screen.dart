@@ -1620,30 +1620,20 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 6, offset: Offset(0, 3))],
             ),
             child: ClipOval(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/maksim_boss.png',
-                    fit: BoxFit.cover,
-                    width: size * 0.70,
-                    height: size * 0.70,
-                    errorBuilder: (context, error, stackTrace) => Container(color: const Color(0xFF558B2F)),
-                  ),
-                  if (mouthOpen)
-                    Positioned(
-                      bottom: size * 0.11,
-                      child: Container(
-                        width: size * 0.24,
-                        height: size * 0.15,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2B0909),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.black, width: 1.5),
-                        ),
-                      ),
-                    ),
-                ],
+              child: Image.asset(
+                mouthOpen
+                    ? 'assets/images/maksim_boss_open.png'
+                    : 'assets/images/maksim_boss.png',
+                fit: BoxFit.cover,
+                width: size * 0.70,
+                height: size * 0.70,
+                errorBuilder: (context, error, stackTrace) => Image.asset(
+                  'assets/images/maksim_boss.png',
+                  fit: BoxFit.cover,
+                  width: size * 0.70,
+                  height: size * 0.70,
+                  errorBuilder: (context, error, stackTrace) => Container(color: const Color(0xFF558B2F)),
+                ),
               ),
             ),
           ),
