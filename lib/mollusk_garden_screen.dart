@@ -336,7 +336,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     int loadedSatiety = savedSatiety.clamp(0, 8);
 
     
-        // Переход на новый календарный день разрешаем только после подтверждения времени сервером
+            // Переход на новый календарный день разрешаем только после подтверждения времени сервером
     if (_hasServerTimeSync &&
         savedLastFedDate.isNotEmpty &&
         savedLastFedDate != todayKey &&
@@ -351,16 +351,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     if (savedBag != null) {
       _backpack = savedBag.take(5).toList();
     }
-
-
-
-    // Если игрок уже накормил Моллюска в прошлый календарный день и наступил новый день —
-    // сбрасываем сытость на 0/8 и переходим к следующему дню (до 7-го)
-    if (savedLastFedDate.isNotEmpty && savedLastFedDate != todayKey && loadedSatiety >= 8) {
-      loadedSatiety = 0;
-      if (loadedDay < 7) {
-        loadedDay += 1;
-      }
     }
     
 
