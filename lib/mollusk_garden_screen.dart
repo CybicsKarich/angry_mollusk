@@ -306,9 +306,27 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   }
 
     Future<void> _recheckTimeOnResume() async {
+    final expectedDeviceNow = _sessionStartDeviceMs + _sessionStopwatch.elapsedMilliseconds;
+    final actualDeviceNow = DateTime.now().millisecondsSinceEpoch;
+    final driftMs = actualDeviceNow - expectedDeviceNow;
+
     final prefs = await SharedPreferences.getInstance();
     await _syncTrustedTime(prefs);
     if (!mounted) return;
+
+    // Если интернета нет, а за время сворачивания часы телефона сдвинули больше чем на 2 минуты
+    if (!_hasServerTimeSync && driftMs.abs() > 120000) {
+      setState(() {
+        _isTimeTampered = true;
+        _timeTamperReason = driftMs > 0
+            ? 'Обнаружена перемотка часов ВПЕРЁД!\nВерните правильное время или включите интернет.'
+            : 'Обнаружена перемотка часов НАЗАД!\nВерните правильное время или включите интернет.';
+        _isShovelSelected = false;
+        _isWateringSelected = false;
+      });
+      return;
+    }
+
     _sessionStartDeviceMs = DateTime.now().millisecondsSinceEpoch;
     _sessionStopwatch
       ..reset()
@@ -352,8 +370,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     int loadedDay = savedDay.clamp(1, 7);
     int loadedSatiety = savedSatiety.clamp(0, 8);
 
-    // Переход на новый календарный день разрешаем только при честном времени (!_isTimeTampered)
-    if (!_isTimeTampered &&
+    
+        // Переход на новый календарный день разрешаем только после подтверждения времени сервером
+    if (_hasServerTimeSync &&
+        !_isTimeTampered &&
         savedLastFedDate.isNotEmpty &&
         savedLastFedDate != todayKey &&
         loadedSatiety >= 8) {
@@ -362,6 +382,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
         loadedDay += 1;
       }
     }
+
 
     // Если игрок уже накормил Моллюска в прошлый календарный день и наступил новый день —
     // сбрасываем сытость на 0/8 и переходим к следующему дню (до 7-го)
@@ -468,7 +489,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     return null;
   }
 
-      Future<void> _syncTrustedTime(SharedPreferences prefs) async {
+    Future<void> _syncTrustedTime(SharedPreferences prefs) async {
     final savedLastReal = prefs.getInt('mollusk_garden_last_real_ms') ?? 0;
     final savedLastServer = prefs.getInt('mollusk_garden_last_server_ms') ?? 0;
     final deviceNow = DateTime.now().millisecondsSinceEpoch;
@@ -486,10 +507,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       return;
     }
 
-    // Интернета нет: строгая проверка на откат часов и на накрутку времени вперёд
+    // Интернета нет:
     _hasServerTimeSync = false;
     _networkOffsetMs = 0;
 
+    // 1. Ловим любой откат часов назад
     if (savedLastReal > 0 && deviceNow - savedLastReal < -20000) {
       _isTimeTampered = true;
       _timeTamperReason =
@@ -498,12 +520,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       return;
     }
 
-    // Считаем, сколько времени прошло без подключения к интернету (защита и от 1 большого скачка, и от мелких по 2 мин)
+    // 2. Разрешаем до 24 часов честного офлайна, но блокируем перемотку на несколько дней вперёд
     final anchorMs = savedLastServer > 0 ? savedLastServer : savedLastReal;
-    if (anchorMs > 0 && (deviceNow - anchorMs) > 5 * 60 * 1000) {
+    if (anchorMs > 0 && (deviceNow - anchorMs) > 24 * 3600 * 1000) {
       _isTimeTampered = true;
       _timeTamperReason =
-          'Для проверки времени и роста растений нужен интернет (или верните исходное время)!';
+          'Прошло более 24 часов без сети.\nПодключите интернет на пару секунд для проверки времени!';
       _lastKnownRealMs = savedLastReal;
       return;
     }
@@ -513,6 +535,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     _lastKnownRealMs = max(savedLastReal, deviceNow);
     await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
   }
+
 
 
 
