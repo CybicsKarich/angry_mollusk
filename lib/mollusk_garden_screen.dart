@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,20 +36,21 @@ class PlantedSlotData {
     this.readyAtMs,
   });
 
-  int get remainingMs {
+    int getRemainingMs(int nowMs) {
     if (!isWatered || readyAtMs == null) return 0;
-    return max(0, readyAtMs! - DateTime.now().millisecondsSinceEpoch);
+    return max(0, readyAtMs! - nowMs);
   }
 
-  bool get isMature => isWatered && readyAtMs != null && remainingMs == 0;
+  bool isMatureAt(int nowMs) => isWatered && readyAtMs != null && getRemainingMs(nowMs) == 0;
 
-  double get progress {
+  double getProgressAt(int nowMs) {
     if (!isWatered || wateredAtMs == null || readyAtMs == null) return 0.0;
     final total = readyAtMs! - wateredAtMs!;
     if (total <= 0) return 1.0;
-    final passed = DateTime.now().millisecondsSinceEpoch - wateredAtMs!;
+    final passed = nowMs - wateredAtMs!;
     return (passed / total).clamp(0.0, 1.0);
   }
+
 
   Map<String, dynamic> toJson() => {
         'plantId': plantId,
@@ -105,6 +107,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   late AnimationController _newspaperAnimController;
   late Animation<double> _newspaperScaleAnim;
   late Animation<double> _newspaperRotateAnim;
+  int _networkOffsetMs = 0; // Разница между реальным серверным временем и часами телефона
+  bool _hasServerTimeSync = false; // Удалось ли получить точное время с сервера
+  bool _isTimeTampered = false; // Обнаружена ли перемотка часов в офлайне
+  int _lastKnownRealMs = 0; // Последнее подтверждённое реальное время (анти-откат)
+  int get _trustedNowMs => DateTime.now().millisecondsSinceEpoch + _networkOffsetMs;
+
 
 
 
@@ -253,6 +261,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   @override
   void initState() {
     super.initState();
+    _lastKnownRealMs();
     _loadGardenState();
     _newspaperAnimController = AnimationController(
       vsync: this,
@@ -301,6 +310,23 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
     final savedLastFedDate = prefs.getString('mollusk_garden_last_fed_date') ?? '';
     final savedUnlockedDays = prefs.getStringList('mollusk_garden_unlocked_days') ?? [];
+    await _syncTrustedTime(prefs);
+    if (!mounted) return;
+    final todayKey = _todayDateKey();
+
+    int loadedDay = savedDay.clamp(1, 7);
+    int loadedSatiety = savedSatiety.clamp(0, 8);
+
+    // Переход на новый календарный день разрешаем только при честном времени (!_isTimeTampered)
+    if (!_isTimeTampered &&
+        savedLastFedDate.isNotEmpty &&
+        savedLastFedDate != todayKey &&
+        loadedSatiety >= 8) {
+      loadedSatiety = 0;
+      if (loadedDay < 7) {
+        loadedDay += 1;
+      }
+    }
     final todayKey = _todayDateKey();
 
     int loadedDay = savedDay.clamp(1, 7);
@@ -357,6 +383,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     await prefs.setBool('mollusk_garden_castle_collapsed', _isCastleCollapsed);
     await prefs.setInt('mollusk_garden_day', _currentDay);
     await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
+    if (!_isTimeTampered) {
+      _lastKnownRealMs = max(_lastKnownRealMs, _trustedNowMs);
+      await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
+    }
     await prefs.setStringList(
       'mollusk_garden_unlocked_days',
       _unlockedLoreDays.map((e) => e.toString()).toList(),
@@ -380,6 +410,74 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   }
 
 
+    // Получаем реальное мировое время из HTTP-заголовка Date (без сторонних библиотек)
+  Future<int?> _fetchServerTimeMs() async {
+    const urls = [
+      'https://google.com',
+      'https://cloudflare.com',
+    ];
+    for (final rawUrl in urls) {
+      HttpClient? client;
+      try {
+        client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+        final request = await client.headUrl(Uri.parse(rawUrl));
+        final response = await request.close().timeout(const Duration(seconds: 3));
+        await response.drain();
+        final dateHeader = response.headers.value(HttpHeaders.dateHeader);
+        if (dateHeader != null) {
+          final parsedUtc = HttpDate.parse(dateHeader);
+          return parsedUtc.millisecondsSinceEpoch;
+        }
+      } catch (_) {
+        // Пробуем следующий сервер
+      } finally {
+        client?.close(force: true);
+      }
+    }
+    return null;
+  }
+
+  Future<void> _syncTrustedTime(SharedPreferences prefs) async {
+    final savedLastReal = prefs.getInt('mollusk_garden_last_real_ms') ?? 0;
+    final deviceNow = DateTime.now().millisecondsSinceEpoch;
+    final serverNow = await _fetchServerTimeMs();
+
+    if (serverNow != null) {
+      // Интернет есть: вычисляем точный сдвиг, даже если часы на телефоне переведены
+      _networkOffsetMs = serverNow - deviceNow;
+      _hasServerTimeSync = true;
+      _isTimeTampered = false;
+      _lastKnownRealMs = max(savedLastReal, serverNow);
+      await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
+      return;
+    }
+
+    // Интернета нет: проверяем, не отмотали ли часы назад или не прыгнули ли вперёд > 12 часов
+    _hasServerTimeSync = false;
+    _networkOffsetMs = 0;
+    if (savedLastReal > 0) {
+      final diff = deviceNow - savedLastReal;
+      if (diff < -60000 || diff > 12 * 3600 * 1000) {
+        // Часы переведены назад или подозрительный скачок вперёд без интернета!
+        _isTimeTampered = true;
+        _lastKnownRealMs = savedLastReal;
+        return;
+      }
+    }
+    _isTimeTampered = false;
+    _lastKnownRealMs = max(savedLastReal, deviceNow);
+    await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
+  }
+
+  // Календарная дата по защищённому времени (UTC+3 / Москва)
+  String _todayDateKey() {
+    final trustedUtc = DateTime.fromMillisecondsSinceEpoch(_trustedNowMs, isUtc: true);
+    final msk = trustedUtc.add(const Duration(hours: 3));
+    final y = msk.year.toString().padLeft(4, '0');
+    final m = msk.month.toString().padLeft(2, '0');
+    final d = msk.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
 
   Future<void> _buyAndPlant(GardenPlantDef plant) async {
     // Ищем первую свободную лунку по порядку (сверху вниз, слева направо: 0 -> 5)
@@ -423,7 +521,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       final def = _findPlantDef(slot.plantId);
       final plantName = def?.name ?? 'Растение';
 
-      if (slot.isMature) {
+      if (slot.isMatureAt(_trustedNowMs)) {
         if (_backpack.length >= 5) {
           _showGardenToast('🎒 Рюкзак переполнен (5/5)! Освободите место.', const Color(0xFFD32F2F));
           return;
@@ -460,7 +558,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       }
       final def = _findPlantDef(slot.plantId);
       if (def == null) return;
-      final nowMs = DateTime.now().millisecondsSinceEpoch;
+            if (_isTimeTampered) {
+        _showGardenToast('⚠️ Обнаружена перемотка времени! Подключите интернет для синхронизации.', const Color(0xFFD32F2F));
+        setState(() => _isWateringSelected = false);
+        return;
+      }
+      final nowMs = _trustedNowMs;
       final durationMs = def.growHours * 3600 * 1000;
       setState(() {
         slot.isWatered = true;
@@ -476,17 +579,25 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     // 3. Обычный тап по лунке (подсказка статуса)
     if (!slot.isWatered) {
       _showGardenToast('💧 Возьмите лейку справа и полейте растение!', const Color(0xFFE65100));
-    } else if (slot.isMature) {
+    } else if (!slot.isMatureAt(_trustedNowMs)) {
       _showGardenToast('✨ Растение созрело! Возьмите лопату, чтобы собрать в рюкзак.', const Color(0xFF2E7D32));
     } else {
-      _showGardenToast('⏳ Осталось расти: ${_formatRemaining(slot.remainingMs)}', const Color(0xFF1565C0));
+      _showGardenToast('⏳ Осталось расти: ${_formatRemaining(slot.getRemainingMs(_trustedNowMs))}', const Color(0xFF1565C0));
     }
   }
 
     Future<void> _feedDonMollusk(int slotIndex) async {
     if (slotIndex < 0 || slotIndex >= _backpack.length) return;
 
-    if (_satiety >= 8) {
+        final prefs = await SharedPreferences.getInstance();
+    await _syncTrustedTime(prefs);
+    if (_isTimeTampered) {
+      setState(() => _selectedFeedSlot = null);
+      _showGardenToast('⚠️ Обнаружена перемотка часов! Включите интернет для проверки времени.', const Color(0xFFD32F2F));
+      return;
+    }
+
+     if (_satiety >= 8) {
       setState(() => _selectedFeedSlot = null);
       _showGardenToast('😋 Дон Моллюск уже наелся (8/8)!', const Color(0xFFFF8F00));
       return;
@@ -1076,12 +1187,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     // - От 50% до 99% таймера: маленький росток
     // - На 100% (созрело): полноценное растение как в магазине
     Widget plantVisual;
-        if (!slot.isWatered || slot.progress < 0.5) {
+        if (!slot.isWatered || slot.getProgressAt(_trustedNowMs) < 0.5) {
       plantVisual = CustomPaint(
         size: const Size(52, 26),
         painter: _PlowedSoilOverlayPainter(isWet: slot.isWatered),
       );
-    } else if (!slot.isMature) {
+    } else if (!slot.isMatureAt(_trustedNowMs)) {
       plantVisual = Transform.translate(
         offset: const Offset(0, -10),
         child: CustomPaint(
@@ -1114,7 +1225,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           style: TextStyle(color: Colors.white, fontSize: 8.5, fontWeight: FontWeight.w900),
         ),
       );
-    } else if (slot.isMature) {
+    } else if (slot.isMatureAt(_trustedNowMs)) {
       statusBadge = Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
@@ -1136,7 +1247,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           border: Border.all(color: const Color(0xFF4FC3F7), width: 1),
         ),
         child: Text(
-          _formatRemaining(slot.remainingMs),
+          _formatRemaining(slot.getRemainingMs(_trustedNowMs)),
           style: const TextStyle(color: Color(0xFF81D4FA), fontSize: 9, fontWeight: FontWeight.w900),
         ),
       );
