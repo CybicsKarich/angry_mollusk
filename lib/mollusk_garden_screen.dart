@@ -305,7 +305,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     }
   }
 
-  Future<void> _recheckTimeOnResume() async {
+    Future<void> _recheckTimeOnResume() async {
     final prefs = await SharedPreferences.getInstance();
     await _syncTrustedTime(prefs);
     if (!mounted) return;
@@ -313,8 +313,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     _sessionStopwatch
       ..reset()
       ..start();
-    setState(() {});
+    setState(() {
+      _isShovelSelected = false;
+      _isWateringSelected = false;
+    });
   }
+
 
   @override
   void dispose() {
@@ -464,8 +468,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     return null;
   }
 
-    Future<void> _syncTrustedTime(SharedPreferences prefs) async {
+      Future<void> _syncTrustedTime(SharedPreferences prefs) async {
     final savedLastReal = prefs.getInt('mollusk_garden_last_real_ms') ?? 0;
+    final savedLastServer = prefs.getInt('mollusk_garden_last_server_ms') ?? 0;
     final deviceNow = DateTime.now().millisecondsSinceEpoch;
     final serverNow = await _fetchServerTimeMs();
 
@@ -477,30 +482,30 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       _timeTamperReason = '';
       _lastKnownRealMs = max(savedLastReal, serverNow);
       await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
+      await prefs.setInt('mollusk_garden_last_server_ms', serverNow);
       return;
     }
 
-    // Интернета нет: строгая проверка на перевод часов назад или вперёд
+    // Интернета нет: строгая проверка на откат часов и на накрутку времени вперёд
     _hasServerTimeSync = false;
     _networkOffsetMs = 0;
 
-    if (savedLastReal > 0) {
-      final diff = deviceNow - savedLastReal;
-      if (diff < -30000) {
-        _isTimeTampered = true;
-        _timeTamperReason =
-            'Время на устройстве переведено НАЗАД!\nПеремотайте часы обратно или включите интернет.';
-        _lastKnownRealMs = savedLastReal;
-        return;
-      }
-      // Если без интернета часы прыгнули вперёд больше чем на 3 минуты с момента последнего выхода/проверки
-      if (diff > 3 * 60 * 1000) {
-        _isTimeTampered = true;
-        _timeTamperReason =
-            'Обнаружена перемотка времени ВПЕРЁД без интернета!\nПеремотайте часы обратно или включите интернет.';
-        _lastKnownRealMs = savedLastReal;
-        return;
-      }
+    if (savedLastReal > 0 && deviceNow - savedLastReal < -20000) {
+      _isTimeTampered = true;
+      _timeTamperReason =
+          'Время на устройстве переведено НАЗАД!\nПеремотайте часы обратно или включите интернет.';
+      _lastKnownRealMs = savedLastReal;
+      return;
+    }
+
+    // Считаем, сколько времени прошло без подключения к интернету (защита и от 1 большого скачка, и от мелких по 2 мин)
+    final anchorMs = savedLastServer > 0 ? savedLastServer : savedLastReal;
+    if (anchorMs > 0 && (deviceNow - anchorMs) > 5 * 60 * 1000) {
+      _isTimeTampered = true;
+      _timeTamperReason =
+          'Для проверки времени и роста растений нужен интернет (или верните исходное время)!';
+      _lastKnownRealMs = savedLastReal;
+      return;
     }
 
     _isTimeTampered = false;
@@ -508,6 +513,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     _lastKnownRealMs = max(savedLastReal, deviceNow);
     await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
   }
+
 
 
   // Календарная дата по защищённому времени (UTC+3 / Москва)
