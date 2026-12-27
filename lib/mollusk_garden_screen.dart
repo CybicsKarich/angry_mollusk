@@ -79,7 +79,7 @@ class MolluskGardenScreen extends StatefulWidget {
 }
 
 class _MolluskGardenScreenState extends State<MolluskGardenScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   // false = Экран Огорода, true = Экран Тронного зала
   bool _isThroneRoom = false;
   bool _isShopOpen = false;
@@ -112,8 +112,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   bool _isTimeTampered = false; // Обнаружена ли перемотка часов в офлайне
   int _lastKnownRealMs = 0; // Последнее подтверждённое реальное время (анти-откат)
   int get _trustedNowMs => DateTime.now().millisecondsSinceEpoch + _networkOffsetMs;
-
-
+  String _timeTamperReason = '';
+  final Stopwatch _sessionStopwatch = Stopwatch();
+  int _sessionStartDeviceMs = 0;
 
 
     List<String>? _getLorePagesForDay(int day) {
@@ -258,10 +259,14 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   }
    GardenPlantDef? _findPlantDef(String id) => _getPlantDef(id);
 
-  @override
+    @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _sessionStartDeviceMs = DateTime.now().millisecondsSinceEpoch;
+    _sessionStopwatch.start();
     _loadGardenState();
+
     _newspaperAnimController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 650),
@@ -272,20 +277,55 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     _newspaperRotateAnim = Tween<double>(begin: -2.2, end: 0.0).animate(
       CurvedAnimation(parent: _newspaperAnimController, curve: Curves.easeOutCubic),
     );
-    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _holes.any((h) => h != null && h.isWatered)) {
+
+    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
+      if (!mounted) return;
+      // Проверяем, не перевели ли часы прямо во время открытого экрана или в фоне
+      final expectedDeviceNow = _sessionStartDeviceMs + _sessionStopwatch.elapsedMilliseconds;
+      final actualDeviceNow = DateTime.now().millisecondsSinceEpoch;
+      final driftMs = actualDeviceNow - expectedDeviceNow;
+
+      if (!_hasServerTimeSync && driftMs.abs() > 120000) {
+        final prefs = await SharedPreferences.getInstance();
+        await _syncTrustedTime(prefs);
+        if (mounted) setState(() {});
+        return;
+      }
+
+      if (!_isTimeTampered && _holes.any((h) => h != null && h.isWatered)) {
         setState(() {});
       }
     });
   }
 
-    @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _recheckTimeOnResume();
+    }
+  }
+
+  Future<void> _recheckTimeOnResume() async {
+    final prefs = await SharedPreferences.getInstance();
+    await _syncTrustedTime(prefs);
+    if (!mounted) return;
+    _sessionStartDeviceMs = DateTime.now().millisecondsSinceEpoch;
+    _sessionStopwatch
+      ..reset()
+      ..start();
+    setState(() {});
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tickTimer?.cancel();
+    _sessionStopwatch.stop();
     _molluskNameController.dispose();
     _newspaperAnimController.dispose();
     super.dispose();
   }
+
 
 
   Future<void> _loadGardenState() async {
@@ -424,37 +464,51 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     return null;
   }
 
-  Future<void> _syncTrustedTime(SharedPreferences prefs) async {
+    Future<void> _syncTrustedTime(SharedPreferences prefs) async {
     final savedLastReal = prefs.getInt('mollusk_garden_last_real_ms') ?? 0;
     final deviceNow = DateTime.now().millisecondsSinceEpoch;
     final serverNow = await _fetchServerTimeMs();
 
     if (serverNow != null) {
-      // Интернет есть: вычисляем точный сдвиг, даже если часы на телефоне переведены
+      // Интернет есть: вычисляем точное смещение относительно сервера — перемотка бессильна
       _networkOffsetMs = serverNow - deviceNow;
       _hasServerTimeSync = true;
       _isTimeTampered = false;
+      _timeTamperReason = '';
       _lastKnownRealMs = max(savedLastReal, serverNow);
       await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
       return;
     }
 
-    // Интернета нет: проверяем, не отмотали ли часы назад или не прыгнули ли вперёд > 12 часов
+    // Интернета нет: строгая проверка на перевод часов назад или вперёд
     _hasServerTimeSync = false;
     _networkOffsetMs = 0;
+
     if (savedLastReal > 0) {
       final diff = deviceNow - savedLastReal;
-      if (diff < -60000 || diff > 12 * 3600 * 1000) {
-        // Часы переведены назад или подозрительный скачок вперёд без интернета!
+      if (diff < -30000) {
         _isTimeTampered = true;
+        _timeTamperReason =
+            'Время на устройстве переведено НАЗАД!\nПеремотайте часы обратно или включите интернет.';
+        _lastKnownRealMs = savedLastReal;
+        return;
+      }
+      // Если без интернета часы прыгнули вперёд больше чем на 3 минуты с момента последнего выхода/проверки
+      if (diff > 3 * 60 * 1000) {
+        _isTimeTampered = true;
+        _timeTamperReason =
+            'Обнаружена перемотка времени ВПЕРЁД без интернета!\nПеремотайте часы обратно или включите интернет.';
         _lastKnownRealMs = savedLastReal;
         return;
       }
     }
+
     _isTimeTampered = false;
+    _timeTamperReason = '';
     _lastKnownRealMs = max(savedLastReal, deviceNow);
     await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
   }
+
 
   // Календарная дата по защищённому времени (UTC+3 / Москва)
   String _todayDateKey() {
@@ -653,7 +707,111 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           if (_isNewspaperVisible) _buildNewspaperOverlay(),
           if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
           if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
-      ],
+          if (_isTimeTampered) _buildTimeTamperOverlay(),
+        ],
+      ),
+    );
+  }
+
+    // =========================================================================
+  // БЛОКИРУЮЩАЯ ПЛАШКА ПРИ ОБНАРУЖЕНИИ ПЕРЕМОТКИ ЧАСОВ
+  // =========================================================================
+  Widget _buildTimeTamperOverlay() {
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.92),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Center(
+          child: Container(
+            width: 390,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF2B1215), Color(0xFF14090B)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFFF5252), width: 3),
+              boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 24)],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.history_toggle_off_rounded, color: Color(0xFFFF5252), size: 42),
+                const SizedBox(height: 8),
+                const Text(
+                  'ПЕРЕМОТАЙТЕ ВРЕМЯ ОБРАТНО!',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFFFFD54F),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _timeTamperReason.isNotEmpty
+                      ? _timeTamperReason
+                      : 'Обнаружено изменение даты или времени.\nВерните правильное время или включите интернет!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.35),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 40,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF455A64),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Colors.black, width: 1.5),
+                            ),
+                          ),
+                          child: const Text(
+                            'ВЫЙТИ',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      flex: 2,
+                      child: SizedBox(
+                        height: 40,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            await _recheckTimeOnResume();
+                            if (!_isTimeTampered && mounted) {
+                              _showGardenToast('✅ Время подтверждено!', const Color(0xFF2E7D32));
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2E7D32),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Colors.black, width: 1.5),
+                            ),
+                          ),
+                          child: const Text(
+                            'ПРОВЕРИТЬ СНОВА',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
