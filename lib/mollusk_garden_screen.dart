@@ -315,7 +315,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
 
 
 
-  Future<void> _loadGardenState() async {
+    Future<void> _loadGardenState() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
 
@@ -328,6 +328,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
     final savedLastFedDate = prefs.getString('mollusk_garden_last_fed_date') ?? '';
     final savedUnlockedDays = prefs.getStringList('mollusk_garden_unlocked_days') ?? [];
+
     await _syncTrustedTime(prefs);
     if (!mounted) return;
     final todayKey = _todayDateKey();
@@ -335,8 +336,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     int loadedDay = savedDay.clamp(1, 7);
     int loadedSatiety = savedSatiety.clamp(0, 8);
 
-    
-            // Переход на новый календарный день разрешаем только после подтверждения времени сервером
+    // Переход на новый календарный день разрешаем только после подтверждения времени сервером
     if (_hasServerTimeSync &&
         savedLastFedDate.isNotEmpty &&
         savedLastFedDate != todayKey &&
@@ -351,20 +351,19 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     if (savedBag != null) {
       _backpack = savedBag.take(5).toList();
     }
-    }
-    
-
 
     setState(() {
       _ivanBalance = savedBal;
-      _satiety = savedSatiety.clamp(0, 8);
       _playerMolluskAlias = savedAlias;
       _day7Choice = savedDay7Choice;
       _isCastleCollapsed = savedCollapsed;
       _currentDay = loadedDay;
       _lastFedDateStr = savedLastFedDate;
       _satiety = loadedSatiety;
-      _unlockedLoreDays = savedUnlockedDays.map((e) => int.tryParse(e) ?? 0).where((e) => e > 0).toList();
+      _unlockedLoreDays = savedUnlockedDays
+          .map((e) => int.tryParse(e) ?? 0)
+          .where((e) => e > 0)
+          .toList();
       if (rawHoles != null) {
         try {
           final List<dynamic> decoded = jsonDecode(rawHoles);
@@ -380,6 +379,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     });
     await _saveGardenState();
   }
+
 
   Future<void> _saveGardenState() async {
     final prefs = await SharedPreferences.getInstance();
