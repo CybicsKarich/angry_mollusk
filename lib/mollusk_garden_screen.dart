@@ -261,7 +261,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   @override
   void initState() {
     super.initState();
-    _lastKnownRealMs();
     _loadGardenState();
     _newspaperAnimController = AnimationController(
       vsync: this,
@@ -288,14 +287,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     super.dispose();
   }
 
-   
-  String _todayDateKey() {
-    final now = DateTime.now();
-    final y = now.year.toString().padLeft(4, '0');
-    final m = now.month.toString().padLeft(2, '0');
-    final d = now.day.toString().padLeft(2, '0');
-    return '$y-$m-$d';
-  }
 
   Future<void> _loadGardenState() async {
     final prefs = await SharedPreferences.getInstance();
@@ -327,10 +318,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
         loadedDay += 1;
       }
     }
-    final todayKey = _todayDateKey();
-
-    int loadedDay = savedDay.clamp(1, 7);
-    int loadedSatiety = savedSatiety.clamp(0, 8);
 
     // Если игрок уже накормил Моллюска в прошлый календарный день и наступил новый день —
     // сбрасываем сытость на 0/8 и переходим к следующему дню (до 7-го)
@@ -579,7 +566,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     // 3. Обычный тап по лунке (подсказка статуса)
     if (!slot.isWatered) {
       _showGardenToast('💧 Возьмите лейку справа и полейте растение!', const Color(0xFFE65100));
-    } else if (!slot.isMatureAt(_trustedNowMs)) {
+    } else if (slot.isMatureAt(_trustedNowMs)) {
       _showGardenToast('✨ Растение созрело! Возьмите лопату, чтобы собрать в рюкзак.', const Color(0xFF2E7D32));
     } else {
       _showGardenToast('⏳ Осталось расти: ${_formatRemaining(slot.getRemainingMs(_trustedNowMs))}', const Color(0xFF1565C0));
