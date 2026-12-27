@@ -109,10 +109,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   late Animation<double> _newspaperRotateAnim;
   int _networkOffsetMs = 0; // Разница между реальным серверным временем и часами телефона
   bool _hasServerTimeSync = false; // Удалось ли получить точное время с сервера
-  bool _isTimeTampered = false; // Обнаружена ли перемотка часов в офлайне
+  bool _isOfflineBlocked = false; // Нет подключения к интернету
   int _lastKnownRealMs = 0; // Последнее подтверждённое реальное время (анти-откат)
   int get _trustedNowMs => DateTime.now().millisecondsSinceEpoch + _networkOffsetMs;
-  String _timeTamperReason = '';
   final Stopwatch _sessionStopwatch = Stopwatch();
   int _sessionStartDeviceMs = 0;
 
@@ -278,24 +277,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       CurvedAnimation(parent: _newspaperAnimController, curve: Curves.easeOutCubic),
     );
 
-    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
-      if (!mounted) return;
-      // Проверяем, не перевели ли часы прямо во время открытого экрана или в фоне
-      final expectedDeviceNow = _sessionStartDeviceMs + _sessionStopwatch.elapsedMilliseconds;
-      final actualDeviceNow = DateTime.now().millisecondsSinceEpoch;
-      final driftMs = actualDeviceNow - expectedDeviceNow;
-
-      if (!_hasServerTimeSync && driftMs.abs() > 120000) {
-        final prefs = await SharedPreferences.getInstance();
-        await _syncTrustedTime(prefs);
-        if (mounted) setState(() {});
-        return;
-      }
-
-      if (!_isTimeTampered && _holes.any((h) => h != null && h.isWatered)) {
-        setState(() {});
-      }
-    });
+    if (mounted && !_isOfflineBlocked && _holes.any((h) => h != null && h.isWatered)) { setState(() {}); }
   }
 
   @override
@@ -305,37 +287,16 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     }
   }
 
-    Future<void> _recheckTimeOnResume() async {
-    final expectedDeviceNow = _sessionStartDeviceMs + _sessionStopwatch.elapsedMilliseconds;
-    final actualDeviceNow = DateTime.now().millisecondsSinceEpoch;
-    final driftMs = actualDeviceNow - expectedDeviceNow;
-
+      Future<void> _recheckTimeOnResume() async {
     final prefs = await SharedPreferences.getInstance();
     await _syncTrustedTime(prefs);
     if (!mounted) return;
-
-    // Если интернета нет, а за время сворачивания часы телефона сдвинули больше чем на 2 минуты
-    if (!_hasServerTimeSync && driftMs.abs() > 120000) {
-      setState(() {
-        _isTimeTampered = true;
-        _timeTamperReason = driftMs > 0
-            ? 'Обнаружена перемотка часов ВПЕРЁД!\nВерните правильное время или включите интернет.'
-            : 'Обнаружена перемотка часов НАЗАД!\nВерните правильное время или включите интернет.';
-        _isShovelSelected = false;
-        _isWateringSelected = false;
-      });
-      return;
-    }
-
-    _sessionStartDeviceMs = DateTime.now().millisecondsSinceEpoch;
-    _sessionStopwatch
-      ..reset()
-      ..start();
     setState(() {
       _isShovelSelected = false;
       _isWateringSelected = false;
     });
   }
+
 
 
   @override
@@ -489,51 +450,20 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     return null;
   }
 
-    Future<void> _syncTrustedTime(SharedPreferences prefs) async {
-    final savedLastReal = prefs.getInt('mollusk_garden_last_real_ms') ?? 0;
-    final savedLastServer = prefs.getInt('mollusk_garden_last_server_ms') ?? 0;
+      Future<void> _syncTrustedTime(SharedPreferences prefs) async {
     final deviceNow = DateTime.now().millisecondsSinceEpoch;
     final serverNow = await _fetchServerTimeMs();
 
     if (serverNow != null) {
-      // Интернет есть: вычисляем точное смещение относительно сервера — перемотка бессильна
       _networkOffsetMs = serverNow - deviceNow;
       _hasServerTimeSync = true;
-      _isTimeTampered = false;
-      _timeTamperReason = '';
-      _lastKnownRealMs = max(savedLastReal, serverNow);
-      await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
-      await prefs.setInt('mollusk_garden_last_server_ms', serverNow);
+      _isOfflineBlocked = false;
       return;
     }
 
-    // Интернета нет:
+    // Интернета нет — блокируем действия в Огороде до подключения к сети
     _hasServerTimeSync = false;
-    _networkOffsetMs = 0;
-
-    // 1. Ловим любой откат часов назад
-    if (savedLastReal > 0 && deviceNow - savedLastReal < -20000) {
-      _isTimeTampered = true;
-      _timeTamperReason =
-          'Время на устройстве переведено НАЗАД!\nПеремотайте часы обратно или включите интернет.';
-      _lastKnownRealMs = savedLastReal;
-      return;
-    }
-
-    // 2. Разрешаем до 24 часов честного офлайна, но блокируем перемотку на несколько дней вперёд
-    final anchorMs = savedLastServer > 0 ? savedLastServer : savedLastReal;
-    if (anchorMs > 0 && (deviceNow - anchorMs) > 24 * 3600 * 1000) {
-      _isTimeTampered = true;
-      _timeTamperReason =
-          'Прошло более 24 часов без сети.\nПодключите интернет на пару секунд для проверки времени!';
-      _lastKnownRealMs = savedLastReal;
-      return;
-    }
-
-    _isTimeTampered = false;
-    _timeTamperReason = '';
-    _lastKnownRealMs = max(savedLastReal, deviceNow);
-    await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
+    _isOfflineBlocked = true;
   }
 
 
@@ -621,6 +551,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
 
     // 2. Режим ЛЕЙКИ: полив посаженного растения
     if (_isWateringSelected) {
+      await _syncTrustedTime(prefs); if (_isOfflineBlocked) { setState(() {}); return; }
       if (slot.isWatered) {
         _showGardenToast('Это растение уже полито и растёт!', const Color(0xFF0288D1));
         setState(() => _isWateringSelected = false);
@@ -659,7 +590,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     Future<void> _feedDonMollusk(int slotIndex) async {
     if (slotIndex < 0 || slotIndex >= _backpack.length) return;
 
-        final prefs = await SharedPreferences.getInstance();
+      await _syncTrustedTime(prefs); if (_isOfflineBlocked) { setState(() {}); return; }
+      final prefs = await SharedPreferences.getInstance();
     await _syncTrustedTime(prefs);
     if (_isTimeTampered) {
       setState(() => _selectedFeedSlot = null);
@@ -736,19 +668,19 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           if (_isNewspaperVisible) _buildNewspaperOverlay(),
           if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
           if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
-          if (_isTimeTampered) _buildTimeTamperOverlay(),
+          if (_isOfflineBlocked) _buildOfflineRequiredOverlay(),
         ],
       ),
     );
   }
 
     // =========================================================================
-  // БЛОКИРУЮЩАЯ ПЛАШКА ПРИ ОБНАРУЖЕНИИ ПЕРЕМОТКИ ЧАСОВ
+  // ОКНО ТРЕБОВАНИЯ ИНТЕРНЕТА ДЛЯ ОГОРОДА МОЛЛЮСКА
   // =========================================================================
-  Widget _buildTimeTamperOverlay() {
+  Widget _buildOfflineRequiredOverlay() {
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withValues(alpha: 0.92),
+        color: Colors.black.withValues(alpha: 0.90),
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Center(
           child: Container(
@@ -758,19 +690,19 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF2B1215), Color(0xFF14090B)],
+                colors: [Color(0xFF1F242E), Color(0xFF101318)],
               ),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFFF5252), width: 3),
+              border: Border.all(color: const Color(0xFFFFB300), width: 2.5),
               boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 24)],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.history_toggle_off_rounded, color: Color(0xFFFF5252), size: 42),
+                const Icon(Icons.wifi_off_rounded, color: Color(0xFFFFD54F), size: 42),
                 const SizedBox(height: 8),
                 const Text(
-                  'ПЕРЕМОТАЙТЕ ВРЕМЯ ОБРАТНО!',
+                  'НУЖЕН ИНТЕРНЕТ',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFFFFD54F),
@@ -780,12 +712,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  _timeTamperReason.isNotEmpty
-                      ? _timeTamperReason
-                      : 'Обнаружено изменение даты или времени.\nВерните правильное время или включите интернет!',
+                const Text(
+                  'Для игры в Огород Моллюска требуется подключение к интернету.\nВключите сеть и нажмите «ПРОВЕРИТЬ».',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.35),
+                  style: TextStyle(color: Colors.white, fontSize: 12, height: 1.35),
                 ),
                 const SizedBox(height: 16),
                 Row(
@@ -796,7 +726,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                         child: ElevatedButton(
                           onPressed: () => Navigator.pop(context),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF455A64),
+                            backgroundColor: const Color(0xFFD32F2F),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                               side: const BorderSide(color: Colors.black, width: 1.5),
@@ -817,8 +747,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                         child: ElevatedButton(
                           onPressed: () async {
                             await _recheckTimeOnResume();
-                            if (!_isTimeTampered && mounted) {
-                              _showGardenToast('✅ Время подтверждено!', const Color(0xFF2E7D32));
+                            if (!_isOfflineBlocked && mounted) {
+                              _showGardenToast('✅ Соединение восстановлено!', const Color(0xFF2E7D32));
                             }
                           },
                           style: ElevatedButton.styleFrom(
@@ -829,7 +759,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                             ),
                           ),
                           child: const Text(
-                            'ПРОВЕРИТЬ СНОВА',
+                            'ПРОВЕРИТЬ',
                             style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12.5),
                           ),
                         ),
@@ -844,6 +774,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       ),
     );
   }
+
 
   // =========================================================================
   // ЛОКАЦИЯ 1: ОГОРОД МОЛЛЮСКА (СОЧНАЯ ТРАВА + ГРЯДКА С 6 ЛУНКАМИ + КНОПКИ)
