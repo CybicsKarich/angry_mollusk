@@ -275,6 +275,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   void dispose() {
     _tickTimer?.cancel();
     _molluskNameController.dispose();
+    _newspaperAnimController.dispose();
     super.dispose();
   }
 
@@ -764,20 +765,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           ),
 
 
-          // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ
-          Positioned(
-            bottom: 10,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  setState(() {
-                    _isWateringSelected = false;
-                    _isThroneRoom = true;
-                  });
-                },
-          // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ (ИСЧЕЗАЕТ НАВСЕГДА ПОСЛЕ ОБРУШЕНИЯ ЗАМКА)
+                    // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ (ИСЧЕЗАЕТ НАВСЕГДА ПОСЛЕ ОБРУШЕНИЯ ЗАМКА)
           if (!_isCastleCollapsed)
             Positioned(
               bottom: 10,
@@ -845,18 +833,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                 ),
               ),
             ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4A148C),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
-                  ),
-                  elevation: 8,
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -1428,105 +1404,112 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     );
   }
 
-   // =========================================================================
-  // ОКНО ВВОДА ИМЕНИ ДЛЯ МОЛЛЮСКА (ДЕНЬ 4, МАКСИМУМ 10 СИМВОЛОВ)
+     // =========================================================================
+  // ОКНО ВВОДА ИМЕНИ ДЛЯ МОЛЛЮСКА (ДЕНЬ 4, МАКСИМУМ 10 СИМВОЛОВ, БЕЗ OVERFLOW)
   // =========================================================================
   Widget _buildMolluskNameInputOverlay() {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
     return Positioned.fill(
       child: Container(
         color: Colors.black.withValues(alpha: 0.86),
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.fromLTRB(24, 10, 24, 10 + bottomInset),
         child: Center(
-          child: Container(
-            width: 340,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF1F242E), Color(0xFF101318)],
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Container(
+              width: 340,
+              padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF1F242E), Color(0xFF101318)],
+                ),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 2.5),
+                boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
               ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFFFD54F), width: 2.5),
-              boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'КТО ОН ДЛЯ ТЕБЯ?',
-                  style: TextStyle(
-                    color: Color(0xFFFFD54F),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Назови Моллюска (максимум 10 символов):',
-                  style: TextStyle(color: Colors.white70, fontSize: 11.5),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _molluskNameController,
-                  autofocus: true,
-                  maxLength: 10,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                  decoration: InputDecoration(
-                    counterStyle: const TextStyle(color: Colors.white54, fontSize: 10),
-                    hintText: 'Например: Босс',
-                    hintStyle: const TextStyle(color: Colors.white24, fontSize: 14),
-                    filled: true,
-                    fillColor: const Color(0xFF0A0C10),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFFF8F00), width: 2),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'КТО ОН ДЛЯ ТЕБЯ?',
+                    style: TextStyle(
+                      color: Color(0xFFFFD54F),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
                     ),
                   ),
-                  onSubmitted: (_) => _confirmMolluskAlias(),
-                ),
-                const SizedBox(height: 8),
-                SizedBox(
-                  width: double.infinity,
-                  height: 38,
-                  child: ElevatedButton(
-                    onPressed: _confirmMolluskAlias,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      shape: RoundedRectangleBorder(
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Назови Моллюска (максимум 10 символов):',
+                    style: TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _molluskNameController,
+                    autofocus: true,
+                    maxLength: 10,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                    ),
+                    decoration: InputDecoration(
+                      counterStyle: const TextStyle(color: Colors.white54, fontSize: 9.5),
+                      hintText: 'Например: Босс',
+                      hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
+                      filled: true,
+                      fillColor: const Color(0xFF0A0C10),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        side: const BorderSide(color: Colors.black, width: 1.5),
+                        borderSide: const BorderSide(color: Color(0xFFFF8F00), width: 2),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
                       ),
                     ),
-                    child: const Text(
-                      'ОТВЕТИТЬ',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13,
-                        letterSpacing: 1.0,
+                    onSubmitted: (_) => _confirmMolluskAlias(),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 36,
+                    child: ElevatedButton(
+                      onPressed: _confirmMolluskAlias,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2E7D32),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: const BorderSide(color: Colors.black, width: 1.5),
+                        ),
+                      ),
+                      child: const Text(
+                        'ОТВЕТИТЬ',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 12.5,
+                          letterSpacing: 1.0,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
 
   Future<void> _confirmMolluskAlias() async {
     final raw = _molluskNameController.text.trim();
@@ -2121,7 +2104,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                 Align(
                   alignment: Alignment.bottomRight,
                   child: GestureDetector(
-                  onTap: () {
+                                      onTap: () async {
                       // На 4-й день после первого облака открываем клавиатуру для ввода имени Моллюска
                       if (_currentDay == 4 && safeIdx == 0 && _playerMolluskAlias.isEmpty) {
                         _molluskNameController.clear();
@@ -2133,14 +2116,24 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                         setState(() => _isDay7ChoiceOpen = true);
                         return;
                       }
-                      setState(() {
-                        if (hasNext) {
-                          _loreBubblePage = safeIdx + 1;
-                        } else {
+                      if (hasNext) {
+                        setState(() => _loreBubblePage = safeIdx + 1);
+                      } else {
+                        final bool isDay7End = (_currentDay == 7 && _day7Choice.isNotEmpty && !_isCastleCollapsed);
+                        setState(() {
                           _isLoreBubbleVisible = false;
                           _loreBubblePage = 0;
+                          if (isDay7End) {
+                            _isThroneRoom = false;
+                            _isCastleCollapsed = true;
+                            _isNewspaperVisible = true;
+                          }
+                        });
+                        if (isDay7End) {
+                          await _saveGardenState();
+                          _newspaperAnimController.forward(from: 0.0);
                         }
-                      });
+                      }
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
