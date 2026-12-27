@@ -277,7 +277,11 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       CurvedAnimation(parent: _newspaperAnimController, curve: Curves.easeOutCubic),
     );
 
-    if (mounted && !_isOfflineBlocked && _holes.any((h) => h != null && h.isWatered)) { setState(() {}); }
+    _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && !_isOfflineBlocked && _holes.any((h) => h != null && h.isWatered)) {
+        setState(() {});
+      }
+    });
   }
 
   @override
@@ -334,7 +338,6 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     
         // Переход на новый календарный день разрешаем только после подтверждения времени сервером
     if (_hasServerTimeSync &&
-        !_isTimeTampered &&
         savedLastFedDate.isNotEmpty &&
         savedLastFedDate != todayKey &&
         loadedSatiety >= 8) {
@@ -343,6 +346,12 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
         loadedDay += 1;
       }
     }
+
+    final savedBag = prefs.getStringList('mollusk_garden_backpack');
+    if (savedBag != null) {
+      _backpack = savedBag.take(5).toList();
+    }
+
 
 
     // Если игрок уже накормил Моллюска в прошлый календарный день и наступил новый день —
@@ -353,10 +362,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
         loadedDay += 1;
       }
     }
-    final savedBag = prefs.getStringList('mollusk_garden_backpack');
-      if (savedBag != null) {
-        _backpack = savedBag.take(5).toList();
-      }
+    
 
 
     setState(() {
@@ -396,7 +402,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     await prefs.setBool('mollusk_garden_castle_collapsed', _isCastleCollapsed);
     await prefs.setInt('mollusk_garden_day', _currentDay);
     await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
-    if (!_isTimeTampered) {
+    if (!_isOfflineBlocked) {
       _lastKnownRealMs = max(_lastKnownRealMs, _trustedNowMs);
       await prefs.setInt('mollusk_garden_last_real_ms', _lastKnownRealMs);
     }
@@ -549,21 +555,21 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       return;
     }
 
-    // 2. Режим ЛЕЙКИ: полив посаженного растения
+        // 2. Режим ЛЕЙКИ: полив посаженного растения
     if (_isWateringSelected) {
-      await _syncTrustedTime(prefs); if (_isOfflineBlocked) { setState(() {}); return; }
       if (slot.isWatered) {
         _showGardenToast('Это растение уже полито и растёт!', const Color(0xFF0288D1));
         setState(() => _isWateringSelected = false);
         return;
       }
-      final def = _findPlantDef(slot.plantId);
-      if (def == null) return;
-            if (_isTimeTampered) {
-        _showGardenToast('⚠️ Обнаружена перемотка времени! Подключите интернет для синхронизации.', const Color(0xFFD32F2F));
+      final prefs = await SharedPreferences.getInstance();
+      await _syncTrustedTime(prefs);
+      if (_isOfflineBlocked) {
         setState(() => _isWateringSelected = false);
         return;
       }
+      final def = _findPlantDef(slot.plantId);
+      if (def == null) return;
       final nowMs = _trustedNowMs;
       final durationMs = def.growHours * 3600 * 1000;
       setState(() {
@@ -577,6 +583,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       return;
     }
 
+
     // 3. Обычный тап по лунке (подсказка статуса)
     if (!slot.isWatered) {
       _showGardenToast('💧 Возьмите лейку справа и полейте растение!', const Color(0xFFE65100));
@@ -587,23 +594,22 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     }
   }
 
-    Future<void> _feedDonMollusk(int slotIndex) async {
+      Future<void> _feedDonMollusk(int slotIndex) async {
     if (slotIndex < 0 || slotIndex >= _backpack.length) return;
 
-      await _syncTrustedTime(prefs); if (_isOfflineBlocked) { setState(() {}); return; }
-      final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance();
     await _syncTrustedTime(prefs);
-    if (_isTimeTampered) {
+    if (_isOfflineBlocked) {
       setState(() => _selectedFeedSlot = null);
-      _showGardenToast('⚠️ Обнаружена перемотка часов! Включите интернет для проверки времени.', const Color(0xFFD32F2F));
       return;
     }
 
-     if (_satiety >= 8) {
+    if (_satiety >= 8) {
       setState(() => _selectedFeedSlot = null);
       _showGardenToast('😋 Дон Моллюск уже наелся (8/8)!', const Color(0xFFFF8F00));
       return;
     }
+
 
     final plantId = _backpack[slotIndex];
     final def = _findPlantDef(plantId);
