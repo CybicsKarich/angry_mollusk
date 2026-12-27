@@ -76,7 +76,8 @@ class MolluskGardenScreen extends StatefulWidget {
   State<MolluskGardenScreen> createState() => _MolluskGardenScreenState();
 }
 
-class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
+class _MolluskGardenScreenState extends State<MolluskGardenScreen>
+    with SingleTickerProviderStateMixin {
   // false = Экран Огорода, true = Экран Тронного зала
   bool _isThroneRoom = false;
   bool _isShopOpen = false;
@@ -97,6 +98,14 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   String _playerMolluskAlias = ''; // Имя, которое игрок дал Дону Моллюску на 4-й день (до 10 символов)
   bool _isNameInputOpen = false; // Показано ли окно ввода имени на 4-й день
   final TextEditingController _molluskNameController = TextEditingController();
+  String _day7Choice = ''; // '' = не выбрано, 'yes' = Да (уйду), 'no' = Нет (останусь)
+  bool _isDay7ChoiceOpen = false; // Показан ли выбор ДА / НЕТ на 7-й день
+  bool _isCastleCollapsed = false; // Обрушился ли замок (навсегда скрывает кнопку «В ТРОННЫЙ ЗАЛ»)
+  bool _isNewspaperVisible = false; // Показана ли сейчас газета на весь экран
+  late AnimationController _newspaperAnimController;
+  late Animation<double> _newspaperScaleAnim;
+  late Animation<double> _newspaperRotateAnim;
+
 
 
     List<String>? _getLorePagesForDay(int day) {
@@ -131,6 +140,21 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
         return [
           'Я каждый день думаю о тотеме. После его завоевания он стал для меня частью души. Я, конечно, беспределил, но я не думал, что какая-то жалкая птица может убить свиней, а затем и Свиноматкина! Заслуженную свинью, лучшего воина и моего друга...',
           'Я понимаю его мотивацию — стать самым лучшим. Он до сих пор думает, что убил меня! Но он даже не подозревает, что... что... Ладно, я пошёл, до завтра.',
+        ];
+        case 7:
+        if (_day7Choice == 'yes') {
+          return const [
+            'После того, как Баннихоп улетел, я понял, что все эти трофеи, тотемы и кубки не нужны. Меня ненавидят свиньи. Большая половина из них сбежала! От великого правителя. И ты от меня уйдёшь? Это правда?',
+            'Я так и думал, так что ж, прощай. Иди своей дорогой, пока я буду загнивать в этом замке.',
+          ];
+        } else if (_day7Choice == 'no') {
+          return const [
+            'После того, как Баннихоп улетел, я понял, что все эти трофеи, тотемы и кубки не нужны. Меня ненавидят свиньи. Большая половина из них сбежала! От великого правителя. И ты от меня уйдёшь? Это правда?',
+            'Не уйдёшь? Я так рад! Может тогда будешь жить в моём замке. Я найду тебе что-нибудь. Пока иди, собери вещи.',
+          ];
+        }
+        return const [
+          'После того, как Баннихоп улетел, я понял, что все эти трофеи, тотемы и кубки не нужны. Меня ненавидят свиньи. Большая половина из них сбежала! От великого правителя. И ты от меня уйдёшь? Это правда?',
         ];
       default:
         return null;
@@ -230,6 +254,16 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
   void initState() {
     super.initState();
     _loadGardenState();
+    _newspaperAnimController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _newspaperScaleAnim = Tween<double>(begin: 0.08, end: 1.0).animate(
+      CurvedAnimation(parent: _newspaperAnimController, curve: Curves.easeOutBack),
+    );
+    _newspaperRotateAnim = Tween<double>(begin: -2.2, end: 0.0).animate(
+      CurvedAnimation(parent: _newspaperAnimController, curve: Curves.easeOutCubic),
+    );
     _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted && _holes.any((h) => h != null && h.isWatered)) {
         setState(() {});
@@ -261,6 +295,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     final savedAlias = prefs.getString('mollusk_garden_player_alias') ?? '';
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
     final savedSatiety = prefs.getInt('mollusk_garden_satiety') ?? 0;
+    final savedDay7Choice = prefs.getString('mollusk_garden_day7_choice') ?? '';
+    final savedCollapsed = prefs.getBool('mollusk_garden_castle_collapsed') ?? false;
     final savedDay = prefs.getInt('mollusk_garden_day') ?? 1;
     final savedLastFedDate = prefs.getString('mollusk_garden_last_fed_date') ?? '';
     final savedUnlockedDays = prefs.getStringList('mollusk_garden_unlocked_days') ?? [];
@@ -287,6 +323,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       _ivanBalance = savedBal;
       _satiety = savedSatiety.clamp(0, 8);
       _playerMolluskAlias = savedAlias;
+      _day7Choice = savedDay7Choice;
+      _isCastleCollapsed = savedCollapsed;
       _currentDay = loadedDay;
       _lastFedDateStr = savedLastFedDate;
       _satiety = loadedSatiety;
@@ -314,6 +352,8 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
     await prefs.setString('mollusk_garden_holes_v1', encoded);
     await prefs.setString('mollusk_garden_player_alias', _playerMolluskAlias);
     await prefs.setInt('mollusk_garden_satiety', _satiety);
+    await prefs.setString('mollusk_garden_day7_choice', _day7Choice);
+    await prefs.setBool('mollusk_garden_castle_collapsed', _isCastleCollapsed);
     await prefs.setInt('mollusk_garden_day', _currentDay);
     await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
     await prefs.setStringList(
@@ -510,8 +550,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
           if (_isShopOpen) _buildShopOverlay(),
           if (_isBackpackOpen) _buildBackpackOverlay(),
           if (_isDiaryOpen) _buildDiaryOverlay(),
+          if (_isDay7ChoiceOpen) _buildDay7ChoiceOverlay(),
+          if (_isNewspaperVisible) _buildNewspaperOverlay(),
           if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
-         if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
+          if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
       ],
       ),
     );
@@ -735,23 +777,74 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                     _isThroneRoom = true;
                   });
                 },
-                icon: const Icon(Icons.castle_rounded, color: Colors.white, size: 22),
-                label: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'В ТРОННЫЙ ЗАЛ',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 14,
-                        letterSpacing: 1.0,
+          // 6. ВНИЗУ ПО ЦЕНТРУ: КНОПКА ПЕРЕХОДА В ТРОННЫЙ ЗАЛ (ИСЧЕЗАЕТ НАВСЕГДА ПОСЛЕ ОБРУШЕНИЯ ЗАМКА)
+          if (!_isCastleCollapsed)
+            Positioned(
+              bottom: 10,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _isWateringSelected = false;
+                      _isShovelSelected = false;
+                      _isThroneRoom = true;
+                    });
+                  },
+                  icon: const Icon(Icons.castle_rounded, color: Colors.white, size: 22),
+                  label: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'В ТРОННЫЙ ЗАЛ',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          letterSpacing: 1.0,
+                        ),
                       ),
+                      SizedBox(width: 8),
+                      Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
+                    ],
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF4A148C),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: Color(0xFFFFD54F), width: 2.2),
                     ),
-                    SizedBox(width: 8),
-                    Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 22),
-                  ],
+                    elevation: 8,
+                  ),
                 ),
+              ),
+            )
+          else
+            Positioned(
+              bottom: 10,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: ElevatedButton.icon(
+                  onPressed: () => setState(() => _isDiaryOpen = true),
+                  icon: const Icon(Icons.menu_book_rounded, color: Colors.black, size: 20),
+                  label: const Text(
+                    'ДНЕВНИК',
+                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFD54F),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: const BorderSide(color: Colors.black, width: 2),
+                    ),
+                  ),
+                ),
+              ),
+            ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF4A148C),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 11),
@@ -768,6 +861,184 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
       ),
     );
   }
+
+    // =========================================================================
+  // ОКНО ВЫБОРА НА 7-Й ДЕНЬ: «УЙДЁШЬ ОТ МЕНЯ?» (ДА / НЕТ)
+  // =========================================================================
+  Widget _buildDay7ChoiceOverlay() {
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.86),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Center(
+          child: Container(
+            width: 340,
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF1F242E), Color(0xFF101318)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFFFD54F), width: 2.5),
+              boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'И ТЫ ОТ МЕНЯ УЙДЁШЬ?',
+                  style: TextStyle(
+                    color: Color(0xFFFFD54F),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Выберите ваш ответ Дону Моллюску:',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 42,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            setState(() {
+                              _day7Choice = 'yes';
+                              _isDay7ChoiceOpen = false;
+                              _loreBubblePage = 1;
+                            });
+                            await _saveGardenState();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFFD32F2F),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Colors.black, width: 1.5),
+                            ),
+                          ),
+                          child: const Text(
+                            'ДА',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: SizedBox(
+                        height: 42,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            setState(() {
+                              _day7Choice = 'no';
+                              _isDay7ChoiceOpen = false;
+                              _loreBubblePage = 1;
+                            });
+                            await _saveGardenState();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2E7D32),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              side: const BorderSide(color: Colors.black, width: 1.5),
+                            ),
+                          ),
+                          child: const Text(
+                            'НЕТ',
+                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+    // =========================================================================
+  // ВЛЕТАЮЩАЯ ГАЗЕТА НА ВЕСЬ ЭКРАН (ЧИСТОЕ ИЗОБРАЖЕНИЕ БЕЗ ТЕКСТА ПОВЕРХ)
+  // =========================================================================
+  Widget _buildNewspaperOverlay() {
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.88),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        child: Stack(
+          children: [
+            Center(
+              child: AnimatedBuilder(
+                animation: _newspaperAnimController,
+                builder: (context, child) {
+                  return Transform.scale(
+                    scale: _newspaperScaleAnim.value,
+                    child: Transform.rotate(
+                      angle: _newspaperRotateAnim.value,
+                      child: child,
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 44),
+                  child: Image.asset(
+                    'assets/images/castle_collapse_news.png',
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ),
+
+            // Единственная кнопка закрытия — «УБРАТЬ ГАЗЕТУ»
+            Positioned(
+              bottom: 4,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      _isNewspaperVisible = false;
+                    });
+                  },
+                  icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                  label: const Text(
+                    'УБРАТЬ ГАЗЕТУ',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD32F2F),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: const BorderSide(color: Colors.white, width: 2),
+                    ),
+                    elevation: 10,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
 
   Widget _buildSoilHole(int holeIndex) {
     final slot = _holes[holeIndex];
@@ -1627,11 +1898,24 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  ElevatedButton.icon(
-                    onPressed: () => setState(() {
-                      _selectedFeedSlot = null;
-                      _isThroneRoom = false;
-                    }),
+                    ElevatedButton.icon(
+                    onPressed: () async {
+                      final bool triggerCollapse =
+                          _unlockedLoreDays.contains(7) && _day7Choice.isNotEmpty && !_isCastleCollapsed;
+                      setState(() {
+                        _selectedFeedSlot = null;
+                        _isLoreBubbleVisible = false;
+                        _isThroneRoom = false;
+                        if (triggerCollapse) {
+                          _isCastleCollapsed = true;
+                          _isNewspaperVisible = true;
+                        }
+                      });
+                      if (triggerCollapse) {
+                        await _saveGardenState();
+                        _newspaperAnimController.forward(from: 0.0);
+                      }
+                    },
                     icon: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
                     label: const Text('В ОГОРОД', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
                     style: ElevatedButton.styleFrom(
@@ -1837,11 +2121,16 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                 Align(
                   alignment: Alignment.bottomRight,
                   child: GestureDetector(
-                       onTap: () {
+                  onTap: () {
                       // На 4-й день после первого облака открываем клавиатуру для ввода имени Моллюска
                       if (_currentDay == 4 && safeIdx == 0 && _playerMolluskAlias.isEmpty) {
                         _molluskNameController.clear();
                         setState(() => _isNameInputOpen = true);
+                        return;
+                      }
+                      // На 7-й день после первого облака открываем выбор ДА / НЕТ
+                      if (_currentDay == 7 && safeIdx == 0 && _day7Choice.isEmpty) {
+                        setState(() => _isDay7ChoiceOpen = true);
                         return;
                       }
                       setState(() {
@@ -1977,7 +2266,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              '📜 ДЕНЬ $dayNum — ОТКРОВЕНИЕ ДОНА МОЛЛЮСКА',
+                                              '📜 ДЕНЬ $dayNum — СЛОВА ДОНА МОЛЛЮСКА',
                                               style: const TextStyle(
                                                 color: Color(0xFFFFD54F),
                                                 fontSize: 12.5,
