@@ -47,12 +47,11 @@ class ServerConfigData {
       };
 }
 
-  static const String fullGistUrl =
-      'https://githubusercontent.com'
+    static const String fullGistUrl =
+      'https://gist.'
+      'githubusercontent.com'
       '/CybicsKarich/de0c3818f6fa974242538ed4a53aeef0'
       '/raw/karrick_server.json';
-
-
 
   static ServerConfigData currentConfig = const ServerConfigData();
   static String playerId = '000000';
