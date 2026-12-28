@@ -3122,10 +3122,10 @@
 
            async function refreshServerPromosDirect() {
             try {
-                const url = 'https://gist.' +
-                    'githubusercontent.com' +
-                    'CybicsKarich/de0c3818f6fa974242538ed4a53aeef0/' +
-                    'raw/karrick_server.json?t=' + Date.now();
+           const url = 'https://gist.' +
+            'githubusercontent.com' +
+            '/CybicsKarich/de0c3818f6fa974242538ed4a53aeef0' +
+            '/raw/karrick_server.json?t=' + Date.now();
                 const resp = await fetch(url, { cache: 'no-store' });
                 if (resp.ok) {
                     const json = await resp.json();
