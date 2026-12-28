@@ -3107,7 +3107,7 @@
         let crashCrashedState = false;
         let clickLimit = 15.00, clickEarnedThisHour = 0, clickResetTime = 0, totalClicks = 0;
         let dailyLastOpen = 0, promoLastTime = 0, medalCaseOpened = false, adsLastTime = 0;
-        let usedPromoCodes = [];
+                let usedPromoCodes = [];
         let serverPromoData = { money: {}, cases: {}, luck: {} };
 
         function applyServerPromos(data) {
@@ -3122,7 +3122,9 @@
 
         async function refreshServerPromosDirect() {
             try {
-                const url = 'https://githubusercontent.com' + Date.now();
+                const url = 'https://githubusercontent.com' +
+                    'CybicsKarich/de0c3818f6fa974242538ed4a53aeef0/' +
+                    'raw/karrick_server.json?t=' + Date.now();
                 const resp = await fetch(url, { cache: 'no-store' });
                 if (resp.ok) {
                     const json = await resp.json();
