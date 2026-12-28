@@ -3109,6 +3109,7 @@
         let dailyLastOpen = 0, promoLastTime = 0, medalCaseOpened = false, adsLastTime = 0;
         let usedPromoCodes = [];
         let serverPromoData = { money: {}, cases: {}, luck: {} };
+                let serverPromoData = { money: {}, cases: {}, luck: {} };
         function applyServerPromos(data) {
             if (data && typeof data === 'object') {
                 serverPromoData = {
@@ -3117,6 +3118,21 @@
                     luck: data.luck || {}
                 };
             }
+        }
+
+        async function refreshServerPromosDirect() {
+            try {
+                const url = 'https://githubusercontent.com' + Date.now();
+                const resp = await fetch(url, { cache: 'no-store' });
+                if (resp.ok) {
+                    const json = await resp.json();
+                    applyServerPromos({
+                        money: json.promo_money || {},
+                        cases: json.promo_cases || {},
+                        luck: json.promo_luck || {}
+                    });
+                }
+            } catch (e) {}
         }
         let upLeftIdx = -1, upRightSkin = null, upChance = 0, upActive = false, bestUp = 0, bestCraft = 0, bestCrash = 0;
         let battleRounds = 1, battleUserSum = 0, battleBotSum = 0, battleItemsUser = [], battleItemsBot = [];
@@ -5719,6 +5735,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         }
 
         function openPromo() {
+            refreshServerPromosDirect();
             if (window.FlutterIvanDrop) {
                 window.FlutterIvanDrop.postMessage('try_activate_promo');
             } else {
@@ -7018,6 +7035,7 @@ function processPromoLogic(p) {
             applyBackground();  
             playBackgroundMusic(); // АВТОСТАРТ МУЗЫКАЛЬНОГО ПЛЕЕРА!
             updateUI();
+            refreshServerPromosDirect();
             if (window.FlutterIvanDrop) {
                 window.FlutterIvanDrop.postMessage('request_shared_balance');
                 // Если это самый первый запуск и в SharedPreferences ещё пусто — разрешаем синхронизацию через 500 мс
