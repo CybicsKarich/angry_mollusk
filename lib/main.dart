@@ -1436,36 +1436,69 @@ class AdditionalScreen extends StatelessWidget {
                           "IVANDROP",
                           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, fontStyle: FontStyle.italic, color: Colors.brown),
                         ),
-                                                const SizedBox(height: 18),
-                        SizedBox(
-                          width: 260,
-                          height: 54,
-                          child: ElevatedButton.icon(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF2E7D32),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                                side: const BorderSide(color: Color(0xFFFFD54F), width: 2.5),
-                              ),
-                              elevation: 6,
-                            ),
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(builder: (context) => const MolluskGardenScreen()),
-                              );
-                            },
-                            icon: const Icon(Icons.eco_rounded, color: Color(0xFFFFD54F), size: 28),
-                            label: const Text(
-                              'ОГОРОД МОЛЛЮСКА',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 15,
-                                letterSpacing: 1.0,
-                              ),
-                            ),
+                       const SizedBox(height: 18),
+                        FutureBuilder<bool>(
+                          future: SharedPreferences.getInstance().then(
+                            (prefs) => prefs.getBool('level_6_ending_completed') ?? false,
                           ),
+                          builder: (context, snapshot) {
+                            final bool isGardenUnlocked = snapshot.data ?? false;
+                            return SizedBox(
+                              width: 260,
+                              height: 54,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: isGardenUnlocked
+                                      ? const Color(0xFF2E7D32)
+                                      : Colors.grey.shade700,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                    side: BorderSide(
+                                      color: isGardenUnlocked
+                                          ? const Color(0xFFFFD54F)
+                                          : Colors.grey.shade500,
+                                      width: 2.5,
+                                    ),
+                                  ),
+                                  elevation: isGardenUnlocked ? 6 : 1,
+                                ),
+                                onPressed: () {
+                                  if (!isGardenUnlocked) {
+                                    ScaffoldMessenger.of(context).clearSnackBars();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          '🔒 Пройдите 6-й уровень (хорошую или идеальную концовку), чтобы открыть Огород Моллюска!',
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
+                                        ),
+                                        backgroundColor: Color(0xFFD32F2F),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (context) => const MolluskGardenScreen()),
+                                  );
+                                },
+                                icon: Icon(
+                                  isGardenUnlocked ? Icons.eco_rounded : Icons.lock_rounded,
+                                  color: isGardenUnlocked ? const Color(0xFFFFD54F) : Colors.white70,
+                                  size: 26,
+                                ),
+                                label: Text(
+                                  'ОГОРОД МОЛЛЮСКА',
+                                  style: TextStyle(
+                                    color: isGardenUnlocked ? Colors.white : Colors.white70,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15,
+                                    letterSpacing: 1.0,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),
