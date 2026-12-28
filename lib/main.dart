@@ -576,8 +576,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
                 ],
               ),
             ),
-          ],
-                      if (ServerService.isCurrentPlayerBanned || ServerService.currentConfig.maintenance)
+          if (ServerService.isCurrentPlayerBanned || ServerService.currentConfig.maintenance)
               Positioned.fill(
                 child: Container(
                   color: Colors.black.withValues(alpha: 0.94),
@@ -623,7 +622,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
                   ),
                 ),
               ),
-
+          ],
         ),
       ),
     );
