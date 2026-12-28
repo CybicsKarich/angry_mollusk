@@ -258,11 +258,15 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
       // Ставим на паузу стандартную музыку меню
       AudioManager.pauseAll(); 
-    } 
+    }     else if (state == AppLifecycleState.resumed) {
+      AudioManager.resumeAll();
+      ServerService.fetchServerConfig().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
     else if (state == AppLifecycleState.resumed) {
       // Восстанавливаем музыку меню
       AudioManager.resumeAll(); 
@@ -859,7 +863,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         );
                       },
                       child: Text(
-                        'ID игрока: #${ServerService.playerId} (нажмите, чтобы скопировать)',
+                        'ID игрока: #${ServerService.playerId} • ${ServerService.isConnected ? "🟢" : "🔴"}',
                         style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blueGrey),
                       ),
                     ),
