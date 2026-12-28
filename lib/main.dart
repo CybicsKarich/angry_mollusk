@@ -1533,7 +1533,7 @@ class AdditionalScreen extends StatelessWidget {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       const SnackBar(
                                         content: Text(
-                                          '🔒 Пройдите 6-й уровень (хорошую или идеальную концовку), чтобы открыть Огород Моллюска!',
+                                          '🔒 Пройдите 6-й уровень, чтобы открыть Огород Моллюска!',
                                           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5),
                                         ),
                                         backgroundColor: Color(0xFFD32F2F),
