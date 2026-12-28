@@ -5777,7 +5777,7 @@ function processPromoLogic(p) {
         'ДРОП': '⚡ Промокод активирован! +50% к удаче!'
     };
 
-    const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
+        const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
     const allFreeCaseCodes = Object.assign({}, freeCaseCodes, serverPromoData.cases || {});
     const allLuckCodes = Object.assign({}, luckCodes, serverPromoData.luck || {});
 
@@ -5789,12 +5789,12 @@ function processPromoLogic(p) {
         }
     };
 
-        if (freeCaseCodes[code]) {
+    if (allFreeCaseCodes[code]) {
         if (usedPromoCodes.includes(code)) {
             showToast("⚠️ Этот промокод уже был использован!", "warn");
             return;
         }
-        const cType = freeCaseCodes[code];
+        const cType = allFreeCaseCodes[code];
         if (cType === 'hacker') freeHackerOpens += 1;
         else if (cType === 'fortuna') freeFortunaOpens += 1;
         else if (cType === 'darknight') freeDarknightOpens += 1;
@@ -5807,18 +5807,17 @@ function processPromoLogic(p) {
         return;
     }
 
-    if (luckCodes[code]) {
-        markPromoUsed();
-        showToast(luckCodes[code], "win");
+    if (allLuckCodes[code]) {
+        showToast(allLuckCodes[code], "win");
         return;
     }
 
-    if (moneyCodes[code]) {
+    if (allMoneyCodes[code]) {
         if (usedPromoCodes.includes(code)) {
             showToast("⚠️ Этот промокод уже был использован!", "warn");
             return;
         }
-        const r = moneyCodes[code];
+        const r = allMoneyCodes[code];
         bal += r;
         usedPromoCodes.push(code);
         markPromoUsed();
@@ -5829,6 +5828,7 @@ function processPromoLogic(p) {
 
     showToast("Неверно!", "warn");
 }
+
 
 
              function toggleModal(id) {
