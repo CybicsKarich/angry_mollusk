@@ -3108,6 +3108,16 @@
         let clickLimit = 15.00, clickEarnedThisHour = 0, clickResetTime = 0, totalClicks = 0;
         let dailyLastOpen = 0, promoLastTime = 0, medalCaseOpened = false, adsLastTime = 0;
         let usedPromoCodes = [];
+        let serverPromoData = { money: {}, cases: {}, luck: {} };
+        function applyServerPromos(data) {
+            if (data && typeof data === 'object') {
+                serverPromoData = {
+                    money: data.money || {},
+                    cases: data.cases || {},
+                    luck: data.luck || {}
+                };
+            }
+        }
         let upLeftIdx = -1, upRightSkin = null, upChance = 0, upActive = false, bestUp = 0, bestCraft = 0, bestCrash = 0;
         let battleRounds = 1, battleUserSum = 0, battleBotSum = 0, battleItemsUser = [], battleItemsBot = [];
         let historyObtained = [];
@@ -5767,6 +5777,9 @@ function processPromoLogic(p) {
         'ДРОП': '⚡ Промокод активирован! +50% к удаче!'
     };
 
+    const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
+    const allFreeCaseCodes = Object.assign({}, freeCaseCodes, serverPromoData.cases || {});
+    const allLuckCodes = Object.assign({}, luckCodes, serverPromoData.luck || {});
 
     const markPromoUsed = () => {
         if (window.FlutterIvanDrop) {
