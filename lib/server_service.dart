@@ -49,9 +49,11 @@ class ServerConfigData {
 
 class ServerService {
   static const String fullGistUrl =
-      'https://githubusercontent.com'
+      'https://gist.'
+      'githubusercontent.com'
       'CybicsKarich/de0c3818f6fa974242538ed4a53aeef0/'
       'raw/karrick_server.json';
+
 
 
   static ServerConfigData currentConfig = const ServerConfigData();
