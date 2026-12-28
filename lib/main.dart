@@ -14,6 +14,8 @@ import 'splash_screen.dart';
 import 'controls_editor_screen.dart';
 import 'app_strings.dart';
 import 'mollusk_garden_screen.dart';
+import 'dart:convert';
+import 'server_service.dart';
 
 
 
@@ -211,7 +213,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AudioManager.stopAllLevelSounds();
-    
+    ServerService.fetchServerConfig().then((_) {
+      if (mounted) setState(() {});
+    });
     AudioManager.init().then((_) {
       if (mounted) {
         setState(() {
@@ -573,6 +577,53 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
               ),
             ),
           ],
+                      if (ServerService.isCurrentPlayerBanned || ServerService.currentConfig.maintenance)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.94),
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: Container(
+                      width: 400,
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1A0A0D),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.redAccent, width: 3),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            ServerService.isCurrentPlayerBanned ? Icons.block_rounded : Icons.build_rounded,
+                            color: Colors.redAccent,
+                            size: 44,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            ServerService.isCurrentPlayerBanned ? 'ВЫ ЗАБЛОКИРОВАНЫ' : 'ТЕХНИЧЕСКИЕ РАБОТЫ',
+                            style: const TextStyle(color: Colors.amber, fontSize: 18, fontWeight: FontWeight.w900),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            ServerService.isCurrentPlayerBanned
+                                ? ServerService.currentBanReason
+                                : ServerService.currentConfig.maintenanceText,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Colors.white, fontSize: 13),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Ваш ID: #${ServerService.playerId}',
+                            style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
         ),
       ),
     );
@@ -797,7 +848,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ],
-
+                    const SizedBox(height: 10),
+                    GestureDetector(
+                      onTap: () {
+                        Clipboard.setData(ClipboardData(text: ServerService.playerId));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('ID #${ServerService.playerId} скопирован!'),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'ID игрока: #${ServerService.playerId} (нажмите, чтобы скопировать)',
+                        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context, _volume),
@@ -1622,13 +1688,15 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
       )
         ..setNavigationDelegate(
         NavigationDelegate(
-          onPageFinished: (String url) async {
+        onPageFinished: (String url) async {
             await Future.delayed(const Duration(milliseconds: 150));
             final prefs = await SharedPreferences.getInstance();
             final sharedBal = prefs.getDouble('ivandrop_shared_balance');
             if (sharedBal != null) {
               _controller.runJavaScript('applyExternalBalance($sharedBal);');
             }
+            final serverPromosJson = jsonEncode(ServerService.currentConfig.toPromoJson());
+            _controller.runJavaScript('applyServerPromos($serverPromosJson);');
           },
         ),
       )
