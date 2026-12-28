@@ -110,6 +110,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   int _networkOffsetMs = 0; // Разница между реальным серверным временем и часами телефона
   bool _hasServerTimeSync = false; // Удалось ли получить точное время с сервера
   bool _isOfflineBlocked = false; // Нет подключения к интернету
+  bool _isTutorialSeen = true; // Видел ли игрок обучение (по умолчанию true до загрузки из SharedPreferences)
+  int _tutorialStep = 0; // 0 = выключено, 1 = приветствие, 2 = стрелка на магазин, 3 = полив/лопата/тронный зал
+  bool _isThroneHelpOpen = false; // Открыта ли подсказка «?» под рюкзаком в Тронном зале
   int _lastKnownRealMs = 0; // Последнее подтверждённое реальное время (анти-откат)
   int get _trustedNowMs => DateTime.now().millisecondsSinceEpoch + _networkOffsetMs;
   final Stopwatch _sessionStopwatch = Stopwatch();
@@ -322,6 +325,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     final savedBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
     final savedAlias = prefs.getString('mollusk_garden_player_alias') ?? '';
     final rawHoles = prefs.getString('mollusk_garden_holes_v1');
+    final savedTutorialSeen = prefs.getBool('mollusk_garden_tutorial_seen') ?? false;
     final savedSatiety = prefs.getInt('mollusk_garden_satiety') ?? 0;
     final savedDay7Choice = prefs.getString('mollusk_garden_day7_choice') ?? '';
     final savedCollapsed = prefs.getBool('mollusk_garden_castle_collapsed') ?? false;
@@ -360,6 +364,10 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       _currentDay = loadedDay;
       _lastFedDateStr = savedLastFedDate;
       _satiety = loadedSatiety;
+      _isTutorialSeen = savedTutorialSeen;
+      if (!savedTutorialSeen) {
+        _tutorialStep = 1;
+      }
       _unlockedLoreDays = savedUnlockedDays
           .map((e) => int.tryParse(e) ?? 0)
           .where((e) => e > 0)
@@ -390,6 +398,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     await prefs.setInt('mollusk_garden_satiety', _satiety);
     await prefs.setString('mollusk_garden_day7_choice', _day7Choice);
     await prefs.setBool('mollusk_garden_castle_collapsed', _isCastleCollapsed);
+    await prefs.setBool('mollusk_garden_tutorial_seen', _isTutorialSeen);
     await prefs.setInt('mollusk_garden_day', _currentDay);
     await prefs.setString('mollusk_garden_last_fed_date', _lastFedDateStr);
     if (!_isOfflineBlocked) {
@@ -419,7 +428,15 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
   }
 
 
-    // Получаем реальное мировое время из HTTP-заголовка Date (без сторонних библиотек)
+   Future<void> _finishTutorial() async {
+    setState(() {
+      _isTutorialSeen = true;
+      _tutorialStep = 0;
+    });
+    await _saveGardenState();
+  }
+
+  // Получаем реальное мировое время из HTTP-заголовка Date (без сторонних библиотек)
   Future<int?> _fetchServerTimeMs() async {
     const urls = [
       'https://google.com',
@@ -664,6 +681,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           if (_isNewspaperVisible) _buildNewspaperOverlay(),
           if (_isPhotoFullscreen) _buildFullscreenPhotoOverlay(),
           if (_isNameInputOpen) _buildMolluskNameInputOverlay(),
+          if (_isThroneHelpOpen) _buildThroneHelpOverlay(),
+          if (!_isThroneRoom && !_isShopOpen && !_isOfflineBlocked && _tutorialStep > 0)
+            _buildGardenTutorialOverlay(),
           if (_isOfflineBlocked) _buildOfflineRequiredOverlay(),
         ],
       ),
@@ -771,6 +791,345 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
     );
   }
 
+    // =========================================================================
+  // ОБУЧЕНИЕ ПРИ ПЕРВОМ ВХОДЕ В ОГОРОД МОЛЛЮСКА (3 ШАГА + СТРЕЛКА НА МАГАЗИН)
+  // =========================================================================
+  Widget _buildGardenTutorialOverlay() {
+    final size = MediaQuery.of(context).size;
+
+    // Шаг 1: Приветствие + «Понятно» / «Пропустить обучение»
+    if (_tutorialStep == 1) {
+      return Positioned.fill(
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.78),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Center(
+            child: Container(
+              width: 410,
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: Colors.black, width: 3),
+                boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    '🌱 ОБУЧЕНИЕ • ШАГ 1 / 3',
+                    style: TextStyle(
+                      color: Color(0xFF4A148C),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.0,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Приветствуем вас в огороде Моллюска.\nЦель игры — кормить Моллюска растениями, выращенными на грядке.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      height: 1.35,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 38,
+                          child: ElevatedButton(
+                            onPressed: _finishTutorial,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF455A64),
+                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                side: const BorderSide(color: Colors.black, width: 1.5),
+                              ),
+                            ),
+                            child: const Text(
+                              'ПРОПУСТИТЬ ОБУЧЕНИЕ',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: SizedBox(
+                          height: 38,
+                          child: ElevatedButton(
+                            onPressed: () => setState(() => _tutorialStep = 2),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF2E7D32),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                side: const BorderSide(color: Colors.black, width: 1.5),
+                              ),
+                            ),
+                            child: const Text(
+                              'ПОНЯТНО',
+                              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Шаг 2: Облако про Магазин + стрелочка на кнопку «МАГАЗИН» слева (кнопка Магазина остаётся кликабельной!)
+    if (_tutorialStep == 2) {
+      return Positioned.fill(
+        child: Stack(
+          children: [
+            // Полупрозрачный фон (не блокирует нажатие на кнопку Магазина слева)
+            IgnorePointer(
+              child: Container(color: Colors.black.withValues(alpha: 0.55)),
+            ),
+
+            // Яркая стрелочка, указывающая прямо на кнопку «МАГАЗИН» слева
+            Positioned(
+              left: 86,
+              top: size.height * 0.28 + 10,
+              child: IgnorePointer(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.arrow_back_rounded, color: Color(0xFFFFD54F), size: 38),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFF8F00),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.black, width: 1.5),
+                      ),
+                      child: const Text(
+                        'НАЖМИТЕ',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 10),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Облако с текстом и кнопкой «ПОНЯТНО»
+            Center(
+              child: Container(
+                width: 360,
+                margin: const EdgeInsets.only(left: 70),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.black, width: 3),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '🛒 ОБУЧЕНИЕ • ШАГ 2 / 3',
+                      style: TextStyle(
+                        color: Color(0xFFE65100),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Чтобы посадить растения, купите их в магазине.\nКупить растения можно за доллары IvanDrop.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: 150,
+                      height: 36,
+                      child: ElevatedButton(
+                        onPressed: () => setState(() => _tutorialStep = 3),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: const BorderSide(color: Colors.black, width: 1.5),
+                          ),
+                        ),
+                        child: const Text(
+                          'ПОНЯТНО',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Шаг 3: Инструкция про полив лейкой, выкапывание лопатой и переход в Тронный зал
+    return Positioned.fill(
+      child: Container(
+        color: Colors.black.withValues(alpha: 0.78),
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Center(
+          child: Container(
+            width: 450,
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.black, width: 3),
+              boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  '💧 ОБУЧЕНИЕ • ШАГ 3 / 3',
+                  style: TextStyle(
+                    color: Color(0xFF0277BD),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Чтобы вырастить растение, купите его — оно автоматически посадится, затем нажмите на лейку и полейте его.\n'
+                  'Запустится таймер: во время таймера при нажатии на лопату и на лунку можно выкопать растение. '
+                  'По истечении таймера нажмите на лопату и на лунку, чтобы собрать урожай.\n'
+                  'Затем можно кормить Моллюска, который находится в тронном зале.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: 170,
+                  height: 36,
+                  child: ElevatedButton(
+                    onPressed: _finishTutorial,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: const BorderSide(color: Colors.black, width: 1.5),
+                      ),
+                    ),
+                    child: const Text(
+                      'ПОНЯТНО',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // =========================================================================
+  // ПОДСКАЗКА ПО КНОПКЕ «?» ПОД РЮКЗАКОМ В ТРОННОМ ЗАЛЕ
+  // =========================================================================
+  Widget _buildThroneHelpOverlay() {
+    return Positioned.fill(
+      child: GestureDetector(
+        onTap: () => setState(() => _isThroneHelpOpen = false),
+        child: Container(
+          color: Colors.black.withValues(alpha: 0.80),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Center(
+            child: GestureDetector(
+              onTap: () {},
+              child: Container(
+                width: 390,
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: Colors.black, width: 3),
+                  boxShadow: const [BoxShadow(color: Colors.black87, blurRadius: 20)],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      '🍖 КАК КОРМИТЬ МОЛЛЮСКА',
+                      style: TextStyle(
+                        color: Color(0xFF4A148C),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Чтобы покормить Моллюска, нажмите на растение из инвентаря и нажмите на рот Моллюска — или просто поднесите еду пальцем ко рту Моллюска.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w800,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: 150,
+                      height: 36,
+                      child: ElevatedButton(
+                        onPressed: () => setState(() => _isThroneHelpOpen = false),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E7D32),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: const BorderSide(color: Colors.black, width: 1.5),
+                          ),
+                        ),
+                        child: const Text(
+                          'ПОНЯТНО',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   // =========================================================================
   // ЛОКАЦИЯ 1: ОГОРОД МОЛЛЮСКА (СОЧНАЯ ТРАВА + ГРЯДКА С 6 ЛУНКАМИ + КНОПКИ)
@@ -911,13 +1270,17 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
             top: size.height * 0.28,
             child: Column(
               children: [
-                _buildSideToolButton(
+              _buildSideToolButton(
                   icon: Icons.storefront_rounded,
                   label: 'МАГАЗИН',
                   bgColor: const Color(0xFFFF8F00),
+                  isHighlighted: _tutorialStep == 2,
                   onTap: () => setState(() {
                     _isWateringSelected = false;
                     _isShopOpen = true;
+                    if (_tutorialStep == 2) {
+                      _tutorialStep = 3;
+                    }
                   }),
                 ),
                 const SizedBox(height: 16),
@@ -2235,6 +2598,30 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                         ),
                       );
                     }),
+                    const SizedBox(height: 6),
+                    GestureDetector(
+                      onTap: () => setState(() => _isThroneHelpOpen = true),
+                      child: Container(
+                        width: 42,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFB300),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.black, width: 1.6),
+                          boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 4)],
+                        ),
+                        child: const Center(
+                          child: Text(
+                            '?',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
