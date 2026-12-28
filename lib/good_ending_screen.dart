@@ -17,6 +17,9 @@ class _GoodEndingScreenState extends State<GoodEndingScreen> with SingleTickerPr
   @override
   void initState() {
     super.initState();
+        SharedPreferences.getInstance().then((prefs) async {
+      await prefs.setBool('level_6_ending_completed', true);
+    });
     // Анимация плавного появления текста рапорта статистики через 1.5 секунды
     _fadeController = AnimationController(
       vsync: this,
