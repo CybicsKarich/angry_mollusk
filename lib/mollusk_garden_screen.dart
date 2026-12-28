@@ -2807,7 +2807,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
                         const Icon(Icons.menu_book_rounded, color: Color(0xFFFFD54F), size: 24),
                         const SizedBox(width: 8),
                         Text(
-                          'ДНЕВНИК ЛОРА (ДЕНЬ $_currentDay / 7)',
+                          'ДНЕВНИК (ДЕНЬ $_currentDay / 7)',
                           style: const TextStyle(
                             color: Color(0xFFFFD54F),
                             fontSize: 17,
