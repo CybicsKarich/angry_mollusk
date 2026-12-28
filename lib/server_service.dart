@@ -48,11 +48,12 @@ class ServerConfigData {
 }
 
 class ServerService {
-  static const String _serverUrl =
+  static const String fullGistUrl =
       'https://githubusercontent.com';
 
   static ServerConfigData currentConfig = const ServerConfigData();
   static String playerId = '000000';
+  static bool isConnected = false;
 
   static Future<String> getOrCreatePlayerId() async {
     final prefs = await SharedPreferences.getInstance();
@@ -72,19 +73,23 @@ class ServerService {
 
     HttpClient? client;
     try {
-      client = HttpClient()..connectionTimeout = const Duration(seconds: 4);
-      final uri = Uri.parse('$_serverUrl?t=${DateTime.now().millisecondsSinceEpoch}');
+      client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
+      final uri = Uri.parse('$fullGistUrl?t=${DateTime.now().millisecondsSinceEpoch}');
       final req = await client.getUrl(uri);
-      final resp = await req.close().timeout(const Duration(seconds: 4));
+      req.headers.set(HttpHeaders.userAgentHeader, 'AngryMolluskClient/1.0');
+      req.headers.set(HttpHeaders.cacheControlHeader, 'no-cache, no-store, must-revalidate');
+      final resp = await req.close().timeout(const Duration(seconds: 6));
 
       if (resp.statusCode == 200) {
         final body = await resp.transform(utf8.decoder).join();
         final decoded = jsonDecode(body) as Map<String, dynamic>;
         currentConfig = ServerConfigData.fromJson(decoded);
+        isConnected = true;
         await prefs.setString('karrick_cached_server_json', body);
         return currentConfig;
       }
-    } catch (_) {
+    } catch (e) {
+      isConnected = false;
       final cachedBody = prefs.getString('karrick_cached_server_json');
       if (cachedBody != null) {
         try {
