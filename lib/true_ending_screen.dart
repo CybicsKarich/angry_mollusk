@@ -28,7 +28,9 @@ class _TrueEndingScreenState extends State<TrueEndingScreen> with TickerProvider
     @override
   void initState() {
     super.initState();
-    
+        SharedPreferences.getInstance().then((prefs) async {
+      await prefs.setBool('level_6_ending_completed', true);
+    });
     // 1. Анимация включения старого ЭЛТ-телевизора Дона Моллюска
     Future.delayed(const Duration(milliseconds: 100), () {
       if (!mounted) return;
