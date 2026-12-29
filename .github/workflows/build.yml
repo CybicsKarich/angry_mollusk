@@ -32,6 +32,9 @@ jobs:
       - name: Create Flutter Android Skeleton
         run: flutter create . --platforms=android --org com.mollusk.game
 
+      - name: Set App Display Name
+        run: sed -i 's/android:label="angry_mollusk"/android:label="Angry Mollusk"/g' android/app/src/main/AndroidManifest.xml
+        
       - name: Install dependencies
         run: flutter pub get
 
