@@ -35,6 +35,32 @@ jobs:
       - name: Set App Display Name
         run: sed -i 's/android:label="angry_mollusk"/android:label="Angry Mollusk"/g' android/app/src/main/AndroidManifest.xml
         
+      - name: Inject Native ElapsedRealtime Bridge
+        run: |
+          mkdir -p android/app/src/main/kotlin/com/mollusk/game
+          cat << 'EOF' > android/app/src/main/kotlin/com/mollusk/game/MainActivity.kt
+          package com.mollusk.game
+
+          import android.os.SystemClock
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          import io.flutter.plugin.common.MethodChannel
+
+          class MainActivity : FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "angry_mollusk/clock")
+                      .setMethodCallHandler { call, result ->
+                          if (call.method == "elapsedRealtime") {
+                              result.success(SystemClock.elapsedRealtime())
+                          } else {
+                              result.notImplemented()
+                          }
+                      }
+              }
+          }
+          EOF
+      
       - name: Install dependencies
         run: flutter pub get
 
