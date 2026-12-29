@@ -105,6 +105,11 @@ class NotificationService {
     );
   }
 
+ static Future<void> cancelPlantMature() async {
+    await init();
+    await _plugin.cancel(idPlantMature);
+  }
+
   static Future<void> scheduleMolluskHungryNextDay() async {
     if (!await isEnabled()) return;
     await init();
