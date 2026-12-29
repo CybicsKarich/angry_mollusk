@@ -3151,6 +3151,17 @@
             return Date.now() + monoTimeOffsetMs;
         }
 
+       document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                if (window.FlutterIvanDrop) {
+                    window.FlutterIvanDrop.postMessage('request_time_sync');
+                }
+                if (document.getElementById('case-screen').style.display === 'block') checkDailyTimer();
+                if (document.getElementById('clicker-game').style.display === 'block') checkClickLimit();
+                if (document.getElementById('pass-tasks-modal').style.display === 'flex') renderPassTasks();
+            }
+        });
+
         function copyPlayerIdSilent() {
             if (!currentPlayerId || currentPlayerId === '00000000') return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4024,13 +4035,16 @@ if (tasksBtn) {
             list.innerHTML = html;
         }
 
-              function claimPassTask(taskId) {
-            if (passClaimedTasks.includes(taskId)) return;
+        let isClaimingTask = false;
+        function claimPassTask(taskId) {
+            if (isClaimingTask || passClaimedTasks.includes(taskId)) return;
             const info = getCurrentTaskStageInfo();
-            if (info.locked) return;
+            if (info.locked || info.remSec > 0) return;
 
             const task = info.tasks.find(t => t.id === taskId);
             if (!task || task.getCur() < task.max) return;
+            isClaimingTask = true;
+
 
             passClaimedTasks.push(taskId);
             addPassXP(task.xp);
@@ -4053,6 +4067,7 @@ if (tasksBtn) {
 
             renderPassTasks();
             updateUI();
+            isClaimingTask = false;
         }
 
                 function claimAllPassTasksReward() {
@@ -4726,29 +4741,33 @@ function checkDailyTimer() {
         return; 
     }
 
+    // Сразу блокируем кнопки до завершения проверки таймера (защита от быстрого клика!)
+    sBtn.disabled = fBtn.disabled = true;
+
     if (curCase === 'daily') {
         if (window.FlutterIvanDrop) {
             window.FlutterIvanDrop.postMessage('try_open_daily');
         } else {
-            const diff = (dailyLastOpen + 36000000) - Date.now();
+            const diff = (dailyLastOpen + 36000000) - trustedNow();
             onDailyCaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
         }
     } else if (curCase === 'pass5') {
         if (window.FlutterIvanDrop) {
             window.FlutterIvanDrop.postMessage('try_open_pass5');
         } else {
-            const diff = (pass5LastOpen + 86400000) - Date.now();
+            const diff = (pass5LastOpen + 86400000) - trustedNow();
             onPass5CaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
         }
     } else if (curCase === 'pass15') {
         if (window.FlutterIvanDrop) {
             window.FlutterIvanDrop.postMessage('try_open_pass15');
         } else {
-            const diff = (pass15LastOpen + 86400000) - Date.now();
+            const diff = (pass15LastOpen + 86400000) - trustedNow();
             onPass15CaseResult(diff <= 0, Math.max(0, Math.ceil(diff / 1000)));
         }
     }
 }
+
 
 function onPass15CaseResult(success, remainingSeconds) {
     if (curCase !== 'pass15') return;
@@ -5134,21 +5153,21 @@ function onDailyCaseResult(success, remainingSeconds) {
             let isFreeFortuna = (curCase === 'fortuna' && freeFortunaOpens >= qty);
             let isFreeDarknight = (curCase === 'darknight' && freeDarknightOpens >= qty);
          
-            if (curCase === 'daily') { 
-                if (Date.now() < dailyLastOpen + 36000000) return; 
-                dailyLastOpen = Date.now(); 
+           if (curCase === 'daily') { 
+                if (document.getElementById('spin-main-btn').disabled || trustedNow() < dailyLastOpen + 36000000) return; 
+                dailyLastOpen = trustedNow(); 
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_daily_click');
             } else if (curCase === 'pass15') {
-                if (Date.now() < pass15LastOpen + 86400000) return;
-                pass15LastOpen = Date.now();
+                if (document.getElementById('spin-main-btn').disabled || trustedNow() < pass15LastOpen + 86400000) return;
+                pass15LastOpen = trustedNow();
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass15_click');
-            }   else if (curCase === 'pass5') {
-                if (Date.now() < pass5LastOpen + 86400000) return;
-                pass5LastOpen = Date.now();
+            } else if (curCase === 'pass5') {
+                if (document.getElementById('spin-main-btn').disabled || trustedNow() < pass5LastOpen + 86400000) return;
+                pass5LastOpen = trustedNow();
                 if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('save_pass5_click');
-            }  else if (!isFreeHacker && !isFreeFortuna && !isFreeDarknight && bal < c.price * qty) {
-    return showToast("Мало денег!", "warn");
-}
+            } else if (!isFreeHacker && !isFreeFortuna && !isFreeDarknight && bal < c.price * qty) {
+                return showToast("Мало денег!", "warn");
+            }
 if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
     if (isFreeHacker) {
         freeHackerOpens -= qty;
