@@ -1763,7 +1763,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             if (message.message == 'try_open_daily') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('daily_last_open') ?? 0;
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             const cooldown = 36000000; // 10 часов
             if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onDailyCaseResult(true, 0);');
@@ -1773,12 +1773,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
           } else if (message.message == 'save_daily_click') {
             final prefs = await SharedPreferences.getInstance();
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('daily_last_open', now);
           } else if (message.message == 'try_open_pass5') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass5_last_open') ?? 0;
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             const cooldown = 86400000; // 24 часа
             if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onPass5CaseResult(true, 0);');
@@ -1788,12 +1788,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
           } else if (message.message == 'save_pass5_click') {
             final prefs = await SharedPreferences.getInstance();
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass5_last_open', now);
           } else if (message.message == 'try_open_pass15') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass15_last_open') ?? 0;
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             const cooldown = 86400000; // 24 часа
             if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onPass15CaseResult(true, 0);');
@@ -1803,12 +1803,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
           } else if (message.message == 'save_pass15_click') {
             final prefs = await SharedPreferences.getInstance();
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass15_last_open', now);
           } else if (message.message == 'try_activate_promo') {
             final prefs = await SharedPreferences.getInstance();
             final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             const cooldown = 10800000; // 3 часа
             if (now - lastPromo >= cooldown) {
               _controller.runJavaScript('onPromoResult(true, 0);');
@@ -1818,9 +1818,13 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
           } else if (message.message == 'save_promo_activation') {
             final prefs = await SharedPreferences.getInstance();
-            final now = await ServerService.syncMonotonicTime();
+            final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('promo_last_activation', now);
-          }
+          }   else if (message.message == 'request_time_sync') {
+       final trueNow = await ServerService.syncMonotonicTime();
+       final offsetMs = trueNow - DateTime.now().millisecondsSinceEpoch;
+       _controller.runJavaScript('applyMonotonicTimeOffset($offsetMs);');
+     }  
         },
       )
         ..setNavigationDelegate(
