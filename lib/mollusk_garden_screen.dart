@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'notification_service.dart';
 
 class GardenPlantDef {
   final String id;
@@ -586,6 +587,15 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
         _isWateringSelected = false;
       });
       await _saveGardenState();
+      final earliestReadyMs = _holes
+    .where((h) => h != null && h.isWatered && h.readyAtMs != null && h.readyAtMs! > _trustedNowMs)
+    .map((h) => h!.readyAtMs!)
+    .fold<int?>(null, (prev, el) => prev == null || el < prev ? el : prev);
+if (earliestReadyMs != null) {
+  // Пересчитываем в системное время телефона и ставим уведомление
+  final remainMs = earliestReadyMs - _trustedNowMs;
+  await NotificationService.schedulePlantMatureAt(DateTime.now().millisecondsSinceEpoch + remainMs);
+}
       _showGardenToast('💧 Растение «${def.name}» полито! Рост начался.', const Color(0xFF0288D1));
       return;
     }
@@ -617,6 +627,9 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       return;
     }
 
+    if (_satiety >= 8 && _currentDay < 7) {
+  await NotificationService.scheduleMolluskHungryNextDay();
+}
 
     final plantId = _backpack[slotIndex];
     final def = _findPlantDef(plantId);
