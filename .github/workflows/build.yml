@@ -35,6 +35,10 @@ jobs:
       - name: Set App Display Name
         run: sed -i 's/android:label="angry_mollusk"/android:label="Angry Mollusk"/g' android/app/src/main/AndroidManifest.xml
         
+      - name: Add Notification Permissions
+        run: |
+          sed -i 's/<application/<uses-permission android:name="android.permission.POST_NOTIFICATIONS"\/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"\/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"\/>\n    <application/' android/app/src/main/AndroidManifest.xml
+
       - name: Inject Native ElapsedRealtime Bridge
         run: |
           mkdir -p android/app/src/main/kotlin/com/mollusk/game
