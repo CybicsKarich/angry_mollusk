@@ -3867,65 +3867,86 @@ if (tasksBtn) {
             }, 1050);
         }
 
-                function getCurrentTaskStageInfo() {
+                const nativeStageRemSec = { 2: 3600, 3: 3600, 4: 3600, 5: 3600 };
+        const nativeStageUnlocked = { 2: false, 3: false, 4: false, 5: false };
+
+        function onPassStageTimerNative(stageNum, remSec) {
+            nativeStageRemSec[stageNum] = remSec;
+            if (remSec <= 0) {
+                nativeStageUnlocked[stageNum] = true;
+                if (stageNum === 2) passStage2UnlockTime = 1;
+                if (stageNum === 3) passStage3UnlockTime = 1;
+                if (stageNum === 4) passStage4UnlockTime = 1;
+                if (stageNum === 5) passStage5UnlockTime = 1;
+            }
+        }
+
+        function getCurrentTaskStageInfo() {
+            const checkStageLock = (stageNum, prevStage, nextLabel, localUnlockTime, setLocalUnlock) => {
+                if (window.FlutterIvanDrop) {
+                    if (nativeStageUnlocked[stageNum]) return null;
+                    window.FlutterIvanDrop.postMessage('check_pass_stage_timer:' + stageNum);
+                    return {
+                        stage: stageNum,
+                        title: `⏳ ЭТАП ${stageNum}: ${nextLabel.toUpperCase()}`,
+                        tasks: [],
+                        locked: true,
+                        remSec: nativeStageRemSec[stageNum] || 3600,
+                        prevStage: prevStage,
+                        nextLabel: nextLabel
+                    };
+                }
+                if (!localUnlockTime) {
+                    setLocalUnlock(trustedNow() + 3600000);
+                    saveGame();
+                }
+                const remMs = localUnlockTime - trustedNow();
+                if (remMs > 0) {
+                    return {
+                        stage: stageNum,
+                        title: `⏳ ЭТАП ${stageNum}: ${nextLabel.toUpperCase()}`,
+                        tasks: [],
+                        locked: true,
+                        remSec: Math.ceil(remMs / 1000),
+                        prevStage: prevStage,
+                        nextLabel: nextLabel
+                    };
+                }
+                return null;
+            };
+
             const allEasyClaimed = passEasyTasks.every(t => passClaimedTasks.includes(t.id));
             if (!allEasyClaimed) {
                 return { stage: 1, title: '📋 ЭТАП 1: ЛЁГКИЕ ЗАДАНИЯ', tasks: passEasyTasks, locked: false, remSec: 0 };
             }
-            if (!passStage2UnlockTime) {
-                passStage2UnlockTime = trustedNow() + 3600000;
-                saveGame();
-            }
-            const remMs2 = passStage2UnlockTime - trustedNow();
-            if (remMs2 > 0) {
-                return { stage: 2, title: '⏳ ЭТАП 2: СРЕДНИЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs2 / 1000), prevStage: 1, nextLabel: 'Средние задания' };
-            }
+            const lock2 = checkStageLock(2, 1, 'Средние задания', passStage2UnlockTime, (v) => { passStage2UnlockTime = v; });
+            if (lock2) return lock2;
 
             const allMedClaimed = passMediumTasks.every(t => passClaimedTasks.includes(t.id));
             if (!allMedClaimed) {
                 return { stage: 2, title: '📋 ЭТАП 2: СРЕДНИЕ ЗАДАНИЯ', tasks: passMediumTasks, locked: false, remSec: 0 };
             }
-
-            if (!passStage3UnlockTime) {
-                passStage3UnlockTime = trustedNow() + 3600000;
-                saveGame();
-            }
-            const remMs3 = passStage3UnlockTime - trustedNow();
-            if (remMs3 > 0) {
-                return { stage: 3, title: '⏳ ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs3 / 1000), prevStage: 2, nextLabel: 'Усложнённые задания' };
-            }
+            const lock3 = checkStageLock(3, 2, 'Усложнённые задания', passStage3UnlockTime, (v) => { passStage3UnlockTime = v; });
+            if (lock3) return lock3;
 
             const allHardClaimed = passHardTasks.every(t => passClaimedTasks.includes(t.id));
             if (!allHardClaimed) {
                 return { stage: 3, title: '🔥 ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: passHardTasks, locked: false, remSec: 0 };
             }
-
-            if (!passStage4UnlockTime) {
-                passStage4UnlockTime = trustedNow() + 3600000;
-                saveGame();
-            }
-            const remMs4 = passStage4UnlockTime - trustedNow();
-            if (remMs4 > 0) {
-                return { stage: 4, title: '⏳ ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs4 / 1000), prevStage: 3, nextLabel: 'Экстремальные задания' };
-            }
+            const lock4 = checkStageLock(4, 3, 'Экстремальные задания', passStage4UnlockTime, (v) => { passStage4UnlockTime = v; });
+            if (lock4) return lock4;
 
             const allExtClaimed = passExtremeTasks.every(t => passClaimedTasks.includes(t.id));
             if (!allExtClaimed) {
                 return { stage: 4, title: '💀 ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: passExtremeTasks, locked: false, remSec: 0 };
             }
-
-            if (!passStage5UnlockTime) {
-                passStage5UnlockTime = trustedNow() + 3600000;
-                saveGame();
-            }
-            const remMs5 = passStage5UnlockTime - trustedNow();
-            if (remMs5 > 0) {
-                return { stage: 5, title: '⏳ ЭТАП 5: ЛЕГЕНДАРНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs5 / 1000), prevStage: 4, nextLabel: 'Легендарные задания' };
-            }
+            const lock5 = checkStageLock(5, 4, 'Легендарные задания', passStage5UnlockTime, (v) => { passStage5UnlockTime = v; });
+            if (lock5) return lock5;
 
             const allLegClaimed = passLegendaryTasks.every(t => passClaimedTasks.includes(t.id));
             return { stage: 5, title: '👑 ЭТАП 5: ЛЕГЕНДАРНЫЕ ЗАДАНИЯ', tasks: passLegendaryTasks, locked: false, remSec: 0, allCompleted: allLegClaimed };
         }
+
 
 
 
@@ -4035,7 +4056,7 @@ if (tasksBtn) {
             list.innerHTML = html;
         }
 
-        let isClaimingTask = false;
+                let isClaimingTask = false;
         function claimPassTask(taskId) {
             if (isClaimingTask || passClaimedTasks.includes(taskId)) return;
             const info = getCurrentTaskStageInfo();
@@ -4045,7 +4066,6 @@ if (tasksBtn) {
             if (!task || task.getCur() < task.max) return;
             isClaimingTask = true;
 
-
             passClaimedTasks.push(taskId);
             addPassXP(task.xp);
             playSnd(880, 'triangle', 0.4, 0.14);
@@ -4053,15 +4073,19 @@ if (tasksBtn) {
 
             if (info.stage === 1 && passEasyTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage2UnlockTime = trustedNow() + 3600000;
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('set_pass_stage_timer:2');
                 setTimeout(() => showToast("⏳ Средние задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 2 && passMediumTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage3UnlockTime = trustedNow() + 3600000;
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('set_pass_stage_timer:3');
                 setTimeout(() => showToast("⏳ Усложнённые задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 3 && passHardTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage4UnlockTime = trustedNow() + 3600000;
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('set_pass_stage_timer:4');
                 setTimeout(() => showToast("⏳ Экстремальные задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 4 && passExtremeTasks.every(t => passClaimedTasks.includes(t.id))) {
                 passStage5UnlockTime = trustedNow() + 3600000;
+                if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('set_pass_stage_timer:5');
                 setTimeout(() => showToast("⏳ Легендарные задания откроются через 1 час!", "warn"), 1100);
             }
 
@@ -5344,15 +5368,16 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         }
 
         
-        // --- КЛИКЕР ---
+                // --- КЛИКЕР ---
+        let nativeClickerRemSec = 0;
         const clickArea = document.getElementById('clicker-target');
+
         const handleAction = (e) => {
             e.preventDefault();
-            if (trustedNow() > clickResetTime) { clickEarnedThisHour = 0; clickResetTime = trustedNow() + 3600000; }
             if (clickEarnedThisHour >= clickLimit) return;
             const touches = e.changedTouches ? e.changedTouches : [e];
-            for(let t of touches) {
-                    if (clickEarnedThisHour < clickLimit) {
+            for (let t of touches) {
+                if (clickEarnedThisHour < clickLimit) {
                     bal = Number((bal + 0.02).toFixed(2));
                     clickEarnedThisHour = Number((clickEarnedThisHour + 0.02).toFixed(2));
                     totalClicks++;
@@ -5361,30 +5386,64 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
                     playSnd(600, 'sine', 0.05, 0.05);
                 }
             }
-            checkClickLimit();
+            if (window.FlutterIvanDrop) {
+                window.FlutterIvanDrop.postMessage('save_clicker_earned:' + clickEarnedThisHour.toFixed(2));
+                window.FlutterIvanDrop.postMessage('sync_clicker_state');
+            } else {
+                checkClickLimit();
+            }
         };
         clickArea.addEventListener('touchstart', handleAction);
-        clickArea.addEventListener('mousedown', (e) => { if(!('ontouchstart' in window)) handleAction(e); });
+        clickArea.addEventListener('mousedown', (e) => { if (!('ontouchstart' in window)) handleAction(e); });
 
-                        function checkClickLimit() {
+        function onClickerNativeState(earned, remSec) {
+            clickEarnedThisHour = Number(earned) || 0;
+            nativeClickerRemSec = Number(remSec) || 0;
+            const timerEl = document.getElementById('clicker-timer');
+            const btn = document.getElementById('clicker-target');
+
+            if (clickEarnedThisHour >= clickLimit && nativeClickerRemSec > 0) {
+                btn.disabled = true;
+                if (!untilEndMedalUnlocked) {
+                    untilEndMedalUnlocked = true;
+                    updateUI();
+                }
+                timerEl.innerText = `Лимит 15$! Ждите: ${Math.floor(nativeClickerRemSec / 60)}м ${nativeClickerRemSec % 60}с`;
+                if (document.getElementById('clicker-game').style.display === 'block') {
+                    setTimeout(() => {
+                        if (window.FlutterIvanDrop) window.FlutterIvanDrop.postMessage('sync_clicker_state');
+                    }, 1000);
+                }
+            } else {
+                btn.disabled = false;
+                timerEl.innerText = `Доступно: ${(clickLimit - clickEarnedThisHour).toFixed(2)}$`;
+            }
+        }
+
+        function checkClickLimit() {
+            if (window.FlutterIvanDrop) {
+                window.FlutterIvanDrop.postMessage('sync_clicker_state');
+                return;
+            }
             const now = trustedNow();
             if (now > clickResetTime) { clickEarnedThisHour = 0; clickResetTime = now + 3600000; }
             const timerEl = document.getElementById('clicker-timer');
             const btn = document.getElementById('clicker-target');
             if (clickEarnedThisHour >= clickLimit) {
                 btn.disabled = true;
-                
-                // Проверяем: если медаль еще не была разблокирована, активируем её и обновляем UI
                 if (!untilEndMedalUnlocked) {
-                    untilEndMedalUnlocked = true; 
-                    updateUI(); // ВОТ ЭТА СТРОЧКА! Она мгновенно перерисует кнопку в профиле
+                    untilEndMedalUnlocked = true;
+                    updateUI();
                 }
-
-                let diff = Math.ceil((clickResetTime-now)/1000);
-                timerEl.innerText = `Лимит 15$! Ждите: ${Math.floor(diff/60)}м ${diff%60}с`;
+                let diff = Math.ceil((clickResetTime - now) / 1000);
+                timerEl.innerText = `Лимит 15$! Ждите: ${Math.floor(diff / 60)}м ${diff % 60}с`;
                 setTimeout(checkClickLimit, 1000);
-            } else { btn.disabled = false; timerEl.innerText = `Доступно: ${(clickLimit - clickEarnedThisHour).toFixed(2)}$`; }
+            } else {
+                btn.disabled = false;
+                timerEl.innerText = `Доступно: ${(clickLimit - clickEarnedThisHour).toFixed(2)}$`;
+            }
         }
+
 
                function switchGame(mode) {
             document.querySelectorAll('#games-modal .modal-content > div').forEach(d => d.style.display = 'none');
@@ -5826,7 +5885,6 @@ function processPromoLogic(p) {
     if (!p) return;
     const code = p.trim().toUpperCase();
 
-    // 1. ПРОМОКОДЫ НА ДЕНЬГИ (пиши просто: 'КОД': сумма,)
     const moneyCodes = {
         'START': 50,
         'DY7I90': 100, 'OLRT0': 100, 'C6YH43': 100, 'MDM6BP': 100, '0OVGPL': 100,
@@ -5841,7 +5899,6 @@ function processPromoLogic(p) {
         'DZ5WQPP': 100000, '29TFFL2': 100000, 'HXVO6OY': 100000, 'HNNL56G': 100000
     };
 
-    // 2. ПРОМОКОДЫ НА БЕСПЛАТНЫЕ КЕЙСЫ (пиши просто: 'КОД': 'hacker' / 'fortuna' / 'darknight',)
     const freeCaseCodes = {
         'VANYALYCHIY': 'hacker',
         'NUU8JW': 'hacker',
@@ -5852,7 +5909,6 @@ function processPromoLogic(p) {
         '1E5VB4': 'darknight'
     };
 
-        // 3. ФАН-ПРОМОКОДЫ БЕЗ НАГРАДЫ (просто красивое уведомление, например +30% к удаче)
     const luckCodes = {
         'LUCK30': '🍀 Промокод активирован! +30% к удаче на следующие открытия!',
         'GODLUCK': '⚡ Промокод активирован! +50% к удаче!',
@@ -5861,57 +5917,79 @@ function processPromoLogic(p) {
         'ДРОП': '⚡ Промокод активирован! +50% к удаче!'
     };
 
-        const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
+    const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
     const allFreeCaseCodes = Object.assign({}, freeCaseCodes, serverPromoData.cases || {});
     const allLuckCodes = Object.assign({}, luckCodes, serverPromoData.luck || {});
 
-    const markPromoUsed = () => {
-        if (window.FlutterIvanDrop) {
-            window.FlutterIvanDrop.postMessage('save_promo_activation');
-        } else {
-            promoLastTime = Date.now();
-        }
+    // Коды на удачу не требуют таймера
+    if (allLuckCodes[code]) {
+        showToast(allLuckCodes[code], "win");
+        return;
+    }
+
+    if (!allFreeCaseCodes[code] && !allMoneyCodes[code]) {
+        showToast("Неверно!", "warn");
+        return;
+    }
+
+    if (usedPromoCodes.includes(code)) {
+        showToast("⚠️ Этот промокод уже был использован!", "warn");
+        return;
+    }
+
+    // 100% нативная проверка 3-часового таймера во Flutter перед выдачей награды
+    if (window.FlutterIvanDrop) {
+        window.FlutterIvanDrop.postMessage('verify_and_grant_promo:' + code);
+    } else {
+        executeVerifiedPromo(code);
+    }
+}
+
+function executeVerifiedPromo(code) {
+    const moneyCodes = {
+        'START': 50,
+        'DY7I90': 100, 'OLRT0': 100, 'C6YH43': 100, 'MDM6BP': 100, '0OVGPL': 100,
+        'AGN0HG': 100, 'YPV64N': 100, 'L812TX': 100, 'RGSSO4': 100, 'TCBLF3': 100,
+        'ADK0XH': 100, '3K6MPB': 100, 'EVF4AQ': 100, 'VW42J0': 100, '0JNM7R': 100,
+        '1Q7NI2': 100, 'LL6AEF': 100, '4JGSJV': 100, '2D0K6U': 100, 'VRM2CV': 100,
+        'NZWT0J': 100, 'VTN7VD': 100, '5QEXY9': 100, 'WEC2L3': 100, 'FZE05Q': 100,
+        'K9SBIJ': 100, '0XJ97B': 100,
+        'BETA': 4444,
+        'Z9PM4TY': 10000, 'NSICG9': 10000, 'KMTP08': 10000, 'EBCKSR': 10000, '371JD3': 10000, '2Q0F32W': 10000,
+        '2BYBCPJ': 100000, 'Z7D9XS7': 100000, 'YV5SQ61': 100000, '87OPM95': 100000, 'DOZXWE2': 100000,
+        'DZ5WQPP': 100000, '29TFFL2': 100000, 'HXVO6OY': 100000, 'HNNL56G': 100000
     };
+    const freeCaseCodes = {
+        'VANYALYCHIY': 'hacker', 'NUU8JW': 'hacker', 'RXN4G3': 'hacker', 'WUMK15': 'hacker', '48TCRW': 'hacker',
+        'TC51EW': 'fortuna', '1E5VB4': 'darknight'
+    };
+    const allMoneyCodes = Object.assign({}, moneyCodes, serverPromoData.money || {});
+    const allFreeCaseCodes = Object.assign({}, freeCaseCodes, serverPromoData.cases || {});
+
+    if (usedPromoCodes.includes(code)) return;
 
     if (allFreeCaseCodes[code]) {
-        if (usedPromoCodes.includes(code)) {
-            showToast("⚠️ Этот промокод уже был использован!", "warn");
-            return;
-        }
         const cType = allFreeCaseCodes[code];
         if (cType === 'hacker') freeHackerOpens += 1;
         else if (cType === 'fortuna') freeFortunaOpens += 1;
         else if (cType === 'darknight') freeDarknightOpens += 1;
 
         usedPromoCodes.push(code);
-        markPromoUsed();
         updateUI();
         const caseLabel = cType === 'darknight' ? 'DARK NIGHT' : cType.toUpperCase();
         showToast(`🎁 Промокод активирован! Бесплатный кейс ${caseLabel}.`, "win");
         return;
     }
 
-    if (allLuckCodes[code]) {
-        showToast(allLuckCodes[code], "win");
-        return;
-    }
-
     if (allMoneyCodes[code]) {
-        if (usedPromoCodes.includes(code)) {
-            showToast("⚠️ Этот промокод уже был использован!", "warn");
-            return;
-        }
         const r = allMoneyCodes[code];
         bal += r;
         usedPromoCodes.push(code);
-        markPromoUsed();
         updateUI();
         showToast(`💰 +${r}$`, "win");
-        return;
     }
-
-    showToast("Неверно!", "warn");
 }
+
 
 
 
@@ -7096,16 +7174,17 @@ function processPromoLogic(p) {
             }
         }
       
-               window.onload = () => {
+                window.onload = () => {
             loadGame();         
             checkClickLimit();
             applyBackground();  
-            playBackgroundMusic(); // АВТОСТАРТ МУЗЫКАЛЬНОГО ПЛЕЕРА!
+            playBackgroundMusic();
             updateUI();
             refreshServerPromosDirect();
             if (window.FlutterIvanDrop) {
                 window.FlutterIvanDrop.postMessage('request_shared_balance');
-                // Если это самый первый запуск и в SharedPreferences ещё пусто — разрешаем синхронизацию через 500 мс
+                window.FlutterIvanDrop.postMessage('sync_clicker_state');
+                [2, 3, 4, 5].forEach(st => window.FlutterIvanDrop.postMessage('check_pass_stage_timer:' + st));
                 setTimeout(() => {
                     if (!isBalanceSyncedFromFlutter) {
                         isBalanceSyncedFromFlutter = true;
@@ -7114,6 +7193,7 @@ function processPromoLogic(p) {
                 }, 500);
             }
         };
+
 
     </script>
 </body>
