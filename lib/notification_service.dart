@@ -1,24 +1,8 @@
-import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
-import 'package:workmanager/workmanager.dart';
-import 'server_service.dart';
-
-const String _bgPushTaskName = 'karrick_check_server_push';
-
-@pragma('vm:entry-point')
-void callbackDispatcher() {
-  Workmanager().executeTask((task, inputData) async {
-    if (task == _bgPushTaskName) {
-      await NotificationService.checkServerPushInBackground();
-    }
-    return Future.value(true);
-  });
-}
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
@@ -41,20 +25,8 @@ class NotificationService {
     const initSettings = InitializationSettings(android: androidInit);
     await _plugin.initialize(initSettings);
 
-    // Показываем только стандартное системное окно «Разрешить уведомления?» (без выброса в настройки будильников)
     final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await androidImpl?.requestNotificationsPermission();
-
-    // Регистрируем фоновую проверку твоих сообщений с Gist (раз в 3 часа даже при закрытой игре)
-    try {
-      await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
-      await Workmanager().registerPeriodicTask(
-        'karrick_server_push_periodic',
-        _bgPushTaskName,
-        frequency: const Duration(hours: 3),
-        constraints: Constraints(networkType: NetworkType.connected),
-      );
-    } catch (_) {}
 
     _initialized = true;
   }
@@ -72,7 +44,6 @@ class NotificationService {
     }
   }
 
-  // Единый умный планировщик: сначала пробует точный таймер, а если система запрещает — тихо ставит обычный
   static Future<void> _scheduleSafe({
     required int notifId,
     required String title,
@@ -230,34 +201,6 @@ class NotificationService {
         ),
       ),
     );
-  }
-
-  // Фоновая проверка Gist для показа push-уведомления, даже если игра закрыта
-  static Future<void> checkServerPushInBackground() async {
-    HttpClient? client;
-    try {
-      client = HttpClient()..connectionTimeout = const Duration(seconds: 6);
-      final uri = Uri.parse('${ServerService.fullGistUrl}?t=${DateTime.now().millisecondsSinceEpoch}');
-      final req = await client.getUrl(uri);
-      req.headers.set(HttpHeaders.userAgentHeader, 'AngryMolluskBgWorker/1.0');
-      final resp = await req.close().timeout(const Duration(seconds: 6));
-      if (resp.statusCode == 200) {
-        final raw = await resp.transform(utf8.decoder).join();
-        final json = jsonDecode(raw) as Map<String, dynamic>;
-        final push = json['push'];
-        if (push is Map<String, dynamic>) {
-          final pId = (push['id'] ?? '').toString().trim();
-          final pTitle = (push['title'] ?? 'Angry Mollusk').toString();
-          final pBody = (push['body'] ?? '').toString();
-          if (pId.isNotEmpty && pBody.trim().isNotEmpty) {
-            await showCustomServerPush(pushId: pId, title: pTitle, body: pBody);
-          }
-        }
-      }
-    } catch (_) {
-    } finally {
-      client?.close(force: true);
-    }
   }
 }
 
