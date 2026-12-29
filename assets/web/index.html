@@ -2431,8 +2431,9 @@
     <button id="promo-btn" onclick="openPromo()">ПРОМОКОДЫ</button>
     
     <div class="top-bar">
-        <div style="display: flex; align-items: center;">
+    <div style="display: flex; flex-direction: column; align-items: flex-start;">
            <div class="balance"><span id="bal-val">10.00</span>$</div>
+           <div id="top-player-id" style="font-size: 10px; font-weight: 900; color: rgba(255,255,255,0.65); margin-top: 3px; padding-left: 4px; letter-spacing: 0.6px; text-shadow: 0 1px 3px #000;">ID: #00000000</div>
         </div>
         <div class="side-btns">
             <button class="btn" onclick="toggleModal('profile-modal')">ПРОФИЛЬ</button>
@@ -2760,6 +2761,7 @@
                 <div class="medal-slot" onclick="openMedalSelector(2)" id="m-slot-2"></div>
             </div>
             <div id="prof-data" class="border-none" style="background:#222; padding:20px; border-radius:15px; line-height:1.6; width: 85%; text-align: center; font-size: 14px; box-sizing: border-box; transition: all 0.3s ease;">
+                <span onclick="copyPlayerIdSilent()" style="cursor: pointer;">🆔 Ваш ID: <b id="prof-player-id" style="color:#4fc3f7;">#00000000</b></span><br>
                 📦 Кейсов открыто: <b id="prof-cases">0</b><br>
                 💰 Стоимость инвентаря: <b id="prof-inv-val">0</b>$<br>
                 🏆 Лучший дроп: <b id="prof-best-drop" style="color:var(--gold)">Нет</b><br>
@@ -3119,7 +3121,30 @@
                 };
             }
         }
+                let currentPlayerId = '00000000';
+        function applyPlayerId(pid) {
+            if (!pid) return;
+            currentPlayerId = String(pid).trim();
+            const topEl = document.getElementById('top-player-id');
+            const profEl = document.getElementById('prof-player-id');
+            if (topEl) topEl.innerText = 'ID: #' + currentPlayerId;
+            if (profEl) profEl.innerText = '#' + currentPlayerId;
+        }
 
+        function copyPlayerIdSilent() {
+            if (!currentPlayerId || currentPlayerId === '00000000') return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentPlayerId).catch(() => {});
+            } else {
+                const tmp = document.createElement('textarea');
+                tmp.value = currentPlayerId;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand('copy');
+                tmp.remove();
+            }
+            showToast('🆔 ID #' + currentPlayerId, 'win');
+        }
            async function refreshServerPromosDirect() {
             try {
            const url = 'https://gist.' +
