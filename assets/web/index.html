@@ -3131,6 +3131,26 @@
             if (profEl) profEl.innerText = '#' + currentPlayerId;
         }
 
+                let monoTimeOffsetMs = 0;
+        const jsStartEpoch = Date.now();
+        const jsStartPerf = performance.now();
+
+        function applyMonotonicTimeOffset(offsetMs) {
+            if (typeof offsetMs === 'number' && !isNaN(offsetMs)) {
+                monoTimeOffsetMs = offsetMs;
+            }
+        }
+
+        function trustedNow() {
+            // Если игрок перевёл часы прямо во время игры — опираемся на монотонный performance.now()
+            const expectedEpoch = jsStartEpoch + (performance.now() - jsStartPerf);
+            const liveDrift = Date.now() - expectedEpoch;
+            if (Math.abs(liveDrift) > 15000) {
+                return Math.floor(expectedEpoch + monoTimeOffsetMs);
+            }
+            return Date.now() + monoTimeOffsetMs;
+        }
+
         function copyPlayerIdSilent() {
             if (!currentPlayerId || currentPlayerId === '00000000') return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3842,10 +3862,10 @@ if (tasksBtn) {
                 return { stage: 1, title: '📋 ЭТАП 1: ЛЁГКИЕ ЗАДАНИЯ', tasks: passEasyTasks, locked: false, remSec: 0 };
             }
             if (!passStage2UnlockTime) {
-                passStage2UnlockTime = Date.now() + 3600000;
+                passStage2UnlockTime = trustedNow() + 3600000;
                 saveGame();
             }
-            const remMs2 = passStage2UnlockTime - Date.now();
+            const remMs2 = passStage2UnlockTime - trustedNow();
             if (remMs2 > 0) {
                 return { stage: 2, title: '⏳ ЭТАП 2: СРЕДНИЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs2 / 1000), prevStage: 1, nextLabel: 'Средние задания' };
             }
@@ -3856,10 +3876,10 @@ if (tasksBtn) {
             }
 
             if (!passStage3UnlockTime) {
-                passStage3UnlockTime = Date.now() + 3600000;
+                passStage3UnlockTime = trustedNow() + 3600000;
                 saveGame();
             }
-            const remMs3 = passStage3UnlockTime - Date.now();
+            const remMs3 = passStage3UnlockTime - trustedNow();
             if (remMs3 > 0) {
                 return { stage: 3, title: '⏳ ЭТАП 3: УСЛОЖНЁННЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs3 / 1000), prevStage: 2, nextLabel: 'Усложнённые задания' };
             }
@@ -3870,10 +3890,10 @@ if (tasksBtn) {
             }
 
             if (!passStage4UnlockTime) {
-                passStage4UnlockTime = Date.now() + 3600000;
+                passStage4UnlockTime = trustedNow() + 3600000;
                 saveGame();
             }
-            const remMs4 = passStage4UnlockTime - Date.now();
+            const remMs4 = passStage4UnlockTime - trustedNow();
             if (remMs4 > 0) {
                 return { stage: 4, title: '⏳ ЭТАП 4: ЭКСТРЕМАЛЬНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs4 / 1000), prevStage: 3, nextLabel: 'Экстремальные задания' };
             }
@@ -3884,10 +3904,10 @@ if (tasksBtn) {
             }
 
             if (!passStage5UnlockTime) {
-                passStage5UnlockTime = Date.now() + 3600000;
+                passStage5UnlockTime = trustedNow() + 3600000;
                 saveGame();
             }
-            const remMs5 = passStage5UnlockTime - Date.now();
+            const remMs5 = passStage5UnlockTime - trustedNow();
             if (remMs5 > 0) {
                 return { stage: 5, title: '⏳ ЭТАП 5: ЛЕГЕНДАРНЫЕ ЗАДАНИЯ', tasks: [], locked: true, remSec: Math.ceil(remMs5 / 1000), prevStage: 4, nextLabel: 'Легендарные задания' };
             }
@@ -4018,16 +4038,16 @@ if (tasksBtn) {
             showToast(`⚡ +${task.xp} XP за задание!`, "win");
 
             if (info.stage === 1 && passEasyTasks.every(t => passClaimedTasks.includes(t.id))) {
-                passStage2UnlockTime = Date.now() + 3600000;
+                passStage2UnlockTime = trustedNow() + 3600000;
                 setTimeout(() => showToast("⏳ Средние задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 2 && passMediumTasks.every(t => passClaimedTasks.includes(t.id))) {
-                passStage3UnlockTime = Date.now() + 3600000;
+                passStage3UnlockTime = trustedNow() + 3600000;
                 setTimeout(() => showToast("⏳ Усложнённые задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 3 && passHardTasks.every(t => passClaimedTasks.includes(t.id))) {
-                passStage4UnlockTime = Date.now() + 3600000;
+                passStage4UnlockTime = trustedNow() + 3600000;
                 setTimeout(() => showToast("⏳ Экстремальные задания откроются через 1 час!", "warn"), 1100);
             } else if (info.stage === 4 && passExtremeTasks.every(t => passClaimedTasks.includes(t.id))) {
-                passStage5UnlockTime = Date.now() + 3600000;
+                passStage5UnlockTime = trustedNow() + 3600000;
                 setTimeout(() => showToast("⏳ Легендарные задания откроются через 1 час!", "warn"), 1100);
             }
 
@@ -5309,7 +5329,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         const clickArea = document.getElementById('clicker-target');
         const handleAction = (e) => {
             e.preventDefault();
-            if (Date.now() > clickResetTime) { clickEarnedThisHour = 0; clickResetTime = Date.now() + 3600000; }
+            if (trustedNow() > clickResetTime) { clickEarnedThisHour = 0; clickResetTime = trustedNow() + 3600000; }
             if (clickEarnedThisHour >= clickLimit) return;
             const touches = e.changedTouches ? e.changedTouches : [e];
             for(let t of touches) {
@@ -5328,7 +5348,7 @@ if (curCase !== 'daily' && curCase !== 'pass5' && curCase !== 'pass15') {
         clickArea.addEventListener('mousedown', (e) => { if(!('ontouchstart' in window)) handleAction(e); });
 
                         function checkClickLimit() {
-            const now = Date.now();
+            const now = trustedNow();
             if (now > clickResetTime) { clickEarnedThisHour = 0; clickResetTime = now + 3600000; }
             const timerEl = document.getElementById('clicker-timer');
             const btn = document.getElementById('clicker-target');
