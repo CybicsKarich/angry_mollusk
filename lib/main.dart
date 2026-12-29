@@ -1796,15 +1796,16 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
               final rem = ((cooldown - (now - lastOpen)) / 1000).ceil();
               _controller.runJavaScript('onDailyCaseResult(false, $rem);');
             }
-          } else if (message.message == 'save_daily_click') {
+                    } else if (message.message == 'save_daily_click') {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('daily_last_open', now);
-          } await NotificationService.scheduleFreeCaseOpened(
-          notifId: NotificationService.idDailyCase,
-          delay: const Duration(hours: 10),
-          caseName: 'DAILY',
-           );else if (message.message == 'try_open_pass5') {
+            await NotificationService.scheduleFreeCaseOpened(
+              notifId: NotificationService.idDailyCase,
+              delay: const Duration(hours: 10),
+              caseName: 'DAILY',
+            );
+          } else if (message.message == 'try_open_pass5') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass5_last_open') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
@@ -1819,11 +1820,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass5_last_open', now);
-          } await NotificationService.scheduleFreeCaseOpened(
-  notifId: NotificationService.idPass5Case,
-  delay: const Duration(hours: 24),
-  caseName: 'PASS LVL 5',
-); else if (message.message == 'try_open_pass15') {
+            await NotificationService.scheduleFreeCaseOpened(
+              notifId: NotificationService.idPass5Case,
+              delay: const Duration(hours: 24),
+              caseName: 'PASS LVL 5',
+            );
+          } else if (message.message == 'try_open_pass15') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass15_last_open') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
@@ -1838,11 +1840,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass15_last_open', now);
-          } await NotificationService.scheduleFreeCaseOpened(
-  notifId: NotificationService.idPass15Case,
-  delay: const Duration(hours: 24),
-  caseName: 'PASS LVL 15',
-);  else if (message.message == 'try_activate_promo') {
+            await NotificationService.scheduleFreeCaseOpened(
+              notifId: NotificationService.idPass15Case,
+              delay: const Duration(hours: 24),
+              caseName: 'PASS LVL 15',
+            );
+          } else if (message.message == 'try_activate_promo') {
             final prefs = await SharedPreferences.getInstance();
             final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
