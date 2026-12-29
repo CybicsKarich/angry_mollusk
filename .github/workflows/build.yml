@@ -7,6 +7,9 @@ on:
       - master
   workflow_dispatch: # ДОБАВЛЕНО: Этот параметр официально включает принудительную кнопку ручного пуска!
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -35,13 +38,17 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Компилируем проект в APK-файл
-      - name: Build APK
-        run: flutter build apk --debug
+            # Переименовываем APK в angry-mollusk.apk
+      - name: Rename APK
+        run: mv build/app/outputs/flutter-apk/app-debug.apk build/app/outputs/flutter-apk/angry-mollusk.apk
 
-      # Сохраняем готовый файл в архив для скачивания
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+      # Публикуем готовый APK в раздел Releases
+      - name: Upload APK to Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: angry-mollusk-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          tag_name: build-${{ github.run_number }}
+          name: Build #${{ github.run_number }}
+          files: build/app/outputs/flutter-apk/angry-mollusk.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
