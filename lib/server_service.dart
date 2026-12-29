@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
 
 class PlayerGiftData {
   final String giftId;
@@ -179,5 +180,78 @@ class ServerService {
 
   static String get currentBanReason =>
       currentConfig.banReasons[playerId] ?? 'Аккаунт заблокирован администратором Karrick Studio.';
+
+    static const MethodChannel _clockChannel = MethodChannel('angry_mollusk/clock');
+  static int _trustedOffsetMs = 0;
+
+  static int get trustedNowMs => DateTime.now().millisecondsSinceEpoch + _trustedOffsetMs;
+
+  // Синхронизируем честное время по аппаратному счётчику Android + серверу (если есть сеть)
+  static Future<int> syncMonotonicTime() async {
+    final prefs = await SharedPreferences.getInstance();
+    final deviceNow = DateTime.now().millisecondsSinceEpoch;
+    final savedReal = prefs.getInt('karrick_mono_real_ms') ?? 0;
+    final savedElapsed = prefs.getInt('karrick_mono_elapsed_ms') ?? -1;
+
+    int? elapsedNow;
+    try {
+      elapsedNow = await _clockChannel.invokeMethod<int>('elapsedRealtime');
+    } catch (_) {}
+
+    // 1. Если есть интернет и сервер ответил — берём эталон с сервера и привязываем к elapsedRealtime
+    if (isConnected) {
+      // Перепроверяем точное серверное время по HTTP Date
+      final serverMs = await _fetchQuickServerMs();
+      if (serverMs != null) {
+        _trustedOffsetMs = serverMs - deviceNow;
+        await prefs.setInt('karrick_mono_real_ms', serverMs);
+        if (elapsedNow != null) {
+          await prefs.setInt('karrick_mono_elapsed_ms', elapsedNow);
+        }
+        return serverMs;
+      }
+    }
+
+    // 2. Офлайн-режим: считаем реальное время по аппаратному таймеру процессора (перемотка часов бессильна!)
+    if (elapsedNow != null && savedReal > 0 && savedElapsed >= 0 && elapsedNow >= savedElapsed) {
+      final realPassed = elapsedNow - savedElapsed;
+      final trueNow = savedReal + realPassed;
+      _trustedOffsetMs = trueNow - deviceNow;
+      await prefs.setInt('karrick_mono_real_ms', trueNow);
+      await prefs.setInt('karrick_mono_elapsed_ms', elapsedNow);
+      return trueNow;
+    }
+
+    // 3. Если телефон перезагружали без сети (elapsedNow < savedElapsed): не даём отмотать назад
+    if (savedReal > 0 && deviceNow < savedReal) {
+      _trustedOffsetMs = savedReal - deviceNow;
+      return savedReal;
+    }
+
+    _trustedOffsetMs = 0;
+    await prefs.setInt('karrick_mono_real_ms', deviceNow);
+    if (elapsedNow != null) {
+      await prefs.setInt('karrick_mono_elapsed_ms', elapsedNow);
+    }
+    return deviceNow;
+  }
+
+  static Future<int?> _fetchQuickServerMs() async {
+    HttpClient? client;
+    try {
+      client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+      final req = await client.headUrl(Uri.parse('https://google.com'));
+      final resp = await req.close().timeout(const Duration(seconds: 3));
+      await resp.drain();
+      final dateStr = resp.headers.value(HttpHeaders.dateHeader);
+      if (dateStr != null) {
+        return HttpDate.parse(dateStr).millisecondsSinceEpoch;
+      }
+    } catch (_) {
+    } finally {
+      client?.close(force: true);
+    }
+    return null;
+  }
 }
 
