@@ -703,7 +703,7 @@ if (earliestReadyMs != null) {
     );
   }
 
-      Future<void> _rescheduleNextPlantNotification() async {
+    Future<void> _rescheduleNextPlantNotification() async {
     final earliestReadyMs = _holes
         .where((h) => h != null && h.isWatered && h.readyAtMs != null && h.readyAtMs! > _trustedNowMs)
         .map((h) => h!.readyAtMs!)
@@ -714,8 +714,11 @@ if (earliestReadyMs != null) {
       await NotificationService.schedulePlantMatureAt(
         DateTime.now().millisecondsSinceEpoch + remainMs,
       );
+    } else {
+      await NotificationService.cancelPlantMature();
     }
   }
+
 
   // =========================================================================
   // ОКНО ТРЕБОВАНИЯ ИНТЕРНЕТА ДЛЯ ОГОРОДА МОЛЛЮСКА
