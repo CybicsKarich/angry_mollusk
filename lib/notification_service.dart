@@ -41,7 +41,7 @@ class NotificationService {
     const initSettings = InitializationSettings(android: androidInit);
     await _plugin.initialize(initSettings);
 
-    // Запрашиваем разрешение на уведомления (Android 13+)
+    // Показываем только стандартное системное окно «Разрешить уведомления?» (без выброса в настройки будильников)
     final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await androidImpl?.requestNotificationsPermission();
 
@@ -72,6 +72,39 @@ class NotificationService {
     }
   }
 
+  // Единый умный планировщик: сначала пробует точный таймер, а если система запрещает — тихо ставит обычный
+  static Future<void> _scheduleSafe({
+    required int notifId,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduled,
+    required NotificationDetails details,
+  }) async {
+    try {
+      await _plugin.zonedSchedule(
+        notifId,
+        title,
+        body,
+        scheduled,
+        details,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+      );
+    } catch (_) {
+      try {
+        await _plugin.zonedSchedule(
+          notifId,
+          title,
+          body,
+          scheduled,
+          details,
+          androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        );
+      } catch (_) {}
+    }
+  }
+
   // =========================================================================
   // ТИП 1: ОГОРОД МОЛЛЮСКА («Растение созрело» и «Дон Моллюск проголодался»)
   // =========================================================================
@@ -83,12 +116,12 @@ class NotificationService {
     if (delayMs <= 5000) return;
 
     final scheduled = tz.TZDateTime.now(tz.local).add(Duration(milliseconds: delayMs));
-    await _plugin.zonedSchedule(
-      idPlantMature,
-      'Огород Моллюска',
-      'Растение созрело',
-      scheduled,
-      const NotificationDetails(
+    await _scheduleSafe(
+      notifId: idPlantMature,
+      title: 'Огород Моллюска',
+      body: 'Растение созрело',
+      scheduled: scheduled,
+      details: const NotificationDetails(
         android: AndroidNotificationDetails(
           'garden_channel',
           'Огород Моллюска',
@@ -98,8 +131,6 @@ class NotificationService {
           color: Color(0xFF2E7D32),
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -107,7 +138,6 @@ class NotificationService {
     if (!await isEnabled()) return;
     await init();
 
-    // Вычисляем начало следующего дня по Москве (00:01 МСК)
     final nowMsk = tz.TZDateTime.now(tz.getLocation('Europe/Moscow'));
     final nextMorning = tz.TZDateTime(
       tz.getLocation('Europe/Moscow'),
@@ -118,12 +148,12 @@ class NotificationService {
       1,
     );
 
-    await _plugin.zonedSchedule(
-      idMolluskHungry,
-      'Огород Моллюска',
-      'Дон Моллюск проголодался',
-      nextMorning,
-      const NotificationDetails(
+    await _scheduleSafe(
+      notifId: idMolluskHungry,
+      title: 'Огород Моллюска',
+      body: 'Дон Моллюск проголодался',
+      scheduled: nextMorning,
+      details: const NotificationDetails(
         android: AndroidNotificationDetails(
           'garden_channel',
           'Огород Моллюска',
@@ -133,8 +163,6 @@ class NotificationService {
           color: Color(0xFF2E7D32),
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -151,12 +179,12 @@ class NotificationService {
     if (delay.inSeconds <= 5) return;
 
     final scheduled = tz.TZDateTime.now(tz.local).add(delay);
-    await _plugin.zonedSchedule(
-      notifId,
-      'IvanDrop ($caseName)',
-      'Бесплатный кейс в IvanDrop открылся',
-      scheduled,
-      const NotificationDetails(
+    await _scheduleSafe(
+      notifId: notifId,
+      title: 'IvanDrop ($caseName)',
+      body: 'Бесплатный кейс в IvanDrop открылся',
+      scheduled: scheduled,
+      details: const NotificationDetails(
         android: AndroidNotificationDetails(
           'ivandrop_channel',
           'Бесплатные кейсы IvanDrop',
@@ -166,8 +194,6 @@ class NotificationService {
           color: Color(0xFFFF8C00),
         ),
       ),
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -234,3 +260,4 @@ class NotificationService {
     }
   }
 }
+
