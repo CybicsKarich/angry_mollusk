@@ -535,7 +535,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
       final def = _findPlantDef(slot.plantId);
       final plantName = def?.name ?? 'Растение';
 
-      if (slot.isMatureAt(_trustedNowMs)) {
+         if (slot.isMatureAt(_trustedNowMs)) {
         if (_backpack.length >= 5) {
           _showGardenToast('🎒 Рюкзак переполнен (5/5)! Освободите место.', const Color(0xFFD32F2F));
           return;
@@ -546,6 +546,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           _isShovelSelected = false;
         });
         await _saveGardenState();
+        await _rescheduleNextPlantNotification();
         _showGardenToast('🎒 «$plantName» собрано в рюкзак (${_backpack.length}/5)!', const Color(0xFF2E7D32));
       } else {
         setState(() {
@@ -553,6 +554,7 @@ class _MolluskGardenScreenState extends State<MolluskGardenScreen>
           _isShovelSelected = false;
         });
         await _saveGardenState();
+        await _rescheduleNextPlantNotification();
         _showGardenToast('🗑️ Вы выкопали и удалили «$plantName».', const Color(0xFF455A64));
       }
       return;
@@ -701,7 +703,21 @@ if (earliestReadyMs != null) {
     );
   }
 
-    // =========================================================================
+      Future<void> _rescheduleNextPlantNotification() async {
+    final earliestReadyMs = _holes
+        .where((h) => h != null && h.isWatered && h.readyAtMs != null && h.readyAtMs! > _trustedNowMs)
+        .map((h) => h!.readyAtMs!)
+        .fold<int?>(null, (prev, el) => prev == null || el < prev ? el : prev);
+
+    if (earliestReadyMs != null) {
+      final remainMs = earliestReadyMs - _trustedNowMs;
+      await NotificationService.schedulePlantMatureAt(
+        DateTime.now().millisecondsSinceEpoch + remainMs,
+      );
+    }
+  }
+
+  // =========================================================================
   // ОКНО ТРЕБОВАНИЯ ИНТЕРНЕТА ДЛЯ ОГОРОДА МОЛЛЮСКА
   // =========================================================================
   Widget _buildOfflineRequiredOverlay() {
