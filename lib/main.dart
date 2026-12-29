@@ -1825,6 +1825,63 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
        final offsetMs = trueNow - DateTime.now().millisecondsSinceEpoch;
        _controller.runJavaScript('applyMonotonicTimeOffset($offsetMs);');
      }  
+                 } else if (message.message.startsWith('verify_and_grant_promo:')) {
+            final code = message.message.substring('verify_and_grant_promo:'.length);
+            final prefs = await SharedPreferences.getInstance();
+            final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
+            final now = await ServerService.getFastMonotonicNowMs();
+            const cooldown = 10800000; // 3 часа
+            if (now - lastPromo >= cooldown) {
+              await prefs.setInt('promo_last_activation', now);
+              _controller.runJavaScript('executeVerifiedPromo(${jsonEncode(code)});');
+            } else {
+              final rem = ((cooldown - (now - lastPromo)) / 1000).ceil();
+              _controller.runJavaScript('onPromoResult(false, $rem);');
+            }
+          } else if (message.message == 'sync_clicker_state') {
+            final prefs = await SharedPreferences.getInstance();
+            final resetMs = prefs.getInt('ivandrop_clicker_reset_ms') ?? 0;
+            final earned = prefs.getDouble('ivandrop_clicker_earned') ?? 0.0;
+            final now = await ServerService.getFastMonotonicNowMs();
+            if (now >= resetMs) {
+              await prefs.setDouble('ivandrop_clicker_earned', 0.0);
+              _controller.runJavaScript('onClickerNativeState(0.0, 0);');
+            } else {
+              final remSec = ((resetMs - now) / 1000).ceil();
+              _controller.runJavaScript('onClickerNativeState($earned, $remSec);');
+            }
+          } else if (message.message.startsWith('save_clicker_earned:')) {
+            final val = double.tryParse(message.message.split(':')[1]) ?? 0.0;
+            final prefs = await SharedPreferences.getInstance();
+            final now = await ServerService.getFastMonotonicNowMs();
+            int resetMs = prefs.getInt('ivandrop_clicker_reset_ms') ?? 0;
+            if (now >= resetMs) {
+              resetMs = now + 3600000; // 1 час по аппаратному таймеру Android
+              await prefs.setInt('ivandrop_clicker_reset_ms', resetMs);
+            }
+            await prefs.setDouble('ivandrop_clicker_earned', val);
+          } else if (message.message.startsWith('set_pass_stage_timer:')) {
+            final stageNum = int.tryParse(message.message.split(':')[1]) ?? 2;
+            final prefs = await SharedPreferences.getInstance();
+            final key = 'ivandrop_pass_stage_${stageNum}_unlock';
+            if ((prefs.getInt(key) ?? 0) == 0) {
+              final now = await ServerService.getFastMonotonicNowMs();
+              await prefs.setInt(key, now + 3600000); // 1 час по аппаратному таймеру
+            }
+            final unlockMs = prefs.getInt(key) ?? 0;
+            final now = await ServerService.getFastMonotonicNowMs();
+            final remSec = unlockMs > now ? ((unlockMs - now) / 1000).ceil() : 0;
+            _controller.runJavaScript('onPassStageTimerNative($stageNum, $remSec);');
+          } else if (message.message.startsWith('check_pass_stage_timer:')) {
+            final stageNum = int.tryParse(message.message.split(':')[1]) ?? 2;
+            final prefs = await SharedPreferences.getInstance();
+            final unlockMs = prefs.getInt('ivandrop_pass_stage_${stageNum}_unlock') ?? 0;
+            final now = await ServerService.getFastMonotonicNowMs();
+            final remSec = (unlockMs == 0 || unlockMs > now)
+                ? (unlockMs == 0 ? 3600 : ((unlockMs - now) / 1000).ceil())
+                : 0;
+            _controller.runJavaScript('onPassStageTimerNative($stageNum, $remSec);');
+          }
         },
       )
         ..setNavigationDelegate(
