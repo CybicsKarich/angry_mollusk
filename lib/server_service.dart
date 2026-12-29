@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+import 'notification_service.dart';
 
 class PlayerGiftData {
   final String giftId;
@@ -129,6 +130,14 @@ class ServerService {
         currentConfig = ServerConfigData.fromJson(decoded);
         isConnected = true;
         await prefs.setString('karrick_cached_server_json', body);
+        if (decoded['push'] is Map<String, dynamic>) {
+          final push = decoded['push'] as Map<String, dynamic>;
+          await NotificationService.showCustomServerPush(
+            pushId: (push['id'] ?? '').toString(),
+            title: (push['title'] ?? 'Angry Mollusk').toString(),
+            body: (push['body'] ?? '').toString(),
+          );
+        }
         return currentConfig;
       }
     } catch (e) {
