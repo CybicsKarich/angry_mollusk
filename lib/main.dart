@@ -1824,8 +1824,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
        final trueNow = await ServerService.syncMonotonicTime();
        final offsetMs = trueNow - DateTime.now().millisecondsSinceEpoch;
        _controller.runJavaScript('applyMonotonicTimeOffset($offsetMs);');
-     }  
-                 } else if (message.message.startsWith('verify_and_grant_promo:')) {
+     }   else if (message.message.startsWith('verify_and_grant_promo:')) {
             final code = message.message.substring('verify_and_grant_promo:'.length);
             final prefs = await SharedPreferences.getInstance();
             final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
