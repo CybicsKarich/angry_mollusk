@@ -16,8 +16,7 @@ import 'app_strings.dart';
 import 'mollusk_garden_screen.dart';
 import 'dart:convert';
 import 'server_service.dart';
-
-
+import 'notification_service.dart';
 
 void main() async {
   // Гарантируем инициализацию внутренних сервисов Flutter
@@ -34,6 +33,7 @@ void main() async {
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
   await AppStrings.init();
+  await NotificationService.init();
   runApp(const MyApp());
 }
 
@@ -860,8 +860,8 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   late double _volume;
-
- bool _isKeyboardMode = false;
+  bool _isKeyboardMode = false;
+  bool _notificationsEnabled = true;
 
   @override
   void initState() {
@@ -869,10 +869,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _volume = widget.initialVolume;
     SharedPreferences.getInstance().then((prefs) {
       if (mounted) {
-        setState(() => _isKeyboardMode = prefs.getBool('ctrl_keyboard_mode') ?? false);
+        setState(() {
+          _isKeyboardMode = prefs.getBool('ctrl_keyboard_mode') ?? false;
+          _notificationsEnabled = prefs.getBool('karrick_notifications_enabled') ?? true;
+        });
       }
     });
   }
+
 
 
   @override
@@ -994,6 +998,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ],
+                     const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          AppStrings.currentLang == 'en'
+                              ? 'Notifications: ${_notificationsEnabled ? "ON" : "OFF"}'
+                              : 'Уведомления: ${_notificationsEnabled ? "ВКЛ" : "ВЫКЛ"}',
+                          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+                        ),
+                        const SizedBox(width: 8),
+                        Switch(
+                          value: _notificationsEnabled,
+                          activeThumbColor: Colors.orange,
+                          onChanged: (val) async {
+                            await NotificationService.setEnabled(val);
+                            setState(() => _notificationsEnabled = val);
+                          },
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     GestureDetector(
                       onTap: () {
@@ -1775,7 +1800,11 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('daily_last_open', now);
-          } else if (message.message == 'try_open_pass5') {
+          } await NotificationService.scheduleFreeCaseOpened(
+          notifId: NotificationService.idDailyCase,
+          delay: const Duration(hours: 10),
+          caseName: 'DAILY',
+           );else if (message.message == 'try_open_pass5') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass5_last_open') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
@@ -1790,7 +1819,11 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass5_last_open', now);
-          } else if (message.message == 'try_open_pass15') {
+          } await NotificationService.scheduleFreeCaseOpened(
+  notifId: NotificationService.idPass5Case,
+  delay: const Duration(hours: 24),
+  caseName: 'PASS LVL 5',
+); else if (message.message == 'try_open_pass15') {
             final prefs = await SharedPreferences.getInstance();
             final lastOpen = prefs.getInt('pass15_last_open') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
@@ -1805,7 +1838,11 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final prefs = await SharedPreferences.getInstance();
             final now = await ServerService.getFastMonotonicNowMs();
             await prefs.setInt('pass15_last_open', now);
-          } else if (message.message == 'try_activate_promo') {
+          } await NotificationService.scheduleFreeCaseOpened(
+  notifId: NotificationService.idPass15Case,
+  delay: const Duration(hours: 24),
+  caseName: 'PASS LVL 15',
+);  else if (message.message == 'try_activate_promo') {
             final prefs = await SharedPreferences.getInstance();
             final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
             final now = await ServerService.getFastMonotonicNowMs();
