@@ -3,11 +3,25 @@ import 'dart:io';
 import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class PlayerGiftData {
+  final String giftId;
+  final double amount;
+  final String message;
+
+  const PlayerGiftData({
+    required this.giftId,
+    required this.amount,
+    required this.message,
+  });
+}
+
 class ServerConfigData {
   final bool maintenance;
   final String maintenanceText;
+  final String announcement;
   final List<String> bannedIds;
   final Map<String, String> banReasons;
+  final Map<String, PlayerGiftData> gifts;
   final Map<String, int> promoMoney;
   final Map<String, String> promoCases;
   final Map<String, String> promoLuck;
@@ -15,8 +29,10 @@ class ServerConfigData {
   const ServerConfigData({
     this.maintenance = false,
     this.maintenanceText = 'Идут технические работы. Скоро вернёмся!',
+    this.announcement = '',
     this.bannedIds = const [],
     this.banReasons = const {},
+    this.gifts = const {},
     this.promoMoney = const {},
     this.promoCases = const {},
     this.promoLuck = const {},
@@ -25,15 +41,37 @@ class ServerConfigData {
   factory ServerConfigData.fromJson(Map<String, dynamic> json) {
     final rawBanned = (json['banned_ids'] as List<dynamic>?) ?? [];
     final rawReasons = (json['ban_reasons'] as Map<String, dynamic>?) ?? {};
+    final rawGifts = (json['gifts'] as Map<String, dynamic>?) ?? {};
     final rawMoney = (json['promo_money'] as Map<String, dynamic>?) ?? {};
     final rawCases = (json['promo_cases'] as Map<String, dynamic>?) ?? {};
     final rawLuck = (json['promo_luck'] as Map<String, dynamic>?) ?? {};
 
+    final parsedGifts = <String, PlayerGiftData>{};
+    rawGifts.forEach((k, v) {
+      final key = k.toString().trim();
+      if (v is Map<String, dynamic>) {
+        final gId = (v['id'] ?? 'default_gift').toString().trim();
+        final amt = (v['amount'] as num?)?.toDouble() ?? 0.0;
+        final msg = (v['text'] ?? 'Подарок от разработчика!').toString();
+        if (amt > 0) {
+          parsedGifts[key] = PlayerGiftData(giftId: gId, amount: amt, message: msg);
+        }
+      } else if (v is num && v > 0) {
+        parsedGifts[key] = PlayerGiftData(
+          giftId: 'gift_${v.toInt()}',
+          amount: v.toDouble(),
+          message: 'Подарок от Karrick Studio!',
+        );
+      }
+    });
+
     return ServerConfigData(
       maintenance: json['maintenance'] as bool? ?? false,
       maintenanceText: json['maintenance_text'] as String? ?? 'Идут технические работы. Скоро вернёмся!',
+      announcement: (json['announcement'] as String? ?? '').trim(),
       bannedIds: rawBanned.map((e) => e.toString().trim()).toList(),
       banReasons: rawReasons.map((k, v) => MapEntry(k.toString().trim(), v.toString())),
+      gifts: parsedGifts,
       promoMoney: rawMoney.map((k, v) => MapEntry(k.toString().trim().toUpperCase(), (v as num).toInt())),
       promoCases: rawCases.map((k, v) => MapEntry(k.toString().trim().toUpperCase(), v.toString().trim().toLowerCase())),
       promoLuck: rawLuck.map((k, v) => MapEntry(k.toString().trim().toUpperCase(), v.toString())),
@@ -46,23 +84,25 @@ class ServerConfigData {
         'luck': promoLuck,
       };
 }
-    class ServerService {
-    static const String fullGistUrl =
-      'https://gist.'
-      'githubusercontent.com'
-      '/CybicsKarich/de0c3818f6fa974242538ed4a53aeef0'
-      '/raw/karrick_server.json';
+
+class ServerService { 
+  static const String fullGistUrl = 
+    'https://gist.' 
+    'githubusercontent.com' 
+    '/CybicsKarich/de0c3818f6fa974242538ed4a53aeef0' 
+    '/raw/karrick_server.json';
 
   static ServerConfigData currentConfig = const ServerConfigData();
-  static String playerId = '000000';
+  static String playerId = '00000000';
   static bool isConnected = false;
 
+  // Генерируем уникальный 8-значный ID игрока (10000000 - 99999999)
   static Future<String> getOrCreatePlayerId() async {
     final prefs = await SharedPreferences.getInstance();
     String? saved = prefs.getString('karrick_player_id');
-    if (saved == null || saved.length != 6) {
+    if (saved == null || saved.length != 8) {
       final rnd = Random.secure();
-      saved = (100000 + rnd.nextInt(900000)).toString();
+      saved = (10000000 + rnd.nextInt(90000000)).toString();
       await prefs.setString('karrick_player_id', saved);
     }
     playerId = saved;
@@ -105,8 +145,39 @@ class ServerConfigData {
     return currentConfig;
   }
 
+  // Проверяем, есть ли новое объявление для всех игроков (показывается 1 раз для каждого нового текста)
+  static Future<String?> checkPendingAnnouncement() async {
+    final text = currentConfig.announcement;
+    if (text.isEmpty) return null;
+    final prefs = await SharedPreferences.getInstance();
+    final lastSeen = prefs.getString('karrick_last_seen_announcement') ?? '';
+    if (lastSeen == text) return null;
+    await prefs.setString('karrick_last_seen_announcement', text);
+    return text;
+  }
+
+  // Проверяем и автоматически зачисляем личный подарок по ID игрока
+  static Future<PlayerGiftData?> claimPendingGiftIfAny() async {
+    final gift = currentConfig.gifts[playerId];
+    if (gift == null || gift.amount <= 0) return null;
+
+    final prefs = await SharedPreferences.getInstance();
+    final claimedIds = prefs.getStringList('karrick_claimed_gift_ids') ?? [];
+    final uniqueKey = '${playerId}_${gift.giftId}';
+    if (claimedIds.contains(uniqueKey)) return null;
+
+    final currentBal = prefs.getDouble('ivandrop_shared_balance') ?? 10.0;
+    final newBal = double.parse((currentBal + gift.amount).toStringAsFixed(2));
+    await prefs.setDouble('ivandrop_shared_balance', newBal);
+
+    claimedIds.add(uniqueKey);
+    await prefs.setStringList('karrick_claimed_gift_ids', claimedIds);
+    return gift;
+  }
+
   static bool get isCurrentPlayerBanned => currentConfig.bannedIds.contains(playerId);
 
   static String get currentBanReason =>
       currentConfig.banReasons[playerId] ?? 'Аккаунт заблокирован администратором Karrick Studio.';
 }
+
