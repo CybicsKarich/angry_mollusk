@@ -627,11 +627,7 @@ if (earliestReadyMs != null) {
       return;
     }
 
-    if (_satiety >= 8 && _currentDay < 7) {
-  await NotificationService.scheduleMolluskHungryNextDay();
-}
-
-    final plantId = _backpack[slotIndex];
+     final plantId = _backpack[slotIndex];
     final def = _findPlantDef(plantId);
     final int addSat = def?.satiety ?? 1;
     final String plantName = def?.name ?? 'Растение';
@@ -643,9 +639,7 @@ if (earliestReadyMs != null) {
       _isDraggingFoodOverMouth = false;
     });
 
-    await _saveGardenState();
-
-        final bool justReachedFull = (_satiety >= 8);
+    final bool justReachedFull = (_satiety >= 8);
     if (justReachedFull) {
       setState(() {
         _lastFedDateStr = _todayDateKey();
@@ -655,9 +649,13 @@ if (earliestReadyMs != null) {
         _loreBubblePage = 0;
         _isLoreBubbleVisible = true;
       });
+      if (_currentDay < 7) {
+        await NotificationService.scheduleMolluskHungryNextDay();
+      }
     }
 
     await _saveGardenState();
+
 
     if (justReachedFull) {
       _showGardenToast('Дон Моллюск наелся!', const Color(0xFFFF8F00));
