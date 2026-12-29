@@ -998,7 +998,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ],
-                     const SizedBox(height: 10),
+                                         const SizedBox(height: 8),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -1011,13 +1011,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(width: 8),
                         Switch(
                           value: _notificationsEnabled,
-                          activeThumbColor: Colors.orange,
+                          activeColor: Colors.orange,
                           onChanged: (val) async {
                             await NotificationService.setEnabled(val);
                             setState(() => _notificationsEnabled = val);
                           },
                         ),
                       ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(
+                        AppStrings.currentLang == 'en'
+                            ? 'Make sure notifications are also allowed in your phone settings'
+                            : 'Проверьте, включены ли уведомления в настройках телефона',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(fontSize: 10.5, color: Colors.black54, fontWeight: FontWeight.w600),
+                      ),
                     ),
                     const SizedBox(height: 10),
                     GestureDetector(
