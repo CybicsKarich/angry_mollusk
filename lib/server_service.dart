@@ -253,5 +253,25 @@ class ServerService {
     }
     return null;
   }
+    // Мгновенное чтение честного времени по аппаратному счётчику Android (без сетевой задержки)
+  static Future<int> getFastMonotonicNowMs() async {
+    final prefs = await SharedPreferences.getInstance();
+    final deviceNow = DateTime.now().millisecondsSinceEpoch;
+    final savedReal = prefs.getInt('karrick_mono_real_ms') ?? 0;
+    final savedElapsed = prefs.getInt('karrick_mono_elapsed_ms') ?? -1;
+
+    int? elapsedNow;
+    try {
+      elapsedNow = await _clockChannel.invokeMethod<int>('elapsedRealtime');
+    } catch (_) {}
+
+    if (elapsedNow != null && savedReal > 0 && savedElapsed >= 0 && elapsedNow >= savedElapsed) {
+      final trueNow = savedReal + (elapsedNow - savedElapsed);
+      _trustedOffsetMs = trueNow - deviceNow;
+      return trueNow;
+    }
+
+    return syncMonotonicTime();
+  }
 }
 
