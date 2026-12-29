@@ -207,6 +207,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
   double _currentVolume = 0.5; // Громкость по умолчанию 50%
 
     int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
+    bool _isCheckingServer = true;
 
   @override
   void initState() {
@@ -235,7 +236,10 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
     Future<void> _handleServerPopups() async {
     await ServerService.fetchServerConfig();
     if (!mounted) return;
-    setState(() {});
+    setState(() {
+      _isCheckingServer = false;
+    });
+
 
     // Если игрок забанен или идут техработы — всплывающие окна не показываем
     if (ServerService.isCurrentPlayerBanned || ServerService.currentConfig.maintenance) {
@@ -753,6 +757,15 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
                         ],
                       ),
                     ),
+                  ),
+                ),
+              ),
+              if (_isCheckingServer)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  child: const Center(
+                    child: CircularProgressIndicator(color: Colors.amber),
                   ),
                 ),
               ),
