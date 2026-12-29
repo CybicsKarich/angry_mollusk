@@ -1,5 +1,5 @@
 name: angry_mollusk
-description: "Angry Birds parody game featuring Bunnyhop and Maksim the Mollusk."
+description: "Angry Birds parody game featuring Sheriff and Don Mollusk."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -15,6 +15,16 @@ dependencies:
   flame_forge2d: ^0.15.0
   webview_flutter: ^4.10.0
 
+dev_dependencies:
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#0B2E0F"
+  adaptive_icon_foreground: "assets/images/app_icon.png"
+
 flutter:
   uses-material-design: true
   assets:
@@ -26,3 +36,4 @@ flutter:
     - assets/web/cases/
     - assets/web/vedeos/
     - assets/web/music/
+
