@@ -222,9 +222,13 @@ class ServerService {
       return trueNow;
     }
 
-    // 3. Если телефон перезагружали без сети (elapsedNow < savedElapsed): не даём отмотать назад
-    if (savedReal > 0 && deviceNow < savedReal) {
+        // 3. Если телефон перезагружали без сети (elapsedNow < savedElapsed):
+    // Не доверяем системным часам телефона — замораживаем время на savedReal до подключения к сети!
+    if (savedReal > 0) {
       _trustedOffsetMs = savedReal - deviceNow;
+      if (elapsedNow != null) {
+        await prefs.setInt('karrick_mono_elapsed_ms', elapsedNow);
+      }
       return savedReal;
     }
 
