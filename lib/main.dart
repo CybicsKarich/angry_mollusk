@@ -1760,75 +1760,66 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
       ..addJavaScriptChannel(
         'FlutterIvanDrop',
         onMessageReceived: (JavaScriptMessage message) async {
-          if (message.message == 'try_open_daily') {
-            final remaining = await MainMenuScreen.getRemainingDailyCaseTime();
-            if (remaining.inSeconds == 0) {
+            if (message.message == 'try_open_daily') {
+            final prefs = await SharedPreferences.getInstance();
+            final lastOpen = prefs.getInt('daily_last_open') ?? 0;
+            final now = await ServerService.syncMonotonicTime();
+            const cooldown = 36000000; // 10 часов
+            if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onDailyCaseResult(true, 0);');
             } else {
-              _controller.runJavaScript('onDailyCaseResult(false, ${remaining.inSeconds});');
+              final rem = ((cooldown - (now - lastOpen)) / 1000).ceil();
+              _controller.runJavaScript('onDailyCaseResult(false, $rem);');
             }
-          }
-
-          if (message.message == 'save_daily_click') {
-            await MainMenuScreen.saveDailyCaseOpenTime();
-          }
-
-          if (message.message.startsWith('sync_balance:')) {
-            final valStr = message.message.split(':')[1];
-            final val = double.tryParse(valStr);
-            if (val != null) {
-              final prefs = await SharedPreferences.getInstance();
-              await prefs.setDouble('ivandrop_shared_balance', val);
-            }
-          }
-         if (message.message == 'request_shared_balance') {
+          } else if (message.message == 'save_daily_click') {
             final prefs = await SharedPreferences.getInstance();
-            final sharedBal = prefs.getDouble('ivandrop_shared_balance');
-            if (sharedBal != null) {
-              _controller.runJavaScript('applyExternalBalance($sharedBal);');
-            } else {
-              _controller.runJavaScript('applyExternalBalance(null);');
-            }
-          }
-
-          if (message.message == 'try_open_pass5') {
-            final remaining = await MainMenuScreen.getRemainingPass5CaseTime();
-            if (remaining.inSeconds == 0) {
+            final now = await ServerService.syncMonotonicTime();
+            await prefs.setInt('daily_last_open', now);
+          } else if (message.message == 'try_open_pass5') {
+            final prefs = await SharedPreferences.getInstance();
+            final lastOpen = prefs.getInt('pass5_last_open') ?? 0;
+            final now = await ServerService.syncMonotonicTime();
+            const cooldown = 86400000; // 24 часа
+            if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onPass5CaseResult(true, 0);');
             } else {
-              _controller.runJavaScript('onPass5CaseResult(false, ${remaining.inSeconds});');
+              final rem = ((cooldown - (now - lastOpen)) / 1000).ceil();
+              _controller.runJavaScript('onPass5CaseResult(false, $rem);');
             }
-          }
-
-          if (message.message == 'save_pass5_click') {
-            await MainMenuScreen.savePass5CaseOpenTime();
-          }
-
-          if (message.message == 'try_open_pass15') {
-            final remaining = await MainMenuScreen.getRemainingPass15CaseTime();
-            if (remaining.inSeconds == 0) {
+          } else if (message.message == 'save_pass5_click') {
+            final prefs = await SharedPreferences.getInstance();
+            final now = await ServerService.syncMonotonicTime();
+            await prefs.setInt('pass5_last_open', now);
+          } else if (message.message == 'try_open_pass15') {
+            final prefs = await SharedPreferences.getInstance();
+            final lastOpen = prefs.getInt('pass15_last_open') ?? 0;
+            final now = await ServerService.syncMonotonicTime();
+            const cooldown = 86400000; // 24 часа
+            if (now - lastOpen >= cooldown) {
               _controller.runJavaScript('onPass15CaseResult(true, 0);');
             } else {
-              _controller.runJavaScript('onPass15CaseResult(false, ${remaining.inSeconds});');
+              final rem = ((cooldown - (now - lastOpen)) / 1000).ceil();
+              _controller.runJavaScript('onPass15CaseResult(false, $rem);');
             }
-          }
-
-          if (message.message == 'save_pass15_click') {
-            await MainMenuScreen.savePass15CaseOpenTime();
-          }
-
-          if (message.message == 'try_activate_promo') {
-            bool canActivate = await MainMenuScreen.canActivatePromo();
-            if (canActivate) {
+          } else if (message.message == 'save_pass15_click') {
+            final prefs = await SharedPreferences.getInstance();
+            final now = await ServerService.syncMonotonicTime();
+            await prefs.setInt('pass15_last_open', now);
+          } else if (message.message == 'try_activate_promo') {
+            final prefs = await SharedPreferences.getInstance();
+            final lastPromo = prefs.getInt('promo_last_activation') ?? 0;
+            final now = await ServerService.syncMonotonicTime();
+            const cooldown = 10800000; // 3 часа
+            if (now - lastPromo >= cooldown) {
               _controller.runJavaScript('onPromoResult(true, 0);');
             } else {
-              final remaining = await MainMenuScreen.getRemainingPromoTime();
-              _controller.runJavaScript('onPromoResult(false, ${remaining.inSeconds});');
+              final rem = ((cooldown - (now - lastPromo)) / 1000).ceil();
+              _controller.runJavaScript('onPromoResult(false, $rem);');
             }
-          }
-
-                    if (message.message == 'save_promo_activation') {
-            await MainMenuScreen.savePromoActivationTime();
+          } else if (message.message == 'save_promo_activation') {
+            final prefs = await SharedPreferences.getInstance();
+            final now = await ServerService.syncMonotonicTime();
+            await prefs.setInt('promo_last_activation', now);
           }
         },
       )
@@ -1845,6 +1836,9 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             _controller.runJavaScript('applyServerPromos($serverPromosJson);');
             final pid = await ServerService.getOrCreatePlayerId();
             _controller.runJavaScript('applyPlayerId("$pid");');
+            final trueNow = await ServerService.syncMonotonicTime();
+            final offsetMs = trueNow - DateTime.now().millisecondsSinceEpoch;
+            _controller.runJavaScript('applyMonotonicTimeOffset($offsetMs);');
         },
         ),
       )
