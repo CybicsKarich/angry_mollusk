@@ -1843,7 +1843,9 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             }
             final serverPromosJson = jsonEncode(ServerService.currentConfig.toPromoJson());
             _controller.runJavaScript('applyServerPromos($serverPromosJson);');
-          },
+            final pid = await ServerService.getOrCreatePlayerId();
+            _controller.runJavaScript('applyPlayerId("$pid");');
+        },
         ),
       )
       ..loadFlutterAsset('assets/web/index.html');
