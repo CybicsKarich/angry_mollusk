@@ -46,7 +46,7 @@ class ServerConfigData {
         'luck': promoLuck,
       };
 }
-
+    class ServerService {
     static const String fullGistUrl =
       'https://gist.'
       'githubusercontent.com'
