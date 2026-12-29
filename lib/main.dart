@@ -213,9 +213,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     AudioManager.stopAllLevelSounds();
-    ServerService.fetchServerConfig().then((_) {
-      if (mounted) setState(() {});
-    });
+    _handleServerPopups();
     AudioManager.init().then((_) {
       if (mounted) {
         setState(() {
@@ -232,6 +230,140 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
         setState(() => _tutorialStep = 1);
       }
     });
+  }
+
+    Future<void> _handleServerPopups() async {
+    await ServerService.fetchServerConfig();
+    if (!mounted) return;
+    setState(() {});
+
+    // Если игрок забанен или идут техработы — всплывающие окна не показываем
+    if (ServerService.isCurrentPlayerBanned || ServerService.currentConfig.maintenance) {
+      return;
+    }
+
+    // 1. Проверяем личный подарок по 8-значному ID игрока
+    final gift = await ServerService.claimPendingGiftIfAny();
+    if (gift != null && mounted) {
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => Dialog(
+          backgroundColor: const Color(0xFF141821),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFFFD54F), width: 3),
+          ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 400),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.card_giftcard_rounded, color: Color(0xFFFFD54F), size: 46),
+                const SizedBox(height: 8),
+                const Text(
+                  '🎁 ВАМ ПОДАРОК!',
+                  style: TextStyle(
+                    color: Color(0xFFFFD54F),
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  gift.message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.35),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2E7D32),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.black, width: 1.5),
+                  ),
+                  child: Text(
+                    '+${gift.amount.toStringAsFixed(0)}\$ зачислено в IvanDrop!',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFF8F00),
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  child: const Text(
+                    'ЗАБРАТЬ',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // 2. Проверяем общее объявление для всех игроков
+    final announcement = await ServerService.checkPendingAnnouncement();
+    if (announcement != null && mounted) {
+      await showDialog(
+        context: context,
+        builder: (ctx) => Dialog(
+          backgroundColor: const Color(0xFF141821),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFF29B6F6), width: 3),
+          ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 420),
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.campaign_rounded, color: Color(0xFF4FC3F7), size: 42),
+                const SizedBox(height: 8),
+                const Text(
+                  '📢 СООБЩЕНИЕ ОТ РАЗРАБОТЧИКА',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Color(0xFF4FC3F7),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  announcement,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0288D1),
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  child: const Text(
+                    'ПОНЯТНО',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   Future<void> _finishTutorial() async {
@@ -263,9 +395,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
       AudioManager.pauseAll(); 
     }     else if (state == AppLifecycleState.resumed) {
       AudioManager.resumeAll();
-      ServerService.fetchServerConfig().then((_) {
-        if (mounted) setState(() {});
-      });
+      _handleServerPopups();
     }
     else if (state == AppLifecycleState.resumed) {
       // Восстанавливаем музыку меню
