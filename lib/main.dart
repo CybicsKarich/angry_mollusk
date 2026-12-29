@@ -1911,7 +1911,7 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
             final now = await ServerService.getFastMonotonicNowMs();
             final remSec = unlockMs > now ? ((unlockMs - now) / 1000).ceil() : 0;
             _controller.runJavaScript('onPassStageTimerNative($stageNum, $remSec);');
-          } else if (message.message.startsWith('check_pass_stage_timer:')) {
+                    } else if (message.message.startsWith('check_pass_stage_timer:')) {
             final stageNum = int.tryParse(message.message.split(':')[1]) ?? 2;
             final prefs = await SharedPreferences.getInstance();
             final unlockMs = prefs.getInt('ivandrop_pass_stage_${stageNum}_unlock') ?? 0;
@@ -1920,6 +1920,19 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
                 ? (unlockMs == 0 ? 3600 : ((unlockMs - now) / 1000).ceil())
                 : 0;
             _controller.runJavaScript('onPassStageTimerNative($stageNum, $remSec);');
+          } else if (message.message.startsWith('sync_balance:')) {
+            final rawVal = message.message.substring('sync_balance:'.length);
+            final parsed = double.tryParse(rawVal);
+            if (parsed != null && !parsed.isNaN) {
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setDouble('ivandrop_shared_balance', double.parse(parsed.toStringAsFixed(2)));
+            }
+          } else if (message.message == 'request_shared_balance') {
+            final prefs = await SharedPreferences.getInstance();
+            final sharedBal = prefs.getDouble('ivandrop_shared_balance');
+            if (sharedBal != null) {
+              _controller.runJavaScript('applyExternalBalance($sharedBal);');
+            }
           }
         },
       )
