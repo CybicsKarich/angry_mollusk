@@ -390,29 +390,16 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
 
   
 
-  // СТРОГО ТОЧЕЧНО ЗАМЕНИТЬ МЕТОД didChangeAppLifecycleState В LIB/MAIN.DART:
-  @override
+    @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      // Ставим на паузу стандартную музыку меню
-      AudioManager.pauseAll(); 
-    }     else if (state == AppLifecycleState.resumed) {
+      AudioManager.pauseAll();
+    } else if (state == AppLifecycleState.resumed) {
       AudioManager.resumeAll();
       _handleServerPopups();
     }
-    else if (state == AppLifecycleState.resumed) {
-      // Восстанавливаем музыку меню
-      AudioManager.resumeAll(); 
-      // (Для 6 уровня вызов не нужен — наш секундный авто-триггер на арене сам увидит тишину и включит трек!)
-    }
   }
-
-
-
-
-
-
 
     void _openSettings() async {
     final updatedVolume = await Navigator.push<double>(
@@ -433,10 +420,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
       setState(() {}); // Перерисовываем меню на случай смены языка
     }
   }
-
-
-
-
 
       @override
   Widget build(BuildContext context) {
@@ -1788,6 +1771,8 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
   @override
   void initState() {
     super.initState();
+    AudioManager.isInSubGameOrLevel = true;
+    AudioManager.stopMenuMusic();
 
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -1968,6 +1953,12 @@ class _HtmlGameScreenState extends State<HtmlGameScreen> {
       ..loadFlutterAsset('assets/web/index.html');
   }
 
+    @override
+  void dispose() {
+    AudioManager.isInSubGameOrLevel = false;
+    AudioManager.playBackgroundMusic();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
