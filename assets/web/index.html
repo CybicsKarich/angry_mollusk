@@ -3995,7 +3995,7 @@ if (tasksBtn) {
              if (info.locked) {
                 const m = Math.floor(info.remSec / 60).toString().padStart(2, '0');
                 const s = (info.remSec % 60).toString().padStart(2, '0');
-                listEl.innerHTML = `
+                list.innerHTML = `
                     <div class="pass-task-lock-box">
                         <div style="font-size:26px; margin-bottom:6px;">🔒</div>
                         <div style="font-size:13px; font-weight:900; color:#ffb74d; margin-bottom:6px;">
