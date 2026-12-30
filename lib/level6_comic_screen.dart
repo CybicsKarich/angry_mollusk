@@ -63,6 +63,9 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
   double _oilWarmUpTimer = 0.0;    // Таймер полета капли в воздухе (0.8 секунды)
   bool _isOilWarningActive = false; // Летит ли капля в воздухе прямо сейчас
   bool _isOilOnFloor = false;      // Лежит ли масло на полу прямо сейчас
+  bool _hasDealtDamageThisAttack = false;
+  double _invulnTimer = 0.0;
+
   
   // Координаты летящей капли в воздухе для анимации
   double _oilDropX = -1.0;
@@ -119,6 +122,8 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
   void initState() {
     super.initState();
     AudioManager.startCastleDrops();
+    AudioManager.isInSubGameOrLevel = true;
+    AudioManager.stopMenuMusic();
     _debrisController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500), 
@@ -261,7 +266,8 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
       return;
     }
 
-              
+     if (_invulnTimer > 0) _invulnTimer -= dt;
+         
       if (_bossCurrentHp <= 0) {
         // Первым делом мгновенно вырезаем весь накопившийся кэш непроигранных эффектов!
         AudioManager.clearAllBattleFX(); 
@@ -607,6 +613,7 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
             break;
 
           case BossState.windingUp:
+            _hasDealtDamageThisAttack = false;
             _limbRotationAngle += 18.0 * dt * phase2SpeedMultiplier;
             double requiredWindUpTime = 0.75 / phase2SpeedMultiplier; 
             if (_bossStateTimer >= requiredWindUpTime) {
@@ -646,20 +653,23 @@ class _Level6GoodRouteScreenState extends State<Level6GoodRouteScreen> with Tick
                 if (_vanyaIsJumping && _vanyaVy < 0) isHit = true;
               }
 
-              if (isHit && _vanyaHearts > 0) {
-                _vanyaHearts--;
-                _spawnBloodSplatter(); 
+            if (isHit && !_hasDealtDamageThisAttack && _invulnTimer <= 0 && _vanyaHearts > 0) {
+           _hasDealtDamageThisAttack = true;
+           _invulnTimer = 0.8;
+           _vanyaHearts--;
+           _spawnBloodSplatter();
 
-                if (_vanyaHearts > 0) {
-                  AudioManager.playMiss();
-                  _vanyaX = 0.15; 
-                  _vanyaY = localGroundY - 0.05;
-                  _vanyaIsJumping = false;
-                  _vanyaVy = 0.0;
-                } else {
-                  AudioManager.playGameOver();
-                }
-              }
+           if (_vanyaHearts > 0) {
+             AudioManager.playMiss();
+             _vanyaX = 0.15;
+             _vanyaY = localGroundY - 0.05;
+             _vanyaIsJumping = false;
+             _vanyaVy = 0.0;
+           } else {
+             AudioManager.playGameOver();
+           }
+         }
+
             }
 
             if (_bossStateTimer >= 1.0) {
