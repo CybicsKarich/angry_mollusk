@@ -18,6 +18,13 @@ class AudioManager {
   static bool isLevel6ArenaActive = false;
   static final AudioPlayer _skyFreedomPlayer = AudioPlayer();
   static final AudioPlayer _eternalLoopPlayer = AudioPlayer();
+  static bool isInSubGameOrLevel = false;
+
+  static Future<void> stopMenuMusic() async {
+    try {
+      await _finalMenuPlayer.stop();
+    } catch (_) {}
+  }
 
   // Флаг-замок для отмены цикла затухания, если музыку выключили принудительно
   static bool _isFadeOutCancelled = false;
@@ -210,6 +217,7 @@ static Future<void> playPaperRustle() async {
   // Обновляем метод полной очистки при выходе игрока в Главное Меню
   static Future<void> stopLevelAudioAndPlayMenu() async {
     try {
+      isInSubGameOrLevel = false;
       isLevel6ArenaActive = false;
       resetTokensForNextBird();
       _isStretching = false;
@@ -334,8 +342,10 @@ static Future<void> playPaperRustle() async {
   }
 
  
-    static Future<void> startCastleDrops() async {
+      static Future<void> startCastleDrops() async {
     try {
+      isInSubGameOrLevel = true;
+      await _finalMenuPlayer.stop(); // Принудительно глушим фоновую музыку меню!
       if (_rainPlayer.state == PlayerState.playing) return;
       await _rainPlayer.setVolume(0.85 * masterVolume);
       await _rainPlayer.setReleaseMode(ReleaseMode.loop);
@@ -345,9 +355,10 @@ static Future<void> playPaperRustle() async {
     }
   }
 
-
-    static Future<void> startLevel6BattleMusic() async {
+  static Future<void> startLevel6BattleMusic() async {
     try {
+      isInSubGameOrLevel = true;
+      await _finalMenuPlayer.stop(); // Принудительно глушим фоновую музыку меню!
       await _rainPlayer.stop(); // Глушим капли комикса, чтобы не было двойного звука
       if (_level6MusicPlayer.state == PlayerState.playing) return;
       await _level6MusicPlayer.setVolume(masterVolume);
@@ -407,9 +418,11 @@ static Future<void> playPaperRustle() async {
   }
 
 
-  static Future<void> resumeAll() async {
+    static Future<void> resumeAll() async {
     try {
-      if (_finalMenuPlayer.state == PlayerState.paused) {
+      if (!isInSubGameOrLevel &&
+          !isLevel6ArenaActive &&
+          _finalMenuPlayer.state == PlayerState.paused) {
         await _finalMenuPlayer.resume();
       }
       if (_rainPlayer.state == PlayerState.paused) {
@@ -427,7 +440,6 @@ static Future<void> playPaperRustle() async {
       if (_eternalLoopPlayer.state == PlayerState.paused) {
         await _eternalLoopPlayer.resume();
       }
-      print("Все поставленные на паузу звуковые потоки возобновлены.");
     } catch (e) {
       print("Ошибка при возобновлении звуков: $e");
     }
@@ -662,6 +674,7 @@ static Future<void> playPaperRustle() async {
 
 
       static void stopAllLevelSounds() async {
+    isInSubGameOrLevel = false;
     _isStretching = false;
     isLevel6ArenaActive = false;
     resetTokensForNextBird();
