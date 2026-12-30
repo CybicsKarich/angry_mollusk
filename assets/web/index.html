@@ -3992,19 +3992,39 @@ if (tasksBtn) {
             const info = getCurrentTaskStageInfo();
             if (headerEl) headerEl.innerText = info.title;
 
-           if (info.locked) {
+             if (info.locked) {
                 const m = Math.floor(info.remSec / 60).toString().padStart(2, '0');
                 const s = (info.remSec % 60).toString().padStart(2, '0');
-                list.innerHTML = `
-                    <div style="background:rgba(15,18,24,0.95); border:2px solid #d4a017; border-radius:14px; padding:30px 20px; text-align:center; margin-top:20px;">
-                        <div style="font-size:36px; margin-bottom:10px;">⏳</div>
-                        <div style="font-size:16px; font-weight:900; color:#f1c40f; margin-bottom:8px;">ЭТАП ${info.prevStage} ВЫПОЛНЕН!</div>
-                        <div style="font-size:13px; color:#cbd5e1; margin-bottom:14px;">Завод готовит следующий пакет заданий.<br>${info.nextLabel} откроются через:</div>
-                        <div style="font-size:28px; font-weight:900; color:#fff; letter-spacing:2px;">${m}:${s}</div>
+                listEl.innerHTML = `
+                    <div class="pass-task-lock-box">
+                        <div style="font-size:26px; margin-bottom:6px;">🔒</div>
+                        <div style="font-size:13px; font-weight:900; color:#ffb74d; margin-bottom:6px;">
+                            Этап ${info.prevStage} выполнен!
+                        </div>
+                        <div style="font-size:12px; color:#ccc; line-height:1.4;">
+                            Новые задания (<b>${info.nextLabel}</b>) откроются через:
+                        </div>
+                        <div id="pass-stage-countdown" style="font-size:20px; font-weight:900; color:#4fc3f7; margin-top:8px;">
+                            ⏳ ${m}:${s}
+                        </div>
+                        <div style="font-size:10.5px; color:#ffd54f; margin-top:8px; line-height:1.35; opacity:0.9;">
+                            ⚠️ Если таймер стоит на месте, значит время было переведено — включите сеть для синхронизации.
+                        </div>
                     </div>
                 `;
+                if (!passTasksCountdownTimer) {
+                    passTasksCountdownTimer = setInterval(() => {
+                        if (document.getElementById('pass-tasks-modal').style.display !== 'flex') {
+                            clearInterval(passTasksCountdownTimer);
+                            passTasksCountdownTimer = null;
+                            return;
+                        }
+                        renderPassTasks();
+                    }, 1000);
+                }
                 return;
             }
+
 
 
             let html = '';
