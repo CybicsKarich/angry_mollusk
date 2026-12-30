@@ -206,9 +206,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
   // Оставляем плеер nullable, чтобы избежать заиканий при камбэке
   AudioPlayer? _audioPlayer; 
   double _currentVolume = 0.5; // Громкость по умолчанию 50%
-
-    int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
-    bool _isCheckingServer = true;
     int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
     bool _isCheckingServer = true;
     bool _needsLegalConsent = false;
