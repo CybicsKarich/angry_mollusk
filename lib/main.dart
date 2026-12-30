@@ -17,6 +17,7 @@ import 'mollusk_garden_screen.dart';
 import 'dart:convert';
 import 'server_service.dart';
 import 'notification_service.dart';
+import 'legal_docs.dart';
 
 void main() async {
   // Гарантируем инициализацию внутренних сервисов Flutter
@@ -208,6 +209,12 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
 
     int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
     bool _isCheckingServer = true;
+    int _tutorialStep = 0; // 0 = нет, 1 = шаг у Настроек, 2 = шаг у Уровней
+    bool _isCheckingServer = true;
+    bool _needsLegalConsent = false;
+    bool _acceptedPrivacy = false;
+    bool _acceptedTerms = false;
+
 
   @override
   void initState() {
@@ -225,9 +232,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
       AudioManager.playBackgroundMusic();
     });
 
-    SharedPreferences.getInstance().then((prefs) {
+        SharedPreferences.getInstance().then((prefs) {
+      final bool isLegalAccepted = prefs.getBool('karrick_legal_accepted_v1') ?? false;
       final bool isDone = prefs.getBool('angry_mollusk_tutorial_done') ?? false;
-      if (!isDone && mounted) {
+      if (!mounted) return;
+      if (!isLegalAccepted) {
+        setState(() => _needsLegalConsent = true);
+      } else if (!isDone) {
         setState(() => _tutorialStep = 1);
       }
     });
@@ -752,6 +763,160 @@ class _MainMenuScreenState extends State<MainMenuScreen> with WidgetsBindingObse
                   ),
                 ),
               ),
+                        if (_needsLegalConsent)
+              Positioned.fill(
+                child: Container(
+                  color: Colors.black,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                  child: Center(
+                    child: Container(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      padding: const EdgeInsets.fromLTRB(22, 18, 22, 16),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0D0F14),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: Colors.orange, width: 2.5),
+                        boxShadow: const [BoxShadow(color: Colors.black, blurRadius: 24)],
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'ПРИВЕТСТВУЕМ В ИГРЕ ANGRY MOLLUSK',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.amber,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.0,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            const Text(
+                              'WELCOME TO ANGRY MOLLUSK • KARRICK STUDIO',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Colors.white54,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.8,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+
+                            // Галочка 1: Политика конфиденциальности
+                            Row(
+                              children: [
+                                Checkbox(
+                                  value: _acceptedPrivacy,
+                                  activeColor: const Color(0xFF4CAF50),
+                                  side: const BorderSide(color: Colors.white70, width: 2),
+                                  onChanged: (val) => setState(() => _acceptedPrivacy = val ?? false),
+                                ),
+                                Expanded(
+                                  child: Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      const Text(
+                                        'Я принимаю ',
+                                        style: TextStyle(color: Colors.white, fontSize: 12.5),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () => LegalDocs.showPrivacyPolicy(context),
+                                        child: const Text(
+                                          'Политику конфиденциальности',
+                                          style: TextStyle(
+                                            color: Color(0xFF4FC3F7),
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w900,
+                                            decoration: TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            // Галочка 2: Пользовательское соглашение
+                            Row(
+                              children: [
+                                Checkbox(
+                                  value: _acceptedTerms,
+                                  activeColor: const Color(0xFF4CAF50),
+                                  side: const BorderSide(color: Colors.white70, width: 2),
+                                  onChanged: (val) => setState(() => _acceptedTerms = val ?? false),
+                                ),
+                                Expanded(
+                                  child: Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    children: [
+                                      const Text(
+                                        'Я принимаю ',
+                                        style: TextStyle(color: Colors.white, fontSize: 12.5),
+                                      ),
+                                      GestureDetector(
+                                        onTap: () => LegalDocs.showTermsOfUse(context),
+                                        child: const Text(
+                                          'Пользовательское соглашение',
+                                          style: TextStyle(
+                                            color: Color(0xFF4FC3F7),
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w900,
+                                            decoration: TextDecoration.underline,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 14),
+                            SizedBox(
+                              width: 240,
+                              height: 44,
+                              child: ElevatedButton(
+                                onPressed: (_acceptedPrivacy && _acceptedTerms)
+                                    ? () async {
+                                        final prefs = await SharedPreferences.getInstance();
+                                        await prefs.setBool('karrick_legal_accepted_v1', true);
+                                        final bool isTutDone = prefs.getBool('angry_mollusk_tutorial_done') ?? false;
+                                        if (!mounted) return;
+                                        setState(() {
+                                          _needsLegalConsent = false;
+                                          if (!isTutDone) {
+                                            _tutorialStep = 1;
+                                          }
+                                        });
+                                      }
+                                    : null,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF4CAF50),
+                                  disabledBackgroundColor: Colors.grey.shade800,
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
+                                child: Text(
+                                  'ПРОДОЛЖИТЬ',
+                                  style: TextStyle(
+                                    color: (_acceptedPrivacy && _acceptedTerms) ? Colors.white : Colors.white38,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 15,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -1046,7 +1211,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Text(
                         AppStrings.currentLang == 'en'
                             ? 'Support: karrickstudio@gmail.com'
-                            : 'Связь с нами: karrickstudio@gmail.com',
+                            : 'Связь: karrickstudio@gmail.com',
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -1055,25 +1220,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      onPressed: () => _showPrivacyPolicyDialog(context),
-                      child: Text(
-                        AppStrings.currentLang == 'en'
-                            ? 'Privacy Policy & Terms of Use'
-                            : 'Политика конфиденциальности и правила',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.blueGrey,
-                          decoration: TextDecoration.underline,
+                    const SizedBox(height: 4),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 12,
+                      children: [
+                        GestureDetector(
+                          onTap: () => LegalDocs.showPrivacyPolicy(context),
+                          child: Text(
+                            AppStrings.currentLang == 'en'
+                                ? 'Privacy Policy'
+                                : 'Политика конфиденциальности',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.blueGrey,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ),
-                      ),
+                        GestureDetector(
+                          onTap: () => LegalDocs.showTermsOfUse(context),
+                          child: Text(
+                            AppStrings.currentLang == 'en'
+                                ? 'Terms of Use'
+                                : 'Пользовательское соглашение',
+                            style: const TextStyle(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.blueGrey,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 10),
                     ElevatedButton(
@@ -1131,168 +1311,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-  void _showPrivacyPolicyDialog(BuildContext context) {
-    final bool isEn = AppStrings.currentLang == 'en';
-    final String title = isEn
-        ? 'PRIVACY POLICY & TERMS OF USE'
-        : 'ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ';
-
-    final String body = isEn
-        ? '''
-Effective Date: December 30, 2026
-Developer: Karrick Studio
-Contact Email: karrickstudio@gmail.com
-
-1. GENERAL PROVISIONS
-This Privacy Policy and Terms of Use govern the mobile game "Angry Mollusk" (including built-in game modes "IvanDrop" and "Mollusk's Garden"), developed by Karrick Studio. By installing or using the application, you agree to the terms described below.
-
-2. DATA WE COLLECT AND STORE
-Karrick Studio respects your privacy and does not collect personal information such as your real name, phone number, address, contacts, photos, or precise GPS location.
-• Local Game Data: Your level progress, stars, achievements, sound and control settings, virtual balance, inventory items, and garden state are stored locally on your device memory and are not uploaded to external user databases.
-• Technical Player ID: Upon first launch, the game generates a random 8-digit technical identifier (Player ID). It is anonymous and used solely to provide technical support upon your request, deliver in-game rewards/gifts, and enforce fair-play rules (preventing cheats and time manipulation).
-
-3. NETWORK CONNECTIONS & THIRD-PARTY SERVICES
-The application uses an internet connection strictly for technical purposes:
-• Loading game configuration, promotional codes, developer announcements, and ban-list status from the official server configuration file.
-• Synchronizing accurate network time (HTTP Date headers) to protect in-game timers from device clock manipulation.
-
-4. NOTIFICATIONS
-The game may send local device notifications (such as reminders when plants mature in Mollusk's Garden, when free cases become available in IvanDrop, or important studio news). You can disable notifications at any time in the in-game Settings or in your Android system settings.
-
-5. VIRTUAL CURRENCY & ITEMS
-All currencies (\$), coins, cases, skins, plants, and rewards inside "Angry Mollusk", "IvanDrop", and "Mollusk's Garden" are purely virtual in-game elements. They have no real-world monetary value, cannot be exchanged for real money or physical goods, and do not constitute gambling.
-
-6. FAIR PLAY & ACCOUNT RESTRICTIONS
-Using third-party software, modifying application files, or intentionally manipulating device time to bypass game mechanics is prohibited. Karrick Studio reserves the right to restrict access to the game for a specific Player ID if violations are detected.
-
-7. DATA DELETION & USER RIGHTS
-You have full control over your local data. You can reset or permanently delete all saved progress and your Player ID at any time by clearing the app data in your Android settings or uninstalling the game.
-
-8. CONTACT US
-If you have any questions, bug reports, or privacy requests, please contact Karrick Studio at:
-karrickstudio@gmail.com
-'''
-        : '''
-Дата вступления в силу: 30 декабря 2026 г.
-Разработчик: Karrick Studio
-Электронная почта для связи: karrickstudio@gmail.com
-
-1. ОБЩИЕ ПОЛОЖЕНИЯ
-Настоящая Политика конфиденциальности и Пользовательское соглашение регулируют использование мобильной игры «Angry Mollusk» (включая встроенные игровые режимы «IvanDrop» и «Огород Моллюска»), созданной студией Karrick Studio. Устанавливая и запуская приложение, вы соглашаетесь с условиями данного документа.
-
-2. КАКИЕ ДАННЫЕ ОБРАБАТЫВАЕТ ПРИЛОЖЕНИЕ
-Karrick Studio уважает конфиденциальность игроков и не запрашивает, не собирает и не передаёт третьим лицам ваши персональные данные (ФИО, номер телефона, адрес, контакты, фотографии или точную геолокацию).
-• Локальные сохранения: прогресс прохождения уровней, звёзды, достижения, настройки звука и управления, виртуальный баланс, инвентарь и состояние грядок хранятся исключительно локально в памяти вашего устройства.
-• Технический идентификатор игрока (Player ID): при первом запуске игра автоматически генерирует случайный 8-значный номер. Он является полностью анонимным и используется только для оказания технической поддержки по вашему обращению, начисления внутриигровых подарков по запросу и защиты честной игры (блокировки нарушителей правил).
-
-3. СЕТЕВЫЕ ЗАПРОСЫ И СИНХРОНИЗАЦИЯ ВРЕМЕНИ
-Подключение к интернету используется приложением исключительно для следующих технических задач:
-• Загрузка актуальных настроек игры, серверных промокодов, объявлений разработчика и проверки статуса блокировки.
-• Сверка точного мирового времени для защиты игровых таймеров от перемотки системных часов устройства.
-
-4. УВЕДОМЛЕНИЯ
-Приложение использует локальные системные уведомления устройства (для напоминаний о созревании растений в «Огороде Моллюска», открытии бесплатных кейсов в «IvanDrop» и важных сообщений от разработчика). Вы можете в любой момент отключить уведомления в Настройках игры или в системных настройках телефона.
-
-5. ВИРТУАЛЬНАЯ ВАЛЮТА И ПРЕДМЕТЫ
-Вся внутриигровая валюта (\$), монеты, кейсы, скины, растения и награды в «Angry Mollusk», «IvanDrop» и «Огороде Моллюска» являются исключительно виртуальными игровыми элементами. Они не имеют реальной денежной ценности, не могут быть проданы или обменены на реальные деньги и не являются азартными играми.
-
-6. ПРАВИЛА ЧЕСТНОЙ ИГРЫ
-Запрещается вмешательство в файлы игры, использование сторонних программ для взлома баланса и намеренная перемотка времени устройства для обхода игровых таймеров. При обнаружении нарушений Karrick Studio оставляет за собой право ограничить доступ к игре для соответствующего Player ID.
-
-7. УДАЛЕНИЕ ДАННЫХ И ПРАВА ПОЛЬЗОВАТЕЛЯ
-Вы полностью контролируете свои данные. Вы можете в любой момент удалить весь игровой прогресс и свой 8-значный Player ID, очистив данные приложения в настройках Android или удалив приложение с устройства.
-
-8. КОНТАКТНАЯ ИНФОРМАЦИЯ
-По всем вопросам, предложениям, сообщениям об ошибках и запросам, связанным с конфиденциальностью, свяжитесь с нами по электронной почте:
-karrickstudio@gmail.com
-''';
-
-    showDialog(
-      context: context,
-      builder: (ctx) => Dialog(
-        backgroundColor: const Color(0xFF14171F),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: Colors.orange, width: 2.5),
-        ),
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 520, maxHeight: 340),
-          padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
-          child: Column(
-            children: [
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.amber,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.8,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Divider(color: Colors.white24, height: 1),
-              const SizedBox(height: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: Text(
-                    body,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      height: 1.38,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Clipboard.setData(const ClipboardData(text: 'karrickstudio@gmail.com'));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isEn ? 'Email copied!' : 'Почта скопирована!',
-                          ),
-                          duration: const Duration(seconds: 1),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0288D1),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    child: Text(
-                      isEn ? 'COPY EMAIL' : 'КОПИРОВАТЬ ПОЧТУ',
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 11),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(ctx),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
-                    child: Text(
-                      AppStrings.get('lvl_help_close'),
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
         ),
       ),
     );
