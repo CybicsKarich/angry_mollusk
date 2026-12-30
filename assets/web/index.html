@@ -3956,20 +3956,26 @@ if (tasksBtn) {
             return info.stage === stageNum && !info.locked;
         }
 
-        function openPassTasks() {
+                function openPassTasks() {
+            const modal = document.getElementById('pass-tasks-modal');
+            if (modal) modal.style.display = 'flex';
+            if (window.FlutterIvanDrop) {
+                [2, 3, 4, 5].forEach(st => window.FlutterIvanDrop.postMessage('check_pass_stage_timer:' + st));
+            }
             renderPassTasks();
-            document.getElementById('pass-tasks-modal').style.display = 'flex';
             if (tasksTimerInterval) clearInterval(tasksTimerInterval);
             tasksTimerInterval = setInterval(() => {
-                if (document.getElementById('pass-tasks-modal').style.display === 'flex') {
+                const m = document.getElementById('pass-tasks-modal');
+                if (m && m.style.display === 'flex') {
                     renderPassTasks();
                 } else {
                     clearInterval(tasksTimerInterval);
+                    tasksTimerInterval = null;
                 }
             }, 1000);
         }
 
-      function openPassHelp() {
+        function openPassHelp() {
             playSnd(620, 'sine', 0.08, 0.06);
             document.getElementById('pass-help-overlay').style.display = 'flex';
         }
@@ -3979,7 +3985,10 @@ if (tasksBtn) {
         }
 
         function closePassTasks() {
-            if (tasksTimerInterval) clearInterval(tasksTimerInterval);
+            if (tasksTimerInterval) {
+                clearInterval(tasksTimerInterval);
+                tasksTimerInterval = null;
+            }
             document.getElementById('pass-tasks-modal').style.display = 'none';
             renderPassConveyor();
         }
@@ -3992,11 +4001,11 @@ if (tasksBtn) {
             const info = getCurrentTaskStageInfo();
             if (headerEl) headerEl.innerText = info.title;
 
-             if (info.locked) {
+            if (info.locked) {
                 const m = Math.floor(info.remSec / 60).toString().padStart(2, '0');
                 const s = (info.remSec % 60).toString().padStart(2, '0');
                 list.innerHTML = `
-                    <div class="pass-task-lock-box">
+                    <div class="pass-task-lock-box" style="background:rgba(20,24,30,0.95); border:2px solid #d4a017; border-radius:12px; padding:22px 16px; text-align:center;">
                         <div style="font-size:26px; margin-bottom:6px;">🔒</div>
                         <div style="font-size:13px; font-weight:900; color:#ffb74d; margin-bottom:6px;">
                             Этап ${info.prevStage} выполнен!
@@ -4012,19 +4021,8 @@ if (tasksBtn) {
                         </div>
                     </div>
                 `;
-                if (!passTasksCountdownTimer) {
-                    passTasksCountdownTimer = setInterval(() => {
-                        if (document.getElementById('pass-tasks-modal').style.display !== 'flex') {
-                            clearInterval(passTasksCountdownTimer);
-                            passTasksCountdownTimer = null;
-                            return;
-                        }
-                        renderPassTasks();
-                    }, 1000);
-                }
                 return;
             }
-
 
 
             let html = '';
