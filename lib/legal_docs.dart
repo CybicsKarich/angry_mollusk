@@ -17,7 +17,7 @@ Contact Email: karrickstudio@gmail.com
 This Privacy Policy explains how Karrick Studio handles information in the mobile game "Angry Mollusk" (including built-in modes "IvanDrop" and "Mollusk's Garden").
 
 2. DATA WE COLLECT AND STORE
-We respect your privacy and do not collect personal data such as your name, phone number, address, contacts, photos, or GPS location.
+We respect your privacy and does not collect personal data such as your name, phone number, address, contacts, photos, or GPS location.
 • Local Game Data: Level progress, stars, achievements, audio/control settings, virtual balance, inventory items, and garden state are stored locally on your device memory.
 • Anonymous Player ID: Upon first launch, the game generates a random 8-digit technical identifier (Player ID). It is anonymous and used only for customer support upon your request, delivering in-game gifts, and enforcing fair-play rules (banning cheaters).
 
@@ -97,11 +97,16 @@ Players are strictly prohibited from:
 • Exploiting bugs or distributing cheats.
 Karrick Studio reserves the right to restrict access to the game for any Player ID violating these rules.
 
-5. DISCLAIMER OF WARRANTIES
+5. BETA TESTING & CONFIDENTIALITY RULES
+If you are participating in closed beta testing of "Angry Mollusk":
+• Sharing, forwarding, uploading, or distributing the game installation file (APK) or any test materials to third parties without prior explicit agreement with the developer (Karrick Studio) is strictly prohibited.
+• Any violation of this rule immediately resets all earned beta-tester points to zero and disqualifies the participant from beta-testing rewards and contests.
+
+6. DISCLAIMER OF WARRANTIES
 The game is provided "as is". Karrick Studio may update, balance, or modify game mechanics, rewards, and server configurations at any time to improve gameplay.
 
-6. SUPPORT & CONTACT
-For bug reports, ban appeals, or questions regarding these Terms, contact us at:
+7. SUPPORT & CONTACT
+For bug reports, beta-testing feedback, ban appeals, or questions regarding these Terms, contact us at:
 karrickstudio@gmail.com
 '''
         : '''
@@ -113,7 +118,7 @@ karrickstudio@gmail.com
 Устанавливая, запуская или используя игру «Angry Mollusk» (включая режимы «IvanDrop» и «Огород Моллюска»), вы принимаете настоящее Пользовательское соглашение. Если вы не согласны с его условиями, пожалуйста, закройте и удалите приложение.
 
 2. ИНТЕЛЛЕКТУАЛЬНАЯ СОБСТВЕННОСТЬ
-Весь программный код, графика, персонажи (включая Свиней, Дона Моллюска, Свиноматкина, Шерифа), сюжет, музыка и звуковые эффекты принадлежат студии Karrick Studio. Запрещается взлом, декомпиляция и распространение изменённых версий игры без разрешения разработчика.
+Весь программный код, графика, персонажи (включая Ваню Баннихопа, Дона Моллюска, Свиноматкина, Шерифа), сюжет, музыка и звуковые эффекты принадлежат студии Karrick Studio. Запрещается взлом, декомпиляция и распространение изменённых версий игры без разрешения разработчика.
 
 3. ВИРТУАЛЬНАЯ ВАЛЮТА И ИГРОВЫЕ ПРЕДМЕТЫ
 Вся внутриигровая валюта (\$), монеты, кейсы, скины, растения и награды в «Angry Mollusk», «IvanDrop» и «Огороде Моллюска» являются исключительно виртуальными игровыми элементами, созданными для развлечения.
@@ -128,11 +133,16 @@ karrickstudio@gmail.com
 • Использовать уязвимости игры в корыстных целях или распространять читы.
 При нарушении правил Karrick Studio вправе заблокировать доступ к игре для соответствующего Player ID.
 
-5. ОГРАНИЧЕНИЕ ОТВЕТСТВЕННОСТИ
+5. ПРАВИЛА БЕТА-ТЕСТИРОВАНИЯ (ЗАКРЫТЫЙ ТЕСТ)
+Если вы являетесь бета-тестером игры «Angry Mollusk»:
+• Передавание установочного файла игры (APK), скриншотов или любых тестовых материалов третьим лицам без предварительного согласования с разработчиком (Karrick Studio) строго запрещено.
+• В случае передачи игры третьим лицам без соглашения с разработчиком все набранные баллы бета-тестера полностью обнуляются, а участник дисквалифицируется из розыгрыша наград.
+
+6. ОГРАНИЧЕНИЕ ОТВЕТСТВЕННОСТИ
 Игра предоставляется по принципу «как есть». Разработчик вправе обновлять, изменять баланс, награды и серверные настройки игры для улучшения игрового процесса.
 
-6. ПОДДЕРЖКА И КОНТАКТЫ
-По вопросам работы игры, обжалованию блокировок и предложениям пишите на почту:
+7. ПОДДЕРЖКА И КОНТАКТЫ
+По вопросам работы игры, отчётам об ошибках бета-теста и предложениям пишите на почту:
 karrickstudio@gmail.com
 ''';
 
@@ -230,3 +240,4 @@ karrickstudio@gmail.com
     );
   }
 }
+
