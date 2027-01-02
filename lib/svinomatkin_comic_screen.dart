@@ -126,15 +126,12 @@ ElevatedButton(
     padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 14),
     elevation: 8,
   ),
-    onPressed: () {
-    Navigator.pop(context); // Закрываем экран комикса
-
-    // ОФИЦИАЛЬНЫЙ СТАРТ ПЯТОГО УРОВНЯ ОДИН В ОДИН ПО ТВОЕМУ МЕТОДУ:
+      onPressed: () {
     GameScreen gameScreenInstance = GameScreen();
-    gameScreenInstance.gameInstance.currentLevel = 5; // Запускаем 5 уровень!
+    gameScreenInstance.gameInstance.currentLevel = 5;
     gameScreenInstance.gameInstance.worldScrollX = 0.0;
 
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (context) => gameScreenInstance),
     );
