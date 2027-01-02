@@ -1031,7 +1031,7 @@ if (spawnCompleted && pigs.isEmpty && !levelCleared && !levelFailed && !isVictor
     }
   }
 
-  int remainingBirds = birdsQueue.length;
+    int remainingBirds = birdsQueue.length;
   AngryMolluskGame.score += remainingBirds * 70;  
   
   int currentStars = 0;
@@ -1039,31 +1039,20 @@ if (spawnCompleted && pigs.isEmpty && !levelCleared && !levelFailed && !isVictor
   else if (AngryMolluskGame.score >= targetScore2Stars) currentStars = 2;
   else if (AngryMolluskGame.score >= targetScore1Star) currentStars = 1;
 
-  // Выносим асинхронную логику сохранения и ачивок в отдельный безопасный блок
-  () async {
-    final prefs = await SharedPreferences.getInstance();
-    
- 
+  levelCleared = true;
+  AudioManager.playVictory(); 
 
-
-    // 2. Безопасное динамическое сохранение рекорда звезд
+  // Сначала гарантированно пишем рекорд на диск, и только потом открываем окно победы!
+  SharedPreferences.getInstance().then((prefs) async {
     int savedStars = prefs.getInt('level_${currentLevel}_stars') ?? 0;
     if (currentStars > savedStars) {
       await prefs.setInt('level_${currentLevel}_stars', currentStars);
     }
-  }();
-
-  levelCleared = true;
-  AudioManager.playVictory(); 
-
-  // Плавная задержка перед оверлеем, чтобы SCORE зафиксировал финальную цифру
-  Future.delayed(const Duration(milliseconds: 200), () {
     if (isMounted) {
       overlays.add('VictoryMenu');
     }
   });
   return;
-}
 
 
 
