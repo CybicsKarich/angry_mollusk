@@ -1741,7 +1741,6 @@ SizedBox(
           ],
         ),
         child: ElevatedButton(
-                  child: ElevatedButton(
           onPressed: () async {
             if (!isActive) return; // Жесткая блокировка клика сразу
 
