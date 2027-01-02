@@ -68,11 +68,13 @@ class _SheriffComicScreenState extends State<SheriffComicScreen> {
                       elevation: 5,
                     ),
                     onPressed: () {
-                      Navigator.pop(context);
                       GameScreen gameScreenInstance = GameScreen();
                       gameScreenInstance.gameInstance.currentLevel = 1;
                       gameScreenInstance.gameInstance.worldScrollX = 0.0;
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => gameScreenInstance));
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (context) => gameScreenInstance),
+                      );
                     },
                     child: Text(AppStrings.get('btn_lets_go'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
