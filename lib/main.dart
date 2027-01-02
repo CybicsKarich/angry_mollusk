@@ -3141,15 +3141,12 @@ const SizedBox(width: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 14),
                   elevation: 5,
                 ),
-                 onPressed: () {
-                Navigator.pop(context); // Закрываем экран комикса
-
-                // ИСПРАВЛЕНО: Прямой и честный старт Четвёртого уровня прямо из комикса!
+                               onPressed: () {
                 GameScreen gameScreenInstance = GameScreen();
                 gameScreenInstance.gameInstance.currentLevel = 4;
                 gameScreenInstance.gameInstance.worldScrollX = 0.0;
 
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (context) => gameScreenInstance),
                 );
