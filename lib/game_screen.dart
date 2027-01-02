@@ -21,8 +21,17 @@ class GameScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          GameWidget<AngryMolluskGame>(
+                    GameWidget<AngryMolluskGame>(
             game: gameInstance,
+            backgroundBuilder: (context) => Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF4FC3F7), Color(0xFFE1F5FE)],
+                ),
+              ),
+            ),
             overlayBuilderMap: {
               // 1. ОВЕРЛЕЙ ПОБЕДЫ СО ЗВЁЗДАМИ
               'VictoryMenu': (BuildContext context, AngryMolluskGame game) {
