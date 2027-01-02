@@ -38,6 +38,8 @@ void main() async {
   runApp(const MyApp());
 }
 
+final RouteObserver<ModalRoute<void>> appRouteObserver = RouteObserver<ModalRoute<void>>();
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -46,6 +48,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'ANGRY MOLLUSK',
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [appRouteObserver],
       theme: ThemeData(
         fontFamily: 'Roboto',
       ),
@@ -1366,7 +1369,7 @@ class LevelsScreen extends StatefulWidget {
 }
 
 
-class _LevelsScreenState extends State<LevelsScreen> {
+class _LevelsScreenState extends State<LevelsScreen> with RouteAware {
   final PageController _pageController = PageController();
   int _currentPage = 0;
   late Future<List<int>> _starsFuture;
@@ -1379,6 +1382,31 @@ class _LevelsScreenState extends State<LevelsScreen> {
     _showStep3Overlay = widget.fromTutorial;
   }
 
+    @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null) {
+      appRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void dispose() {
+    appRouteObserver.unsubscribe(this);
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    // Вызывается АВТОМАТИЧЕСКИ при возврате с любого уровня или комикса!
+    if (mounted) {
+      setState(() {
+        _loadStars();
+      });
+    }
+  }
 
   void _loadStars() {
     _starsFuture = SharedPreferences.getInstance().then((prefs) => [
