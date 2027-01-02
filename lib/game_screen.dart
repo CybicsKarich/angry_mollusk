@@ -2253,17 +2253,6 @@ class Bunnyhop {
     }
 
 
-      // Ситуация Б: Влёт в правый зев
-      if (position.dx >= 0.73 && position.dx <= 0.86 && position.dy >= 0.26 && position.dy <= 0.46) {
-        isInLoopRotation = true; 
-        loopAngle = 0.0; 
-        
-        // ИСПРАВЛЕНО: Звук бахает СТРОГО на входе в петлю, без задержек и пропусков!
-        AudioManager.playRage(); 
-        return;
-      }
-    }
-
     // Обычный полет вне петли под таблеткой продолжает копить синий шлейф
     if (isAngryMode) {
       rageSparkTimer += dt;
