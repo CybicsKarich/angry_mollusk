@@ -126,7 +126,7 @@ ElevatedButton(
     padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 14),
     elevation: 8,
   ),
-  onPressed: () {
+    onPressed: () {
     Navigator.pop(context); // Закрываем экран комикса
 
     // ОФИЦИАЛЬНЫЙ СТАРТ ПЯТОГО УРОВНЯ ОДИН В ОДИН ПО ТВОЕМУ МЕТОДУ:
