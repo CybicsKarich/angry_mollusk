@@ -1741,32 +1741,33 @@ SizedBox(
           ],
         ),
         child: ElevatedButton(
-          onPressed: () {
+                  child: ElevatedButton(
+          onPressed: () async {
             if (!isActive) return; // Жесткая блокировка клика сразу
-            
-            if (levelNumber == '1') {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => SheriffComicScreen()));
-              return;
-            }
-            if (levelNumber == '4') {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const ComicIntroScreen()));
-              return;
-            }
-            if (levelNumber == '5') {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => SvinomatkinComicScreen()));
-              return;
-            }
-            if (levelNumber == '6') {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => const Level6ComicScreen()));
-              return;
-            }
-            
-            GameScreen gameScreenInstance = GameScreen();
-            int targetLevel = int.tryParse(levelNumber) ?? 1;
-            gameScreenInstance.gameInstance.currentLevel = targetLevel;
-            gameScreenInstance.gameInstance.worldScrollX = 0.0;
 
-            Navigator.push(context, MaterialPageRoute(builder: (context) => gameScreenInstance));
+            if (levelNumber == '1') {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => SheriffComicScreen()));
+            } else if (levelNumber == '4') {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => const ComicIntroScreen()));
+            } else if (levelNumber == '5') {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => SvinomatkinComicScreen()));
+            } else if (levelNumber == '6') {
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => const Level6ComicScreen()));
+            } else {
+              GameScreen gameScreenInstance = GameScreen();
+              int targetLevel = int.tryParse(levelNumber) ?? 1;
+              gameScreenInstance.gameInstance.currentLevel = targetLevel;
+              gameScreenInstance.gameInstance.worldScrollX = 0.0;
+
+              await Navigator.push(context, MaterialPageRoute(builder: (context) => gameScreenInstance));
+            }
+
+            // Мгновенно перечитываем звёзды из SharedPreferences и перерисовываем карточки уровней!
+            if (mounted) {
+              setState(() {
+                _loadStars();
+              });
+            }
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.transparent,
