@@ -1418,12 +1418,6 @@ class _LevelsScreenState extends State<LevelsScreen> with RouteAware {
     ]);
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
     void _showLevelHelpDialog(String levelNumber) {
     final String titleKey = 'lvl${levelNumber}_help_title';
     final String bodyKey = 'lvl${levelNumber}_help_body';
