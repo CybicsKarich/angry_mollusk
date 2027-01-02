@@ -848,14 +848,7 @@ if (hasWantedPoster && wantedAttachedBlockIndex != -1 && !showWantedBig) {
     cloudOffset1 += 0.015 * dt;
     cloudOffset2 += 0.008 * dt;
 
-              if (currentBird != null && currentBird!.isLaunched) {
-        if (currentLevel == 4 && currentBird!.isInLoopRotation) {
-          // Сама игра уменьшает статическую пачку таблеток ровно в момент проката
-          if (currentBird!.loopAngle >= 0.85 * pi && currentBird!.loopAngle <= 1.05 * pi && AngryMolluskGame.pillsRemaining > 0) {
-            AngryMolluskGame.pillsRemaining--; 
-            AudioManager.incrementStat('stats_pills_consumed', amount: 3);
-          }
-        }
+    if (currentBird != null && currentBird!.isLaunched) {
 
         // Сама игра крутит таймер кислоты, только если Ваня РЕАЛЬНО съел таблетку
         if (currentLevel == 4 && currentBird!.isAngryMode) {
@@ -2208,14 +2201,14 @@ class Bunnyhop {
     } // Конец безопасного цикла перемещения
 
 
-    if (isInLoopRotation) {
+      if (isInLoopRotation) {
       loopAngle += loopSpeed * dt;
-      
+
       double loopCenterX = 0.78;
       double loopCenterY = 0.25;
-      
-      double loopRadiusY = 0.15 - 0.035; 
-      double loopRadiusX = (0.15 / 1.7) - 0.022; 
+
+      double loopRadiusY = 0.15 - 0.035;
+      double loopRadiusX = (0.15 / 1.7) - 0.022;
 
       double currentAngle = (pi * 0.5) + loopAngle;
       position = Offset(
@@ -2223,45 +2216,41 @@ class Bunnyhop {
         loopCenterY + sin(currentAngle) * loopRadiusY,
       );
 
-     
-      // Ваня съедает таблетку строго В УПОР и ТОЛЬКО если они реально есть в пачке!
-      if (loopAngle >= 0.9 * pi && loopAngle <= 1.1 * pi && !isAngryMode) {
-        if (AngryMolluskGame.pillsRemaining > 0) {
-          isAngryMode = true; // Включаем статус ярости и хаотичные синие искры
-          AudioManager.playRage(); // ГАРАНТИРОВАННО запускаем сочный гул таблетки!
-        } else {
-          // Если пачка пуста — жестко гарантируем, что Ваня останется обычным!
-          isAngryMode = false;
-        }
+      // Забираем сразу все 3 таблетки за один пролёт, если пачка ещё полная
+      if (loopAngle >= 0.9 * pi && !isAngryMode && AngryMolluskGame.pillsRemaining > 0) {
+        final int eatenCount = AngryMolluskGame.pillsRemaining;
+        AngryMolluskGame.pillsRemaining = 0;
+        AudioManager.incrementStat('stats_pills_consumed', amount: eatenCount);
+        isAngryMode = true;
+        AudioManager.playRage();
       }
 
       if (isAngryMode) {
         rageSparkTimer += dt;
-        // Копируем текущую позицию Вани в массив шлейфа ярости
         rageTailPositions.add(position);
-        if (rageTailPositions.length > 8) rageTailPositions.removeAt(0); // лимит длины хвоста
+        if (rageTailPositions.length > 8) rageTailPositions.removeAt(0);
       }
 
-            // Вылет из петли после полного внутреннего кувырка на 360 градусов
+      // Вылет из петли после полного круга на 360 градусов
       if (loopAngle >= pi * 2) {
-        isInLoopRotation = false; // Отключаем круговой режим
-        hasDoneLoop = true;       // ИСПРАВЛЕНО: Запомнили, что птица уже открутилась!
-        
+        isInLoopRotation = false;
+        hasDoneLoop = true;
+
+        // Ускорение срабатывает ТОЛЬКО если эта птица съела таблетки
         double speedMultiplier = isAngryMode ? 1.4 : 1.0;
         velocity = Offset(0.35 * speedMultiplier, 0.15 * (isAngryMode ? 1.35 : 1.0));
       }
-      return; 
+      return;
     }
 
-        // ИСПРАВЛЕНО: Захват в петлю сработает ТОЛЬКО если птица ещё не делала круг!
+    // Вход в петлю (один раз за полёт)
     if (level == 4 && !isAngryMode && !isInLoopRotation && !hasDoneLoop) {
-      // Ловим птицу строго в проёме открытого зева
       if (position.dx >= 0.73 && position.dx <= 0.86 && position.dy >= 0.26 && position.dy <= 0.46) {
-        isInLoopRotation = true; 
-        loopAngle = 0.0; // Стартуем вращение с нуля
+        isInLoopRotation = true;
+        loopAngle = 0.0;
         return;
       }
-    
+    }
 
 
       // Ситуация Б: Влёт в правый зев
